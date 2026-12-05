@@ -39,7 +39,7 @@
   \vspace{1.5cm}
   {\large Documento di lavoro: requisiti, metodo, idee, decisioni\par}
   \vfill
-  {\small\color{grigio} Aggiornato fino alla Lezione 6 \quad·\quad Ultima compilazione: \today\par}
+  {\small\color{grigio} Aggiornato fino alla Lezione 9 \quad·\quad Ultima compilazione: \today\par}
 \end{titlepage}
 \hypersetup{pageanchor=true}
 
@@ -398,6 +398,54 @@ quanti campioni servono. Per l'idea 10 (SHAP) è esattamente il metodo usato nel
   \item \kw{Rischio}: medio. Va scelta con cura una funzione di valore sensata.
 \end{itemize}
 
+\section{Spunti dalle lezioni 7--9}
+La scelta sociale (lezione 7), il matching (lezione 8) e il mechanism design
+(lezione 9) sono ora trattati negli appunti. Le idee seguenti sono proposte
+di progetto, non temi assegnati dal docente. I nuovi materiali non aggiungono
+requisiti ufficiali sulla consegna.
+
+\subsection*{Idea 15: assegnare studenti a progetti o tirocini \hfill\sbloccata{8}}
+\begin{itemize}
+\item \kw{Modello}: studenti con preferenze sui progetti, responsabili con
+priorità sugli studenti e numero massimo di posti. Confrontare deferred
+acceptance, priorità seriali e assegnazione a costo minimo.
+\item \kw{Esperimenti}: numero di assegnati, rango medio e peggiore,
+numero di coppie bloccanti, effetti di liste incomplete e capacità diverse.
+I costi numerici usati per i ranghi vanno dichiarati come scelta di modello.
+\item \kw{Parte strategica}: enumerare menzogne su istanze piccole e verificare
+quali agenti possono migliorare. Per deferred acceptance distinguere
+esplicitamente proponenti e riceventi.
+\item \kw{Rischio}: basso se le preferenze dei responsabili sono responsive;
+coppie, complementarità e quote complesse cambiano il problema.
+\end{itemize}
+
+\subsection*{Idea 16: asta combinatoria per risorse condivise \hfill\sbloccata{9}}
+\begin{itemize}
+\item \kw{Modello}: utenti che richiedono bundle di slot, macchine o risorse
+cloud. Offerte XOR, allocazioni disgiunte e pagamenti pivot VCG.
+\item \kw{Esperimenti}: ottimo esatto per piccole istanze, tempi al crescere
+di oggetti e offerte, ricavo, utilità e verifica delle esternalità.
+Il laboratorio offre un caso di controllo: welfare 31.
+\item \kw{Parte strategica}: verificare su domini finiti che nessuna singola
+menzogna migliori l'utilità quando l'allocatore è esatto; poi studiare se
+un'euristica rompe la garanzia. Un risultato su domini finiti non sostituisce
+la dimostrazione teorica generale.
+\item \kw{Rischio}: medio per l'esplosione combinatoria. Un'euristica con
+prezzi VCG non va presentata come automaticamente truthful.
+\end{itemize}
+
+\subsection*{Idea 17: acquistare una connessione in una rete \hfill\sbloccata{9}}
+\begin{itemize}
+\item \kw{Modello}: ogni arco è un fornitore con costo privato; il compratore
+acquista un cammino minimo e paga l'esternalità di ciascun arco scelto.
+\item \kw{Esperimenti}: confrontare costo reale e pagamento totale; studiare
+come archi alternativi e ridondanza riducono il potere dei fornitori.
+\item \kw{Controllo}: due cammini di costo 4 e 5 nel Lab 9, pagamento totale
+7 per comprare il cammino di costo 4.
+\item \kw{Rischio}: basso per il calcolo dei cammini; serve modellare un'opzione
+esterna se un arco è indispensabile e il controfattuale non ha soluzione.
+\end{itemize}
+
 \section{Argomenti ancora da affrontare}
 
 \begin{center}
@@ -406,9 +454,6 @@ quanti campioni servono. Per l'idea 10 (SHAP) è esattamente il metodo usato nel
 \toprule
 \textbf{Argomento} & \textbf{Anticipazioni (possibili spunti)} \\
 \midrule
-Scelta sociale computazionale  & regole di voto, paradosso di Condorcet; \en{ensemble} di modelli \\
-Matching markets               & matching stabile; studenti--alloggi, donatori di rene, lavoratori--compiti \\
-Mechanism design               & aste, incentivi a dire il vero \\
 Fair division                  & divisione equa di risorse \\
 \bottomrule
 \end{tabularx}
@@ -449,9 +494,9 @@ Proposta da aggiornare quando saranno note le date ufficiali.
 \textbf{Periodo} & \textbf{Obiettivo} \\
 \midrule
 Ottobre    & seguire le lezioni, aggiungere idee alla banca, avere risposta alle domande aperte \\
-Novembre   & \textbf{siamo qui}. Lavoro leggero: fare le domande aperte al docente e scegliere
+Novembre   & Lavoro leggero: fare le domande aperte al docente e scegliere
              un tema provvisorio; continuare con gli appunti delle lezioni \\
-Dicembre   & seguire le ultime lezioni; prima di Natale avere tema confermato e
+Dicembre   & \textbf{siamo qui}. Seguire le ultime lezioni; prima di Natale avere tema confermato e
              formalizzazione abbozzata (Capitolo~\ref{cap:metodo}, domande 1--7) \\
 Natale     & \textbf{preparazione vera e propria}: implementazione, esperimenti, relazione;
              ripasso della teoria (con i quiz, se pronti) \\
@@ -516,6 +561,10 @@ serve a preparare la parte di teoria e a verificare di aver capito i laboratori.
              aeroporto, ISG, MC-Nets, Monte Carlo) con il laboratorio 6 risolto e
              verificato; tre nuove idee (12--14). Neanche la lezione 6 parla del
              progetto. Nessun tema scelto. \\
+05/12/2026 & Integrate le lezioni 8--9 con i laboratori di matching e VCG;
+             verificato il duplicato della lezione 8. Aggiornata la mappa
+             fino alla lezione 9 e aggiunte le idee 15--17. Nessun tema
+             scelto e nessun nuovo requisito d'esame nei materiali aggiunti. \\
 \bottomrule
 \end{tabularx}
 \end{center}

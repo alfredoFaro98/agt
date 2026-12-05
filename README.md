@@ -20,6 +20,8 @@ Per esercitarsi: doppio clic su **`Avvia quiz.bat`** nella cartella principale, 
 | 5 | Giochi coalizionali (core, nucleolo, Shapley) | Core e valore di Shapley |
 | 6 | Giochi coalizionali: aspetti computazionali (aeroporto, ISG, MC-Nets, Monte Carlo) | Shapley esatto per classi speciali, rappresentazioni compatte e Monte Carlo |
 | 7 | Scelta sociale, Condorcet e Arrow | Sistemi di voto, Schulze e PageRank |
+| 8 | Matching: serial dictatorship, TTC, Gale–Shapley, flussi | Matching stabile e min-cost flow con NetworkX |
+| 9 | Mechanism design: incentivi, aste, Groves e VCG | Aste combinatorie e acquisto di un cammino |
 
 ## Struttura
 
@@ -36,6 +38,7 @@ documentazione/              il LaTeX che scriviamo noi
   preambolo.tex                   stile comune (font, colori, box, codice)
   lezione-standalone.tex          wrapper per i PDF di singola lezione
   compila.ps1                     script di compilazione
+  esempi/                         codice eseguibile dei laboratori 8 e 9
 
 quiz/                        applicativo dei quiz
   index.html, app.js, motore.js   interfaccia e calcoli
@@ -53,6 +56,8 @@ labs/
   05-coalizionali/                notebook e slide del laboratorio 5
   06-coalizionali-2/              notebook e slide del laboratorio 6
   07-scelta-sociale/              notebook e slide del laboratorio 7
+  08-matching/                    notebook e slide del laboratorio 8
+  09-mechanism-design/            notebook e slide del laboratorio 9
 ```
 
 Lezioni e laboratori usano la stessa convenzione per i nomi delle cartelle:
@@ -60,6 +65,23 @@ Lezioni e laboratori usano la stessa convenzione per i nomi delle cartelle:
 
 `lessons/` e `labs/` contengono materiale del docente e non sono nel repository:
 vanno messi a mano in locale.
+
+I materiali aggiunti il 5 dicembre sono stati integrati nelle lezioni 8 e 9,
+con esempi svolti, chiarimenti sui refusi delle slide e laboratori verificati.
+I due archivi OneDrive e il PDF duplicato della lezione 8 sono stati rimossi
+dalla cartella principale dopo aver verificato che ogni file avesse una copia
+identica in `lessons/` o `labs/`. Il materiale del docente rimane disponibile
+in queste cartelle locali.
+
+Per riprodurre i nuovi laboratori dalla cartella principale:
+
+```powershell
+python documentazione/esempi/08-matching.py
+python documentazione/esempi/09-vcg.py
+```
+
+Serve `networkx`, già elencato nelle dipendenze. I notebook originali restano
+vuoti per esercitarsi; le soluzioni eseguibili sono nei file indicati sopra.
 
 Per aggiungere una lezione: creare `documentazione/lezioni/NN-nome/lezione.tex`
 e includerlo in `main.tex`. Il PDF singolo lo genera `compila.ps1` da solo,

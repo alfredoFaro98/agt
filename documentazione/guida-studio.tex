@@ -125,9 +125,9 @@
         inner sep=7pt, anchor=south west, align=left, font=\small] at (0,0.1)
     {{\sffamily\bfseries\color{unical}Se hai poco tempo.}\quad
      Leggi i \textbf{Riepiloghi} di tutte le lezioni, poi i box \textbf{Attenzione}, poi
-     rifai i laboratori dal 3 al 6: il loro codice (best response, minimax e equilibri correlati
-     con programmazione lineare, core, Shapley esatto e Monte Carlo) è quello che più
-     probabilmente riuserai nel progetto. L'esame è un progetto: saper \emph{modellare} e \emph{implementare} conta più
+     rifai i laboratori più vicini al tema del progetto: equilibri e apprendimento (3--4),
+     coalizioni e Shapley (5--6), voto (7), matching (8), aste VCG (9).
+     L'esame è un progetto: saper \emph{modellare} e \emph{implementare} conta più
      che ricordare le dimostrazioni.};
 \end{tikzpicture}
 
@@ -137,97 +137,59 @@
 % =====================================================================
 \noindent
 \begin{tikzpicture}[x=1cm, y=1cm,
-  testa/.style={fill=blu, text=white, text width=4.0cm, inner sep=5pt, align=left,
-    font=\sffamily\small, minimum height=1.05cm, anchor=north},
-  corpo/.style={fill=blu!5, text width=4.0cm, inner sep=5pt, align=left,
-    font=\small, minimum height=3.55cm, anchor=north},
-  lab/.style={fill=unical!6, draw=unical!45, text width=4.0cm, inner sep=5pt,
-    align=left, font=\small, minimum height=1.25cm, anchor=north},
-  dipendenza/.style={-{Stealth[length=6pt]}, line width=0.9pt, color=blu!60},
-  punto/.style={circle, fill=#1, minimum size=0.32cm, inner sep=0pt},
-  nota/.style={font=\scriptsize, text width=4.2cm, align=center, anchor=north},
+  card/.style={rounded corners=3pt, draw=blu!35, fill=blu!3,
+    text width=8.15cm, inner sep=8pt, align=left, font=\small,
+    minimum height=4.25cm, anchor=north west},
 ]
   \useasboundingbox (0,0) rectangle (27.5,18.8);
+  \node[titolo] at (0,18.8) {La mappa del corso: lezioni 1--9};
+  \node[sottotitolo] at (0.02,17.85) {Per ogni lezione: concetti, prerequisiti e laboratorio.
+    Gli appunti integrano le slide e i notebook disponibili al 5 dicembre 2026.};
 
-  \node[titolo] at (0,18.8) {La mappa del corso};
-  \node[sottotitolo] at (0.02,17.85) {Che cosa c'è in ogni lezione, che cosa usa delle
-    precedenti, e i fili che le attraversano.};
-
-  % ---------------- colonne delle lezioni ----------------
-  \foreach \i/\x/\tit/\usa/\punti/\lab in {
-    1/2.3/Introduzione all'AGT/{punto di partenza}/
-      {Le aree dell'AGT\\Dilemma del prigioniero\\Giochi combinatori\\Minimax e alpha-beta}/
-      {Tris: Minimax e alpha-beta},
-    2/6.88/Teoria dell'utilità/{indipendente dalla L1}/
-      {Preferenze, utilità ordinale\\Lotterie e teorema VNM\\Allais, avversione al rischio\\Ricerca bayesiana}/
-      {Battaglia navale: ricerca bayesiana},
-    3/11.46/Giochi non cooperativi/{L1 (minimax), L2 (utilità attesa)}/
-      {Dominanza e IESDS\\Nash puro e misto\\Condizione del supporto\\Minimax nei giochi a somma zero}/
-      {Nash, minimax con PL, label propagation},
-    4/16.04/Equilibri e learning/{L3 (Nash, strategie miste, PL)}/
-      {Esistenza: Brouwer\\Complessità: PPAD, NP\\Equilibri correlati\\Fictitious play, regret matching}/
-      {Equilibri correlati, apprendimento},
-    5/20.62/Giochi coalizionali/{L1 (Shapley), L4 (cooperazione)}/
-      {Struttura di coalizione\\Core e superadditività\\Nucleolo\\Valore di Shapley}/
-      {Core, Shapley, nucleolo},
-    6/25.2/Coalizionali: il calcolo/{L5 (Shapley e i suoi assiomi)}/
-      {Gioco dell'aeroporto\\Sottografo indotto (ISG)\\MC-Nets\\Shapley Monte Carlo}/
-      {Aeroporto, Monte Carlo, ISG, MC-Nets}
+  \foreach \n/\x/\y/\tit/\usa/\teoria/\lab in {
+    1/0/16.65/Introduzione all'AGT/{Punto di partenza}/
+      {Giochi combinatori, utilità e strategie. Minimax, potatura alpha-beta.}/
+      {Tris: scegliere le mosse ed esplorare l'albero.},
+    2/9.25/16.65/Teoria dell'utilità/{Utilità e probabilità elementare}/
+      {Preferenze e lotterie, teorema VNM, Allais, avversione al rischio.}/
+      {Battaglia navale e ricerca bayesiana.},
+    3/18.5/16.65/Giochi non cooperativi/{L1: minimax; L2: utilità attesa}/
+      {Dominanza, Nash puro e misto, supporto, minimax a somma zero.}/
+      {Best response, PL, label propagation.},
+    4/0/11.9/Equilibri e apprendimento/{L3: Nash e strategie miste}/
+      {Esistenza, complessità, equilibri correlati, fictitious play, regret matching.}/
+      {Programmazione lineare e learning in games.},
+    5/9.25/11.9/Giochi coalizionali/{Utilità trasferibile e coalizioni}/
+      {Superadditività, core, nucleolo e valore di Shapley.}/
+      {Core e Shapley su piccoli giochi.},
+    6/18.5/11.9/Coalizionali: il calcolo/{L5: Shapley e i suoi assiomi}/
+      {Aeroporto, sottografo indotto, MC-Nets, approssimazione Monte Carlo.}/
+      {Formule esatte e stima di Shapley.},
+    7/0/7.15/Scelta sociale/{Preferenze e aggregazione}/
+      {Plurality, Borda, IRV, Condorcet, teorema della giuria, Arrow.}/
+      {Schulze e PageRank, confronto fra sistemi di voto.},
+    8/9.25/7.15/Matching/{L5: core; L7: preferenze e incentivi}/
+      {Serial dictatorship, TTC, Gale--Shapley, capacità, max flow e min-cost flow.}/
+      {Matching stabile e assegnazione con NetworkX.},
+    9/18.5/7.15/Mechanism design/{L3: Nash; L8: strategyproofness}/
+      {Tipi privati, incentivi, primo e secondo prezzo, Groves, VCG pivot.}/
+      {Aste combinatorie e acquisto di un cammino.}
   }{
-    \node[testa] (t\i) at (\x,14.85)
-      {{\scriptsize LEZIONE \i}\\[-1pt]\textbf{\tit}};
-    \node[corpo] (c\i) at (t\i.south)
-      {{\scriptsize\color{grigio}\textit{Usa:} \usa}\\[4pt]\punti};
-    \node[lab] (l\i) at ($(c\i.south)+(0,-0.22)$)
-      {{\sffamily\bfseries\color{unical}LAB \i}\quad \lab};
+    \node[card] at (\x,\y) {
+      {\sffamily\bfseries\color{blu}LEZIONE \n\quad \tit}\\[4pt]
+      {\scriptsize\color{grigio}\textit{Usa:} \usa}\\[6pt]
+      \teoria\\[6pt]
+      {\sffamily\bfseries\color{unical}LAB}\quad \lab
+    };
   }
-
-  % ---------------- dipendenze ----------------
-  \foreach \a/\b in {2/3, 3/4, 4/5, 5/6}
-    \draw[dipendenza] ($(t\a.north east)+(-0.8,0)$) to[bend left=60]
-      ($(t\b.north west)+(0.8,0)$);
-  \draw[dipendenza] (t1.north) |- (11.46,15.95)
-    node[pos=0.75, above, font=\sffamily\scriptsize, text=blu]
-    {minimax: dalle mosse a turni alle mosse simultanee} -- (t3.north);
-  \draw[dipendenza, dashed] ($(t1.north west)+(0.4,0)$) |- (20.62,16.85)
-    node[pos=0.75, above, font=\sffamily\scriptsize, text=blu]
-    {Shapley: anticipato nella lezione 1, formalizzato nella 5} -- (t5.north);
-
-  % ---------------- fili conduttori ----------------
-  \node[sezione] at (0,7.75) {Fili conduttori};
-
-  % \filo{y}{colore}{nome}: la linea; \tappa{y}{colore}{x}{nota}: una lezione sul filo
-  \newcommand{\filo}[3]{%
-    \node[anchor=south west, font=\sffamily\bfseries\small, text=#2] at (0,#1+0.08) {#3};
-    \draw[line width=1.6pt, color=#2!35] (0.1,#1) -- (27.4,#1);}
-  \newcommand{\tappa}[4]{%
-    \node[punto=#2] at (#3,#1) {};
-    \node[nota] at (#3,#1-0.2) {#4};}
-
-  \filo{6.65}{verde}{Probabilità e incertezza}
-  \tappa{6.65}{verde}{6.88}{lotterie, Bayes}
-  \tappa{6.65}{verde}{11.46}{strategie miste}
-  \tappa{6.65}{verde}{16.04}{distribuzioni sui profili}
-  \tappa{6.65}{verde}{25.2}{permutazioni campionate}
-
-  \filo{4.95}{arancio}{Programmazione lineare}
-  \tappa{4.95}{arancio}{11.46}{minimax}
-  \tappa{4.95}{arancio}{16.04}{equilibri correlati}
-  \tappa{4.95}{arancio}{20.62}{nucleolo, core vuoto}
-
-  \filo{3.25}{unical}{Complessità di calcolo}
-  \tappa{3.25}{unical}{2.3}{alpha-beta: 549\,946 $\to$ 18\,297 nodi}
-  \tappa{3.25}{unical}{16.04}{PPAD, NP}
-  \tappa{3.25}{unical}{20.62}{$B_n$, $O(3^n)$, Shapley $2^n$}
-  \tappa{3.25}{unical}{25.2}{Shapley in $O(n)$; errore $1/\sqrt{m}$}
-
-  % ---------------- in arrivo ----------------
-  \node[rounded corners=3pt, draw=grigio!50, dashed, fill=white, text width=26.8cm,
-        inner sep=7pt, anchor=south west, align=left, font=\small] at (0,0.1)
-    {{\sffamily\bfseries\color{grigio}In arrivo nel corso.}\quad
-     Scelta sociale computazionale (voto, Condorcet)\ \textbullet\ Matching markets
-     (matching stabile)\ \textbullet\ Mechanism design (aste)\ \textbullet\ Fair division.
-     Gli appunti e la mappa si aggiornano a ogni lezione nuova.};
+  \node[anchor=north west, text width=27.0cm, align=left, font=\small] at (0,2.25) {
+    {\sffamily\bfseries\color{blu}Il filo delle ultime lezioni.}\quad
+    L7: scegliere una decisione comune dalle preferenze; L8: assegnare risorse
+    e partner; L9: progettare le regole perché convenga dire il vero.\\[4pt]
+    {\sffamily\bfseries\color{grigio}Ancora da integrare:}\quad Fair division,
+    quando sarà disponibile il materiale. Soluzioni eseguibili dei Lab 8--9
+    in \texttt{documentazione/esempi/}; istruzioni nel README.
+  };
 \end{tikzpicture}
 
 \end{document}

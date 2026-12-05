@@ -1,0 +1,415 @@
+% Fonti: Lesson_8_Matching_Theory.pdf; Lab08-Matching.pdf; notebook Lab 8.
+\chapter[Matching]{Matching: assegnazioni e stabilità}
+\label{cap:matching}
+\parteteoria
+Il problema è assegnare oggetti o partner ad agenti che hanno preferenze.
+Un posto in una scuola, una stanza e un compito possono tutti essere modellati
+come risorse da assegnare; cambiano però i vincoli e il significato di una buona
+soluzione. La lezione distingue tre situazioni: preferenze da un solo lato,
+preferenze da entrambi i lati, ottimizzazione di una funzione globale.
+
+\begin{osservazione}[collegamento con le lezioni precedenti]
+La lezione 7 aggregava preferenze per scegliere un'alternativa comune; qui ogni
+agente riceve una risorsa diversa. Il core della lezione 5 torna negli scambi,
+ma senza trasferimenti monetari. La domanda strategica resta la stessa:
+conviene dichiarare le preferenze vere? La lezione 9 la estenderà alle aste.
+\end{osservazione}
+
+\section{Modello e criteri per valutare un matching}
+Un grafo bipartito $G=(U\cup V,E)$ ha due insiemi disgiunti di vertici e archi
+solo tra i due lati. Un \kw{matching} è un sottoinsieme $M\subseteq E$ in cui
+nessun vertice appartiene a più di un arco. È \kw{perfetto} se copre ogni
+vertice. Con capacità maggiori di uno si permette a un vertice di avere più
+partner, entro la sua capacità: parleremo di assegnazione con capacità.
+
+\begin{definizione}[tre obiettivi distinti]
+Un'assegnazione è \kw{Pareto efficiente} se non esiste un'altra assegnazione
+ammissibile che migliori debolmente tutti e strettamente almeno uno.
+È \kw{stabile} se non esiste una deviazione del tipo consentito dal modello
+(una coppia bloccante nel matching bilaterale; una coalizione negli scambi).
+Un meccanismo è \kw{strategyproof} se nessun singolo agente può migliorare
+il proprio esito mentendo, qualunque siano le dichiarazioni degli altri.
+\end{definizione}
+Un algoritmo di \kw{massima cardinalità} massimizza il numero di coppie;
+uno di \kw{costo minimo} minimizza una somma di costi, con vincoli specificati.
+Gli ordinamenti sono dati ordinali: non consentono da soli di calcolare un
+benessere totale cardinale. Stabilità, efficienza, equità e incentivi vanno
+verificati separatamente.
+
+\section{Preferenze da un solo lato: serial dictatorship}
+Ci sono $n$ agenti e $n$ oggetti, senza dotazione iniziale; ogni agente vuole
+un oggetto e ordina strettamente tutti gli oggetti. La \en{serial dictatorship}
+fissa un ordine degli agenti, indipendente dalle preferenze dichiarate.
+Il primo prende il proprio oggetto preferito; il secondo sceglie il migliore
+fra quelli rimasti; si continua fino all'ultimo.
+
+\begin{esempio}[ordine e risultato]
+Le preferenze delle slide sono $A:X\succ Y\succ Z$,
+$B:Z\succ X\succ Y$, $C:Z\succ Y\succ X$.
+Con ordine $A,B,C$ si ottiene $(A,X),(B,Z),(C,Y)$.
+Con ordine $C,B,A$ si ottiene $(C,Z),(B,X),(A,Y)$.
+L'ordine è una scelta sostanziale del meccanismo.
+\end{esempio}
+
+\begin{teorema}[proprietà della serial dictatorship]
+Con liste strette, un oggetto per agente e ordine fissato indipendentemente
+dalle dichiarazioni, la serial dictatorship è Pareto efficiente e strategyproof.
+\end{teorema}
+\paragraph{Perché è efficiente.} Il primo agente riceve la sua prima scelta:
+un miglioramento di Pareto deve lasciargliela. Fissata questa assegnazione,
+lo stesso ragionamento vale per il secondo, poi per tutti gli altri.
+\paragraph{Perché dire il vero conviene.} Quando arriva il turno di un agente,
+gli oggetti disponibili dipendono solo dalle scelte precedenti. Dichiarando
+l'ordine vero riceve il migliore fra questi: nessuna menzogna lo migliora.
+Le scelte successive non cambiano l'oggetto che ha già ricevuto.
+
+\begin{attenzione}[Pareto non significa massimo benessere]
+Con valori $v_A(X)=10$, $v_A(Y)=9$, $v_B(X)=100$, $v_B(Y)=0$, l'ordine $A,B$
+produce benessere 10; dare $Y$ ad $A$ e $X$ a $B$ produce 109.
+Il primo esito è comunque Pareto efficiente: per migliorare $B$ occorre
+peggiorare $A$. Le cifre sono un esempio aggiunto, non utilità ricavate dai ranghi.
+\end{attenzione}
+Sorteggiare l'ordine indipendentemente dalle preferenze dà a tutti la stessa
+distribuzione delle priorità \emph{prima} dell'estrazione; ogni ordine
+realizzato conserva le proprietà precedenti. Non garantisce che l'esito
+realizzato sia privo di invidia né che la lotteria sia efficiente rispetto
+a ogni possibile confronto fra lotterie.
+
+\subsection{Più oggetti e capacità}
+Con numeri diversi di agenti e oggetti si può lasciare qualcuno senza oggetto,
+oppure qualche oggetto libero. Se un agente prende più oggetti nello stesso
+turno, bisogna specificare le preferenze sui \emph{bundle}: ordinare i singoli
+oggetti non basta per preferenze generali. Con valori additivi e quota fissa,
+prendere i migliori oggetti disponibili realizza la scelta ottima del turno.
+Nel \kw{round robin} ciascuno prende un oggetto per giro: la priorità è meno
+concentrata, ma in generale la sincerità non è dominante.
+
+\begin{esempio}[manipolazione del round robin, approfondimento operativo]
+Due agenti alternano $A,B,A,B$. I valori additivi di $A$ per $(x,y,z,w)$ sono
+$(10,9,8,0)$; $B$ ordina $y\succ z\succ x\succ w$.
+Sinceramente $A$ prende $x$, $B$ prende $y$, poi $A$ prende $z$: valore 18.
+Se $A$ dichiara $y\succ x\succ z\succ w$, prende $y$, $B$ prende $z$, poi
+$A$ prende $x$: valore vero 19. Il comportamento nei turni successivi conta.
+\end{esempio}
+
+\section{Scambi con dotazioni: Top Trading Cycles}
+Nel modello di \en{housing market}, ogni agente $i$ possiede inizialmente
+un oggetto $h_i$ e ordina strettamente tutti gli oggetti. Una riallocazione
+deve rispettare i diritti iniziali: un agente può sempre tenere il proprio
+oggetto. Non è necessario che tutti migliorino \emph{strettamente}.
+
+\begin{definizione}[core forte del mercato degli scambi]
+Una coalizione $S$ blocca un'assegnazione se può riallocare fra i suoi membri
+soltanto gli oggetti inizialmente posseduti da $S$, dando a ciascuno un
+oggetto almeno altrettanto buono e ad almeno un membro un oggetto
+strettamente preferito. Un esito nel \kw{core forte} (o \en{strict core})
+non ha queste coalizioni bloccanti. Questo è un modello senza moneta: non si applicano
+direttamente le disequazioni $x(S)\geq v(S)$ dei giochi a utilità trasferibile.
+\end{definizione}
+Alcuni testi chiamano semplicemente core l'insieme che esclude solo
+deviazioni in cui \emph{tutti} migliorano strettamente. Per l'unicità
+qui usiamo il core forte: la convenzione va esplicitata.\footnote{Distinzione
+fra core e core forte: \emph{The Strong Core of Housing
+Markets with Partial Order Preferences}, AAMAS 2025, introduzione:
+\url{https://www.cs.bme.hu/~ildi/pub/strong_core_AAMAS2025.pdf}.}
+
+\kw{Top Trading Cycles} (TTC) ripete i passi seguenti:
+\begin{enumerate}
+\item Ogni agente rimasto punta al proprio oggetto preferito tra quelli rimasti;
+ogni oggetto punta al proprio proprietario iniziale.
+\item Nel grafo diretto ogni vertice ha un arco uscente. Seguendo gli archi
+si incontra necessariamente un ciclo.
+\item Per ogni ciclo scelto, si assegna a ciascun agente l'oggetto a cui punta;
+si rimuovono quegli agenti e quegli oggetti, e si ricomincia.
+\end{enumerate}
+Si possono eseguire contemporaneamente tutti i cicli presenti: sono disgiunti.
+Un ciclo di lunghezza due agente--oggetto significa che l'agente tiene il suo.
+
+\begin{esempio}[i quattro agenti delle slide]
+Inizialmente $A,B,C,D$ possiedono rispettivamente $i_1,i_2,i_3,i_4$:
+\[
+\begin{array}{c|l}
+A&i_3\succ i_2\succ i_4\succ i_1\\
+B&i_4\succ i_1\succ i_2\succ i_3\\
+C&i_1\succ i_4\succ i_3\succ i_2\\
+D&i_3\succ i_2\succ i_1\succ i_4
+\end{array}
+\]
+Prima si chiude $A\to i_3\to C\to i_1\to A$: $A$ riceve $i_3$, $C$ riceve
+$i_1$. Tolti questi, resta $B\to i_4\to D\to i_2\to B$.
+L'esito è $(A,i_3),(B,i_4),(C,i_1),(D,i_2)$.
+\end{esempio}
+
+\begin{teorema}[TTC nel modello con preferenze strette]
+TTC è individualmente razionale, Pareto efficiente e strategyproof;
+restituisce l'unica allocazione nel core forte del mercato con un oggetto per agente.
+\end{teorema}
+\paragraph{Intuizione delle proprietà.} Il proprio oggetto resta disponibile
+finché l'agente non esce: non riceve mai qualcosa di peggiore della dotazione.
+Gli agenti del primo ciclo ricevono la prima scelta assoluta. In una deviazione
+che non peggiora nessuno dovrebbero conservare quegli stessi oggetti.
+Se la coalizione include uno di loro, deve includere anche il proprietario
+dell'oggetto che questi riceve, quindi l'intero ciclo: si possono togliere
+dal confronto tutti i suoi agenti e oggetti, senza alcun miglioramento.
+Ripetendo sulle fasi successive non resta alcun membro che migliori.
+Per l'unicità, qualunque esito del core forte deve assegnare agli agenti
+del primo ciclo le loro prime scelte, altrimenti quel ciclo lo blocca;
+si procede poi per induzione. Per la strategyproofness l'idea è che anticipare
+la chiusura del proprio ciclo con una falsa dichiarazione non può dare
+un oggetto migliore della prima scelta disponibile in quel momento;
+ritardarla può solo far sparire oggetti. Una dimostrazione completa richiede
+seguire i cicli nelle due esecuzioni: non basta la sola razionalità individuale.
+
+\begin{attenzione}[significato di stabilità]
+Dire solo ``nessun agente vuole deviare'' perde la parte essenziale:
+TTC esclude deviazioni \emph{coalizionali con le dotazioni iniziali}.
+I modelli di scambio di reni citati nelle slide sono motivazioni applicative;
+compatibilità mediche, limiti alla lunghezza dei cicli e catene aggiungono
+vincoli che non sono automaticamente coperti dal teorema precedente.
+\end{attenzione}
+
+\section{Preferenze bilaterali: stable marriage}
+Ci sono due insiemi $P$ e $R$ di $n$ agenti ciascuno, con liste complete e
+strette sui membri dell'altro lato. Scriviamo $M(a)$ per il partner di $a$.
+In questo modello tutti i partner sono accettabili e cerchiamo un matching
+perfetto. I nomi tradizionali ``uomini'' e ``donne'' indicano solo i due lati.
+
+\begin{definizione}[coppia bloccante]
+Una coppia $(a,b)\notin M$, con $a\in P$, $b\in R$, blocca $M$ se
+\[ b\succ_a M(a)\qquad\text{e}\qquad a\succ_b M(b). \]
+Un matching è stabile se non esiste alcuna coppia bloccante.
+Entrambi devono preferire \emph{strettamente} il nuovo partner.
+\end{definizione}
+Il consenso dei partner abbandonati non serve: una coppia bloccante può
+lasciarli peggiori. Per questo la frase delle slide ``senza peggiorare
+qualcun altro'' non è la definizione corretta di stabilità.
+
+\subsection{Gale--Shapley: deferred acceptance}
+All'inizio tutti sono liberi. Finché esiste un proponente libero, questi
+propone al ricevente preferito fra quelli a cui non ha già proposto.
+Il ricevente tiene provvisoriamente il migliore fra il partner attuale e
+la nuova proposta, respingendo l'altro. Gli impegni diventano definitivi
+quando nessun proponente è più libero.
+
+\begin{esempio}[seguire tutte le proposte]
+Usiamo le preferenze unilaterali di prima per $A,B,C$ e aggiungiamo
+$X:A\succ B\succ C$, $Y:B\succ C\succ A$, $Z:A\succ C\succ B$.
+$A$ propone a $X$, $B$ a $Z$, $C$ a $Z$. $Z$ tiene $C$ e respinge $B$.
+$B$ propone a $X$, che tiene $A$, poi a $Y$, che accetta.
+Esito: $(A,X),(B,Y),(C,Z)$, dopo cinque proposte.
+Non si cancellano le preferenze vere: si registra a chi è già stato proposto.
+\end{esempio}
+
+\begin{teorema}[esistenza e costo]
+Con due lati di uguale dimensione e preferenze complete e strette,
+Gale--Shapley termina e restituisce un matching perfetto stabile.
+Con ranghi dei riceventi precalcolati richiede tempo $O(n^2)$.
+\end{teorema}
+\paragraph{Terminazione e completezza.} Ogni coppia riceve al massimo una
+proposta: al più $n^2$. Un ricevente che ha ricevuto una proposta non torna
+libero. Se un proponente libero avesse già proposto a tutti, tutti gli $n$
+riceventi sarebbero impegnati: servirebbero altri $n$ proponenti impegnati,
+impossibile con soli $n$ proponenti.
+\paragraph{Stabilità.} Se $a$ preferisse $b$ al partner finale, avrebbe
+proposto prima a $b$. Se $b$ non lo ha tenuto, è perché aveva o ha poi
+ricevuto una proposta migliore. Il partner di $b$ può solo migliorare durante
+l'algoritmo: alla fine $b$ preferisce il proprio partner ad $a$.
+
+\subsection{Ottimalità per chi propone e incentivi}
+\begin{teorema}[ottimalità di Gale--Shapley]
+Il matching è ottimo per ogni proponente \emph{fra tutti i matching stabili}
+e pessimo per ogni ricevente fra i matching stabili. Invertendo il lato
+proponente si invertono i due ruoli. La dichiarazione sincera è una strategia
+debolmente dominante per ciascun proponente.
+\end{teorema}
+\paragraph{Idea dell'ottimalità.} Si mostra per induzione sui rifiuti che una
+coppia rifiutata non può comparire in alcun matching stabile. Al primo rifiuto
+che violasse questa proprietà, $b$ respinge $a$ per $a'$. In un ipotetico
+matching stabile con $(a,b)$, $a'$ non può avere una scelta migliore di $b$,
+perché tutte quelle precedenti lo hanno già rifiutato. Allora $(a',b)$ blocca.
+Alla fine un proponente non avrebbe quindi potuto ottenere stabilmente
+nessuno dei riceventi che ha preferito al partner finale.
+
+\paragraph{Perché i riceventi hanno l'esito peggiore stabile.}
+Sia $M$ l'esito ottimo per i proponenti e $S$ un altro matching stabile.
+Se un ricevente $b$ preferisse $M(b)=a$ a $S(b)$, l'ottimalità per $a$
+implicherebbe che anche $a$ preferisce $b$ al partner in $S$.
+La coppia $(a,b)$ bloccherebbe $S$: assurdo. Si usa l'ottimalità per i
+proponenti, non la sola stabilità di $M$.
+
+\begin{attenzione}[limiti dell'ottimalità e della sincerità]
+``Ottimo'' non significa prima scelta assoluta né massimo benessere totale.
+Gale--Shapley è strategyproof per i singoli proponenti; i riceventi possono
+trarre vantaggio da una menzogna. Nel dominio generale delle preferenze
+strette non esiste un meccanismo sempre stabile e strategyproof per
+\emph{tutti} gli agenti di entrambi i lati. Non c'è contraddizione:
+si tratta di garanzie per insiemi diversi di agenti.
+\end{attenzione}
+
+\subsection{L'esempio di impossibilità delle slide}
+Le preferenze sono:
+\[
+\begin{array}{ll}
+m_1:w_1\succ w_2\succ w_3 & w_1:m_2\succ m_1\succ m_3\\
+m_2:w_2\succ w_1\succ w_3 & w_2:m_1\succ m_2\succ m_3\\
+m_3:w_1\succ w_2\succ w_3 & w_3:m_1\succ m_2\succ m_3.
+\end{array}
+\]
+Gli unici matching stabili sono
+\[
+\begin{aligned}
+M_1&=\{(m_1,w_1),(m_2,w_2),(m_3,w_3)\},\\
+M_2&=\{(m_1,w_2),(m_2,w_1),(m_3,w_3)\}.
+\end{aligned}
+\]
+Se una regola sceglie $M_1$, $w_1$ dichiara $m_2\succ m_3\succ m_1$:
+nel profilo modificato resta stabile solo $M_2$, che le dà $m_2$.
+Se sceglie $M_2$, $m_1$ dichiara $w_1\succ w_3\succ w_2$:
+resta stabile solo $M_1$, che gli dà $w_1$. In entrambi i casi qualcuno
+migliora secondo le \emph{preferenze vere}. La prima versione della slide
+ripete $m_2$ nella lista falsa di $w_1$; la versione corretta contiene $m_1$.
+
+\section{Liste incomplete, indifferenze e capacità}
+Con lati di dimensioni diverse si accettano agenti non assegnati. Con liste
+incomplete un agente propone solo a partner accettabili e si ferma se esaurisce
+la lista; il ricevente rifiuta i partner inaccettabili. Per una coppia
+bloccante, un partner accettabile è preferito a restare senza assegnazione.
+
+Con \kw{indifferenze}, rompere i pareggi con un ordine fissato prima
+dell'esecuzione produce un matching \kw{debolmente stabile} per le preferenze
+originali: non esiste una coppia in cui entrambi migliorino strettamente.
+Non garantisce stabilità forte o superstabilità, che considerano anche
+deviazioni in cui uno o entrambi sono indifferenti.
+
+\subsection{Studenti e scuole}
+Gli studenti hanno capacità uno, la scuola $j$ ha $c_j$ posti. Con priorità
+strette sugli studenti e preferenze della scuola \kw{responsive} (tenere
+i migliori studenti accettabili entro la quota), ogni scuola conserva
+provvisoriamente fino a $c_j$ proposte migliori. Uno studente e una scuola
+bloccano se lo studente preferisce quella scuola e la scuola ha un posto
+libero per lui oppure lo preferisce a uno studente già assegnato.
+
+\begin{esempio}[cinque studenti, due scuole]
+Tutti preferiscono $X\succ Y$. Le priorità sono
+$X:A\succ E\succ B\succ C\succ D$ e
+$Y:E\succ A\succ B\succ C\succ D$, con $c_X=2$, $c_Y=3$.
+$X$ tiene alla fine $A,E$; $Y$ accoglie $B,C,D$.
+Gli ultimi tre vorrebbero $X$, ma $X$ preferisce entrambi gli studenti
+che ha già. Quindi nessuna di queste coppie è bloccante.
+\end{esempio}
+Con complementarità fra studenti, quote dipendenti dall'insieme o ammissione
+di coppie, le ipotesi cambiano: non basta aumentare la capacità nel codice.
+
+\section{Matching come problema di flusso}
+Un flusso in una rete diretta soddisfa $0\leq f(e)\leq c(e)$ e, per ogni
+vertice interno, entrate uguali alle uscite. Il \kw{valore} è il flusso
+netto uscente dalla sorgente $s$. Un taglio $(S,T)$ separa $s\in S$ da
+$t\in T$ e ha capacità $\sum_{u\in S,v\in T}c(u,v)$.
+Il teorema \kw{max-flow min-cut} identifica massimo flusso e capacità
+del taglio minimo.
+
+\subsection{Riduzione del matching bipartito}
+Si costruiscono archi $s\to u$ per $u\in U$, archi $u\to v$ per le coppie
+ammissibili, archi $v\to t$ per $v\in V$, tutti di capacità uno.
+L'integralità del massimo flusso con capacità intere permette di scegliere
+un flusso intero: gli archi $u\to v$ con flusso uno formano un matching.
+Ogni matching dà a sua volta un flusso dello stesso valore, dunque le due
+ottimizzazioni sono equivalenti. Per quote maggiori si modificano le capacità
+di $s\to u$ e $v\to t$; quella di ogni coppia resta uno se non sono ammesse
+più assegnazioni della stessa coppia.
+
+\begin{attenzione}[colli di bottiglia]
+Il minimo delle capacità totali dei due lati è soltanto un limite superiore.
+Se $A$ e $B$ possono raggiungere soltanto $Y$, con capacità uno di $Y$,
+si forma una sola coppia anche se $X$ ha posti liberi. Inoltre aumentare la
+capacità di un singolo arco può lasciare invariato il massimo flusso:
+potrebbe restare un altro taglio minimo. Anche togliere un arco non usato
+da tutti i flussi ottimi può non cambiare il valore.
+\end{attenzione}
+
+\subsection{Min-cost flow e differenza dalla stabilità}
+Dato un valore di flusso richiesto $F$, si minimizza
+\[ \sum_{e\in E}k(e)f(e) \]
+rispettando capacità e conservazione. Se i costi sono sulle coppie,
+si ottiene l'assegnazione di costo totale minimo di cardinalità $F$.
+Per ottenere prima la massima cardinalità e poi il costo minimo,
+si calcola prima $F$ con max flow. Senza imporre $F$, con costi positivi
+il flusso nullo potrebbe essere la soluzione più economica.
+Se si vuole massimizzare un valore additivo, si può usare il costo opposto,
+ma va sempre chiarito se la cardinalità è fissata o variabile.
+
+\begin{attenzione}[due problemi diversi]
+Un matching perfetto di costo minimo può essere instabile: con due agenti
+per lato, se $A$ e $X$ si preferiscono reciprocamente ma i costi favoriscono
+$(A,Y),(B,X)$, la coppia $(A,X)$ blocca l'ottimo di costo.
+Il flusso ordinario non impone i vincoli di stabilità.
+L'assegnamento generalizzato, in cui il consumo di capacità dipende dalla
+coppia agente--compito, non coincide con questo modello ed è in generale
+NP-hard. La riduzione a flusso va dimostrata per i vincoli effettivi.
+\end{attenzione}
+
+\partelab{Gale--Shapley e min-cost flow}
+\section{Implementazione riproducibile}
+Il notebook \texttt{Lesson8-StableMatching\_Blank.ipynb} chiede Gale--Shapley
+e un modello di flusso in NetworkX. Il codice seguente è salvato in
+\texttt{documentazione/esempi/08-matching.py}; si esegue dalla radice con
+\texttt{python documentazione/esempi/08-matching.py}.
+La funzione di matching stabile accetta liste complete e strette di uguale
+dimensione; non implementa silenziosamente le estensioni della teoria.
+La coda evita ricerche ripetute dei proponenti liberi; la tabella dei ranghi
+confronta due proponenti in tempo costante. Nessuna lista in input viene mutata.
+
+\lstinputlisting[style=python]{esempi/08-matching.py}
+
+\section{Risultati e controlli del laboratorio}
+Sulle liste a quattro agenti del notebook, l'esecuzione restituisce
+\[ (A,W),\quad(B,Y),\quad(C,X),\quad(D,Z). \]
+Il controllo separato enumera tutte le coppie e trova \kw{zero coppie
+bloccanti}. L'ordine di stampa delle coppie non è parte del risultato.
+Per il grafo di costo costruito nello script, il flusso massimo vale 3:
+si scelgono $(A,X),(B,Y),(C,Z)$ e il costo totale è 3.
+Il secondo esempio verifica il collo di bottiglia: flusso 1,
+non il minimo delle capacità totali dei due lati.
+
+\begin{attenzione}[convenzione NetworkX sulle demand]
+\texttt{demand} è entrata netta richiesta: sorgente $-F$, pozzo $+F$,
+vertici intermedi zero. La somma delle demand deve essere zero.
+La formula ``demand(s) -- demand(t) = 0'' nel Lab 8 va letta come
+\emph{somma} zero. Chiedere un $F$ irrealizzabile fa fallire
+\texttt{min\_cost\_flow} con \texttt{NetworkXUnfeasible}.
+Le coppie si estraggono soltanto dagli archi tra i due lati, non dagli
+archi della sorgente o del pozzo. Si usano costi e capacità interi.
+\end{attenzione}
+
+\section{Domande per il ripasso}
+\begin{enumerate}
+\item Perché una soluzione Pareto efficiente può avere benessere totale basso?
+\item Qual è la dotazione che una coalizione può usare per bloccare TTC?
+\item Quale monotonicità durante Gale--Shapley dimostra la stabilità?
+\item Per chi vale la strategyproofness di Gale--Shapley? In quale insieme
+di esiti è ottimo il risultato?
+\item Perché min-cost flow non dimostra che un matching è stabile?
+\item Se i due lati hanno capacità totali 6 e 4, si può sempre imporre $F=4$?
+\end{enumerate}
+\textbf{Risposte essenziali.} 1: migliorare la somma può danneggiare qualcuno.
+2: gli oggetti posseduti \emph{inizialmente} dai membri, non quelli dell'esito.
+3: il partner provvisorio di un ricevente può solo migliorare.
+4: i singoli proponenti; l'ottimo è fra i matching stabili.
+5: ottimizza una somma senza escludere coppie bloccanti.
+6: no, gli archi ammessi possono creare un taglio di capacità minore.
+
+\begin{riepilogo}
+\begin{itemize}
+\item Serial dictatorship: ordine fisso, Pareto efficiente e strategyproof
+nel modello con un oggetto per agente; l'ordine influenza chi ottiene cosa.
+\item TTC: scambi con dotazioni iniziali, cicli, razionalità individuale,
+unico esito nel core forte e strategyproofness con preferenze strette.
+\item Gale--Shapley: al più $n^2$ proposte, nessuna coppia bloccante,
+ottimo stabile e sincerità per i proponenti.
+\item Liste incomplete e quote richiedono criteri di arresto e accettabilità;
+rompere le indifferenze garantisce soltanto stabilità debole.
+\item Flussi: prima cardinalità, poi costo; capacità e demand descrivono
+l'ammissibilità, non gli incentivi o la stabilità.
+\end{itemize}
+\end{riepilogo}
+\fonte{Slide lezione 8: pp.\ 1--87; Lab 8: pp.\ 1--24; notebook Lab 8}

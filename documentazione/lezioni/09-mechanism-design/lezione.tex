@@ -1,0 +1,431 @@
+% Fonti: Lesson_9_Mechanism_Design.pdf; Lab09-VCG.pdf; notebook Lab 9.
+\chapter[Mechanism design]{Mechanism design: aste e VCG}
+\label{cap:meccanismi}
+\parteteoria
+Nelle lezioni sui giochi partivamo da regole date e cercavamo gli equilibri.
+Il \kw{mechanism design} parte da un obiettivo e progetta le regole perché
+gli incentivi degli agenti portino a un risultato desiderato. Il problema è
+che valutazioni, costi e preferenze sono spesso informazioni private:
+chiederli non assicura di ricevere una risposta sincera.
+
+La lezione 8 ha già mostrato meccanismi senza denaro: serial dictatorship,
+TTC e deferred acceptance hanno garanzie strategiche diverse. Ora
+introduciamo anche trasferimenti monetari, aste e il principio di VCG.
+Efficienza, equità, ricavo e sincerità sono obiettivi distinti.
+
+\section{Tipi, dichiarazioni, esiti e utilità}
+Ci sono giocatori $N=\{1,\ldots,n\}$, uno spazio di esiti $\mathcal O$ e,
+per ogni giocatore, un \kw{tipo privato} $\theta_i\in\Theta_i$.
+Il tipo determina il valore $v_i(\theta_i,o)$ dell'esito $o$.
+Il vettore dei tipi è $\theta\in\Theta=\prod_i\Theta_i$; scriviamo
+$\theta_{-i}$ per tutti i tipi tranne quello di $i$.
+
+\begin{definizione}[meccanismo diretto con pagamenti]
+Ogni agente dichiara $\widehat\theta_i$, che può differire da $\theta_i$.
+Il meccanismo sceglie un esito $f(\widehat\theta)$ e un pagamento
+$q_i(\widehat\theta)$ per ciascun agente. Negli appunti
+\kw{$q_i>0$ significa denaro pagato dall'agente al meccanismo}.
+L'utilità quasi lineare è
+\[ u_i(\theta_i;\widehat\theta)
+ =v_i\bigl(\theta_i,f(\widehat\theta)\bigr)-q_i(\widehat\theta). \]
+Il valore dell'esito si calcola con il tipo \emph{vero}; esito e pagamento
+sono invece determinati dalle dichiarazioni.
+\end{definizione}
+
+\begin{attenzione}[una convenzione unica per leggere tutte le fonti]
+Le slide generali e quelle VCG usano anche $p_i$ come \emph{trasferimento
+all'agente}, con $u_i=v_i+p_i$. Quindi $p_i=-q_i$.
+Le slide sulle aste e il notebook VCG usano invece un prezzo da pagare,
+positivo per l'offerente. Un trasferimento $p_B=-4$ equivale al pagamento
+$q_B=4$: l'agente versa 4, non riceve un sussidio.
+Nelle aste inverse chiameremo $t_i>0$ la somma ricevuta dal fornitore,
+così l'utilità sarà $t_i-c_i$.
+\end{attenzione}
+La quasi linearità assume che il denaro entri in modo additivo e con
+coefficiente unitario; vincoli di budget o preferenze non quasi lineari
+richiedono un modello diverso. Massimizzare il \kw{benessere sociale}
+significa scegliere, a tipi noti,
+\[ f(\theta)\in\argmax_{o\in\mathcal O}
+                 \sum_{i\in N}v_i(\theta_i,o). \]
+I pagamenti redistribuiscono denaro; non vanno sottratti dal valore sociale
+come se fossero una perdita fisica, se si include anche chi li incassa.
+Il ricavo del venditore è un altro obiettivo.
+
+\section{Meccanismi diretti, indiretti e nozioni di incentivo}
+In un meccanismo \kw{diretto} i messaggi sono tipi dichiarati. In uno
+\kw{indiretto} gli agenti scelgono azioni o messaggi di altro tipo.
+Il fatto che un'azione si chiami ``offerta'' non decide la classificazione:
+un'asta a un oggetto con messaggio nello stesso spazio dei valori può
+essere modellata direttamente come un meccanismo di rivelazione dei valori.
+
+\begin{definizione}[sincerità in strategie dominanti, DSIC]
+Per ogni agente $i$, tipo vero $\theta_i$, dichiarazione alternativa $r_i$
+e dichiarazioni arbitrarie $r_{-i}$ degli altri, deve valere
+\[
+u_i(\theta_i;\theta_i,r_{-i})
+\geq u_i(\theta_i;r_i,r_{-i}).
+\]
+Dire il vero è una strategia \emph{debolmente} dominante: altre dichiarazioni
+possono dare la stessa utilità.
+\end{definizione}
+La sincerità come \kw{equilibrio di Nash ex post} richiede invece, per ogni
+profilo vero $\theta$,
+\[
+u_i(\theta_i;\theta_i,\theta_{-i})
+\geq u_i(\theta_i;r_i,\theta_{-i}).
+\]
+Qui gli altri dichiarano il loro tipo vero. Non è la stessa garanzia di DSIC:
+in DSIC le dichiarazioni altrui sono arbitrarie anche a tipi veri fissati.
+Nel modello generale di meccanismi in esame questa distinzione è utile;
+nei consueti ambienti a valori privati, con dominio prodotto e utilità che
+dipende solo dal proprio tipo e dall'esito, la condizione ex post per
+\emph{tutti} i profili veri implica anche la condizione DSIC per un
+meccanismo diretto: si può rinominare $r_{-i}$ come un possibile profilo
+di tipi degli altri. Non va confusa con una sola verifica in un profilo
+particolare o con un equilibrio bayesiano, che usa utilità attese.
+
+\subsection{L'esempio di Alice e Bob}
+Gli esiti sono stazione $S$, aeroporto $A$, parco $P$, piscina $C$.
+I due possibili tipi sono orientamento breve o lungo periodo:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Tipo & Alice & Bob\\
+\midrule
+Breve & $P\succ S\succ C\succ A$ & $A\succ S\succ C\succ P$\\
+Lungo & $S\succ A\succ C\succ P$ & $P\succ A\succ C\succ S$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Il gioco indiretto proposto dalle slide ha la tabella degli esiti:
+\begin{center}
+\begin{tabular}{c|cc}
+Alice $\backslash$ Bob & Rosso & Blu\\
+\hline
+Rosso & Stazione & Parco\\
+Blu & Piscina & Aeroporto
+\end{tabular}
+\end{center}
+Per Alice di tipo breve, Rosso domina strettamente Blu: contro Rosso
+preferisce stazione a piscina, contro Blu preferisce parco ad aeroporto.
+Per Bob di tipo breve, Rosso domina strettamente Blu: contro Rosso di Alice
+preferisce stazione a parco, contro Blu preferisce piscina ad aeroporto.
+Il profilo breve/breve produce quindi l'unico equilibrio puro
+$(\text{Rosso},\text{Rosso})$, cioè la stazione.
+
+Con entrambi di tipo lungo, Bob ha Blu strettamente dominante: preferisce
+parco a stazione e aeroporto a piscina. La migliore risposta di Alice a Blu
+è Blu: l'unico equilibrio puro è $(\text{Blu},\text{Blu})$, cioè l'aeroporto.
+Alice di tipo lungo \emph{non} ha Blu dominante: contro Rosso preferisce
+Rosso, perché stazione è meglio di piscina. I due profili misti di tipi
+producono rispettivamente $(\text{Rosso},\text{Blu})$ e
+$(\text{Rosso},\text{Rosso})$; la sola illustrazione dei due casi omogenei
+non basta a dichiarare che ogni azione rivela sempre il tipo.
+
+\begin{attenzione}[cosa mostra davvero l'esempio]
+La slide 17 scrive ``short term'' accanto alle preferenze di lungo periodo:
+è un refuso. L'esempio mostra la progettazione di esiti in equilibrio;
+non prova la sincerità in strategie dominanti di una dichiarazione
+breve/lungo per entrambi i giocatori. Gli esiti fuori equilibrio sono
+essenziali perché determinano se conviene deviare.
+\end{attenzione}
+
+\section{Aste a un oggetto: primo e secondo prezzo}
+Supponiamo un solo oggetto, valori privati non negativi $v_i$, offerte
+$b_i\geq0$, utilità zero per chi perde e una regola di spareggio fissata
+indipendentemente dalle offerte. Chi vince ottiene utilità $v_i-q_i$.
+
+\subsection{Primo prezzo}
+Vince l'offerta maggiore e il vincitore paga la propria offerta.
+Se dichiara $b_i=v_i$ e vince, l'utilità è zero; offrire meno può
+lasciare positiva la probabilità di vincere e aumentare l'utilità.
+\begin{esempio}[una deviazione conveniente]
+Il valore di Alice è 100, l'offerta massima altrui è 60. Dichiarando 100
+Alice vince e ottiene zero; offrendo 61 vince ancora e ottiene 39.
+Quindi l'asta al primo prezzo non è DSIC. Non segue che 61 sia una
+strategia dominante: se le altre offerte fossero 80, perderebbe.
+\end{esempio}
+Il prezzo è $b_i$, non il valore vero $v_i$: l'identità di utilità zero
+nelle slide riguarda precisamente il caso di dichiarazione sincera.
+
+\subsection{Secondo prezzo, o asta di Vickrey}
+Vince l'offerta maggiore, ma il vincitore paga la massima offerta
+degli \emph{altri}; i perdenti pagano zero.
+\begin{teorema}[sincerità dell'asta di Vickrey]
+Nel modello a valori privati e utilità quasi lineari, offrire il proprio
+valore vero è una strategia debolmente dominante.
+\end{teorema}
+\paragraph{Dimostrazione per soglia.} Fissate le offerte degli altri,
+sia $h=\max_{j\ne i}b_j$. Se $v_i>h$, vincere dà $v_i-h>0$ e perdere
+dà zero: l'offerta sincera vince. Se $v_i<h$, vincere darebbe utilità
+negativa, mentre l'offerta sincera perde e dà zero. Se $v_i=h$, vincere
+o perdere dà zero. Cambiare l'offerta non cambia il prezzo condizionato
+alla vittoria, ma può far superare la soglia nella direzione sbagliata.
+Lo spareggio gestisce il caso di uguaglianza senza cambiare la conclusione.
+
+\begin{esempio}[stesso valore, incentivo diverso]
+Con valore 100 e offerta altrui massima 60, dichiarare 100 dà utilità 40.
+Anche 70 può dare 40, ma 50 dà zero; dichiarare 150 non migliora nulla.
+Se invece il valore fosse 50, superare l'offerta altrui 60 produrrebbe
+una perdita di 10. ``Debolmente dominante'' non significa unica offerta ottima.
+\end{esempio}
+
+\begin{attenzione}[più posizioni e GSP]
+Il \en{generalized second price} per più posizioni non eredita la prova
+precedente: cambiare offerta può cambiare sia la posizione sia il prezzo
+per clic. La frase delle slide che identifica la sincerità con un
+equilibrio di Nash di GSP non vale in generale. Alcuni modelli ammettono
+equilibri con proprietà desiderabili, ma occorre specificarli; non si
+può concludere che le offerte sincere siano sempre un equilibrio.
+Per esempio, con due posizioni di tasso di clic $1$ e $1/2$ e tre valori
+per clic $(10,9,1)$, offrire sinceramente dà al primo utilità $10-9=1$.
+Offrendo 8 passa alla seconda posizione, paga 1 per clic e ottiene
+$(10-1)/2=4{,}5$: la sincerità non è un equilibrio in questo esempio.
+\end{attenzione}
+
+\section{Da Vickrey a Groves e VCG}
+Con più oggetti, prima si sceglie un'allocazione ammissibile $\omega$,
+poi si calcolano i pagamenti. Scriviamo $\widehat v_i(\omega)$ per il
+valore dichiarato dell'allocazione all'agente $i$.
+Una regola efficiente rispetto alle dichiarazioni sceglie
+\[
+\omega^*(\widehat v)\in\argmax_{\omega\in\Omega}
+                     \sum_j\widehat v_j(\omega).
+\]
+L'insieme $\Omega$ è fissato dal problema; lo spareggio sceglie un
+massimizzatore con una regola prefissata.
+
+\subsection{Pagamenti di Groves e dimostrazione di sincerità}
+Sia $h_i(\widehat v_{-i})$ una funzione che non dipende dalla
+dichiarazione di $i$. Si definisce il pagamento
+\[
+q_i(\widehat v)=h_i(\widehat v_{-i})-
+                     \sum_{j\ne i}\widehat v_j(\omega^*).
+\]
+Sostituendo nell'utilità vera:
+\[
+u_i=v_i(\omega^*)+\sum_{j\ne i}\widehat v_j(\omega^*)
+                              -h_i(\widehat v_{-i}).
+\]
+Fissate le dichiarazioni degli altri, l'ultimo termine è costante.
+Se $i$ dice il vero, l'algoritmo seleziona proprio un esito che massimizza
+i primi due termini. Qualunque menzogna può soltanto selezionare un esito
+con valore minore o uguale di quell'espressione. Questo prova DSIC.
+La dimostrazione usa valori altrui \emph{dichiarati}, non assume che gli
+altri siano sinceri, e richiede una massimizzazione esatta sull'insieme fissato.
+
+\subsection{Regola pivot di Clarke: pagare l'esternalità}
+Nel modello d'asta con possibilità di non assegnare oggetti e
+$v_i(\varnothing)=0$, la scelta usuale è
+\[
+W_{-i}=\max_{\omega\in\Omega_{-i}}
+                  \sum_{j\ne i}\widehat v_j(\omega),
+\qquad
+\boxed{q_i=W_{-i}-\sum_{j\ne i}\widehat v_j(\omega^*).}
+\]
+$\Omega_{-i}$ è l'insieme delle allocazioni ammissibili quando $i$ non
+partecipa. Il secondo termine usa invece l'allocazione scelta \emph{con}
+$i$ presente: non si ricalcola per quel termine.
+\begin{osservazione}[lettura economica]
+Si confronta quanto gli altri potrebbero ottenere senza $i$ con quanto
+ottengono nell'esito con $i$. Il danno che $i$ impone agli altri è il suo
+prezzo. Il costo opportunità riguarda gli \emph{altri}, non il valore
+personale di ciò che $i$ riceve. Con un unico oggetto, il migliore valore
+altrui è la seconda offerta: si ritrova Vickrey.
+\end{osservazione}
+Nelle aste standard con valori non negativi e libera disposizione,
+$q_i\geq0$. Un agente non assegnato paga zero. Se tutti dicono il vero,
+l'utilità è $W-W_{-i}\geq0$, dove $W$ è il benessere ottimo con tutti:
+il meccanismo è individualmente razionale in questo ambiente.
+Queste proprietà non sono garantite da una funzione $h_i$ arbitraria
+in qualunque problema di scelta sociale.
+
+\section{Aste combinatorie: l'esempio delle slide}
+Oggetti indivisibili $a,b$; ciascun bidder può ricevere un bundle,
+con bundle disgiunti fra bidder. Si assumono valore zero per l'insieme
+vuoto e i seguenti valori, scelti coerentemente con il Lab 9:
+\begin{center}
+\begin{tabular}{c|rrr}
+\toprule
+Bidder & $\{a\}$ & $\{b\}$ & $\{a,b\}$\\
+\midrule
+$A$ & 2 & 1 & 5\\
+$B$ & 5 & 0 & 0\\
+$C$ & 3 & 2 & 6\\
+\bottomrule
+\end{tabular}
+\end{center}
+Il valore di un bundle non è necessariamente la somma dei singoli:
+per $C$, $6>3+2$. Non si può quindi risolvere sempre come un matching
+pesato ordinario fra oggetti e persone.
+
+\subsection{Allocazione ottima e pagamenti, senza salti}
+Dando tutto ad $A,B,C$ si ottengono rispettivamente 5, 0, 6.
+Separando gli oggetti, $a$ a $B$ e $b$ a $C$ dà $5+2=7$, maggiore di
+ogni altra assegnazione. Quindi $\omega^*=(B\gets a,C\gets b)$ e $W=7$.
+\begin{center}
+\begin{tabular}{c|rrr|r}
+\toprule
+Agente $i$ & $W_{-i}$ & valore altri in $\omega^*$ & $q_i$ & utilità vera\\
+\midrule
+$A$ & 7 & $5+2=7$ & 0 & 0\\
+$B$ & 6 & $0+2=2$ & 4 & $5-4=1$\\
+$C$ & 6 & $0+5=5$ & 1 & $2-1=1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Senza $B$ conviene dare entrambi gli oggetti a $C$: valore 6.
+Senza $C$ conviene dare $a$ a $B$ e $b$ ad $A$: valore $5+1=6$.
+Senza $A$ l'ottimo resta quello originale: valore 7.
+I pagamenti sono quindi $(0,4,1)$, il ricavo è 5 e la somma delle
+utilità degli offerenti è 2. Ricavo più utilità dei bidder dà il valore 7.
+
+\begin{attenzione}[dati non uniformi nelle slide]
+La slide 46 della teoria indica inizialmente $v_A(\{b\})=2$;
+le slide successive e il laboratorio usano 1. La differenza cambia
+$W_{-C}$ da 6 a 7 e quindi $q_C$ da 1 a 2. Negli appunti e nel codice
+si usa sempre 1 per riprodurre i pagamenti finali delle slide.
+Inoltre $v_B(\{a,b\})=0<v_B(\{a\})=5$: se letto come valore esatto
+del bundle non soddisfa la libera disposizione. Il conteggio resta
+definito; non va presentata questa tabella come esempio di valutazioni
+monotone. Il notebook successivo usa offerte esplicite su bundle.
+\end{attenzione}
+
+\section{Limiti: complessità, budget e pagamenti grandi}
+La scelta dei vincitori di un'asta combinatoria generale è NP-hard:
+bisogna scegliere offerte compatibili con valore totale massimo.
+Un'esplorazione esaustiva è un metodo per istanze piccole, non l'unico
+algoritmo possibile. Per i pagamenti pivot si risolve inoltre il problema
+senza ciascun agente. Nel caso semplice bastano $n+1$ ottimizzazioni;
+ottimizzazioni e riuso dei calcoli possono ridurre il lavoro.
+
+\begin{attenzione}[approssimare non conserva automaticamente DSIC]
+La prova di Groves usa la massimizzazione esatta. Sostituire
+l'allocatore con un'euristica e mantenere la stessa formula dei prezzi
+non garantisce sincerità. Esistono costruzioni che ottimizzano esattamente
+su un sottoinsieme di esiti fissato in anticipo; la garanzia richiede
+però una dimostrazione per quella specifica costruzione.
+\end{attenzione}
+Un meccanismo è \kw{esattamente bilanciato} se la somma dei trasferimenti
+fra meccanismo e agenti è zero. VCG in generale non lo è.
+Nell'asta precedente gli offerenti pagano 5 al venditore: non c'è deficit,
+ma non c'è neppure restituzione integrale del denaro agli offerenti.
+In problemi pubblici o di acquisto possono servire somme elevate;
+se un fornitore è indispensabile e senza di lui il problema non ha soluzione,
+il controfattuale pivot può non avere un valore finito.
+La formula non definisce da sola una politica di riserva, un'alternativa
+esterna o un tetto ai pagamenti: aggiungerli cambia il modello.
+
+\partelab{Aste combinatorie e acquisto di un cammino}
+\section{Enumerare allocazioni ammissibili}
+Il notebook \texttt{Lesson9-VCG\_blank.ipynb} usa quattro oggetti
+$A,B,C,D$ e cinque bidder $a,b,c,d,e$. I dizionari sono offerte
+\kw{XOR}: ogni bidder riceve al massimo uno dei bundle proposti.
+Per evitare ambiguità, il codice esplora soltanto quei bundle e
+l'opzione di non ricevere nulla; non somma offerte dello stesso bidder
+e non attribuisce implicitamente valori a bundle non dichiarati.
+
+Il backtracking mantiene gli oggetti già usati e scarta subito un bundle
+sovrapposto. La soluzione iniziale è l'allocazione vuota con valore zero.
+L'ordine dei dizionari fissa la scelta fra ottimi a pari valore.
+La funzione \texttt{VCG\_auction} rimuove a turno ogni bidder e restituisce
+pagamenti positivi, coerenti con il notebook e con $u=v-q$.
+Il file eseguibile è \texttt{documentazione/esempi/09-vcg.py}.
+
+\lstinputlisting[style=python]{esempi/09-vcg.py}
+
+\section{Risultati sul notebook del docente}
+L'esecuzione esatta assegna $\{C\}$ a $b$, $\{D\}$ a $c$ e
+$\{A,B\}$ a $e$: benessere $10+10+11=31$.
+I bidder $a,d$ non ricevono oggetti e pagano zero.
+\begin{center}
+\begin{tabular}{c|rrrrr}
+\toprule
+Bidder & $a$ & $b$ & $c$ & $d$ & $e$\\
+\midrule
+Valore ricevuto & 0 & 10 & 10 & 0 & 11\\
+$W_{-i}$ & 31 & 26 & 28 & 31 & 30\\
+Valore altri con $i$ & 31 & 21 & 21 & 31 & 20\\
+Pagamento $q_i$ & 0 & 5 & 7 & 0 & 10\\
+Utilità & 0 & 5 & 3 & 0 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Il ricavo è 22, la somma delle utilità è 9: $22+9=31$.
+Per rifare un controfattuale a mano, senza $e$ si assegnano $A$ ad $a$
+(2), $C$ a $b$ (10), $D$ a $c$ (10), $B$ a $d$ (8): totale 30.
+Nel risultato con $e$ gli altri ottengono invece 20: $e$ paga $30-20=10$.
+Il prezzo di $e$ non è 11 e non è il valore di una sua offerta concorrente.
+
+\section{Asta inversa: comprare un cammino}
+Ora ogni arco di una rete appartiene a un fornitore con costo privato
+$c_e$. Il compratore vuole un cammino $s$--$t$ di costo minimo.
+Il fornitore selezionato ha utilità $t_e-c_e$, dove $t_e$ è il denaro
+che riceve. Il valore per il compratore della connessione si assume
+fissato e sufficiente a giustificare l'acquisto.
+Indichiamo con $C^*$ il costo del cammino scelto e con $C_{-e}$ il costo
+del miglior cammino quando l'arco $e$ viene rimosso. Per un arco scelto:
+\[
+\boxed{t_e=C_{-e}-(C^*-c_e).}
+\]
+I costi in questa espressione sono quelli dichiarati; l'utilità del
+fornitore usa invece il suo costo vero. Per applicare Groves si può
+vedere il valore di ogni fornitore scelto come il negativo del suo costo.
+La differenza misura quanto serve pagare per allineare la sua utilità
+all'obiettivo di costo totale.
+
+\begin{esempio}[la rete del Lab 9]
+La rete ha due cammini disgiunti internamente: quello superiore
+$s\to1\to2\to t$ costa $1+2+1=4$, quello inferiore
+$s\to3\to4\to t$ costa $2+1+2=5$.
+Si compra il superiore. Per l'arco $(s,1)$, rimuoverlo lascia il cammino
+inferiore di costo 5, mentre gli altri archi selezionati costano $4-1=3$:
+$t_{s,1}=5-3=2$, con utilità vera $2-1=1$.
+Analogamente $t_{1,2}=5-(4-2)=3$ e $t_{2,t}=2$.
+Il compratore paga in totale 7, pur comprando un cammino di costo reale 4.
+\end{esempio}
+Il codice riproduce la rete non orientata disegnata nel laboratorio.
+Se togliere un arco disconnette $s$ da $t$, la ricerca segnala
+\texttt{NetworkXNoPath}: non si sostituisce quel controfattuale con zero.
+Questo è il caso limite dei pagamenti non finiti menzionato nella teoria.
+
+\section{Domande per il ripasso}
+\begin{enumerate}
+\item Nella formula dell'utilità, quali quantità usano il valore vero e
+quali le dichiarazioni?
+\item Perché nel secondo prezzo cambiare la propria offerta non aumenta
+l'utilità se si era già vincitori con offerta sincera?
+\item Quale termine dei pagamenti di Groves deve essere indipendente
+dalla propria dichiarazione?
+\item Perché nel controfattuale VCG si ricalcola l'ottimo senza $i$,
+ma nel secondo termine si conserva l'allocazione con tutti?
+\item Nell'esempio delle slide, quanto paga $C$ se si usa invece
+$v_A(\{b\})=2$?
+\item Perché pagare soltanto il costo dichiarato degli archi scelti
+non riproduce VCG?
+\end{enumerate}
+\textbf{Risposte essenziali.} 1: il valore usa il tipo vero; esito e
+prezzo usano i report. 2: il prezzo è la massima offerta altrui, fissata.
+3: $h_i$. 4: si confronta il benessere degli altri in due situazioni,
+assenza di $i$ e presenza di $i$. 5: $7-5=2$.
+6: VCG paga il costo opportunità imposto agli altri; nell'esempio
+gli archi ricevono $(2,3,2)$, non $(1,2,1)$.
+
+\begin{riepilogo}
+\begin{itemize}
+\item Mechanism design: progettare regole considerando informazioni private
+e incentivi; definire esiti, messaggi, utilità e obiettivo.
+\item Separare sempre valore vero, offerta e prezzo. Fissare il segno:
+negli appunti $q>0$ è un pagamento dall'agente.
+\item Primo prezzo: incentivo a ridurre l'offerta; secondo prezzo:
+offerta sincera debolmente dominante nel modello a valori privati.
+\item Groves: allocazione efficiente, somma dei valori altrui e termine
+indipendente dal report proprio; la prova usa l'utilità totale allineata.
+\item VCG pivot: prezzo uguale all'esternalità. Slide: pagamenti $(0,4,1)$;
+notebook: benessere 31 e pagamenti $(0,5,7,0,10)$.
+\item Limiti: scelta dei vincitori difficile in generale, bilancio non
+necessariamente nullo, controfattuali senza soluzione e approssimazioni
+che non preservano automaticamente la sincerità.
+\end{itemize}
+\end{riepilogo}
+\fonte{Slide lezione 9: pp.\ 1--51; Lab 9: pp.\ 1--16; notebook Lab 9}
