@@ -1,0 +1,561 @@
+% =====================================================================
+%  Guida a NetworkX da zero: come è fatto un grafo e come si usa nel
+%  progetto (network security set).
+%  Ogni frammento di codice e ogni output sono presi da
+%  esempi/networkx-guida.py, che li esegue e li controlla con degli assert;
+%  le figure in figure-networkx/ sono generate dallo stesso script.
+%  Se si cambia un esempio qui, cambiarlo anche nello script e rieseguirlo.
+%  Compilazione:  powershell -File compila.ps1 guida-networkx
+% =====================================================================
+\documentclass[11pt, a4paper]{article}
+
+\input{preambolo-traccia}
+\titleformat{\section}{\normalfont\sffamily\Large\bfseries\color{blu}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\sffamily\large\bfseries}{}{0pt}{}
+\hypersetup{pdftitle={Come è fatto un grafo NetworkX -- guida da zero}, pdflang={it}}
+\graphicspath{{figure-networkx/}}
+
+\usepackage[scaled=0.88]{beramono}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small, labelformat=empty}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\definecolor{sfondo}{HTML}{F5F6F8}
+
+% ---------- Codice e output ----------
+\usepackage{textcomp}
+\usepackage{listings}
+\lstdefinestyle{python}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blu}\bfseries,
+  commentstyle=\color{cCoalizionali}\itshape,
+  stringstyle=\color{cProblema},
+  backgroundcolor=\color{sfondo},
+  frame=leftline, framerule=2pt, rulecolor=\color{blu},
+  xleftmargin=0.8em, framexleftmargin=0.8em,
+  showstringspaces=false, breaklines=true, tabsize=4,
+  columns=fullflexible, keepspaces=true, upquote=true,
+  morekeywords={True,False,None},
+  aboveskip=0.6em, belowskip=0.4em,
+  literate={à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+           {ő}{{\H{o}}}1 {È}{{\`E}}1 {→}{{$\rightarrow$}}1,
+}
+% Quello che Python stampa
+\lstdefinestyle{output}{
+  language={}, keywordstyle={}, stringstyle={}, commentstyle={},
+  basicstyle=\ttfamily\small\color{grigio},
+  backgroundcolor=\color{white},
+  frame=leftline, framerule=2pt, rulecolor=\color{grigio!40},
+  xleftmargin=0.8em, framexleftmargin=0.8em,
+  breaklines=true, columns=fullflexible, keepspaces=true, upquote=true,
+  aboveskip=0.2em, belowskip=0.6em,
+  literate={à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {á}{{\'a}}1 {ő}{{\H{o}}}1,
+}
+\lstset{style=python}
+\lstnewenvironment{uscita}{\lstset{style=output}}{}
+\newcommand{\cod}[1]{\texttt{#1}}
+
+% ---------- Riquadri ----------
+\tcbset{
+  riquadro/.style={
+    enhanced, breakable, sharp corners, boxrule=0pt, leftrule=3pt,
+    left=8pt, right=8pt, top=5pt, bottom=5pt,
+    before skip=0.8em, after skip=0.8em,
+    fonttitle=\sffamily\bfseries\small, coltitle=black,
+    attach title to upper, after title={\par\smallskip},
+  }
+}
+\newtcolorbox{idea}[1][]{riquadro, colback=blu!5, colframe=blu,
+  title={\textcolor{blu}{\ifx\relax#1\relax In parole semplici\else #1\fi}}}
+\newtcolorbox{attenzione}[1][]{riquadro, colback=cMatching!7, colframe=cMatching,
+  title={\textcolor{cMatching}{Attenzione\ifx\relax#1\relax\else: #1\fi}}}
+\newtcolorbox{progetto}[1][]{riquadro, colback=cProblema!5, colframe=cProblema,
+  title={\textcolor{cProblema}{Per il progetto\ifx\relax#1\relax\else: #1\fi}}}
+
+\begin{document}
+
+\begin{center}
+  {\sffamily\fontsize{24}{28}\selectfont Come è fatto un grafo NetworkX\par}
+  \vspace{0.3em}
+  {\sffamily\Large\color{grigio} Guida da zero, con gli esempi del progetto\par}
+  \vspace{0.5em}
+  {\small\sffamily\color{grigio} Tutto il codice e tutti gli output di questa guida sono stati
+  eseguiti davvero (NetworkX~3.7, Python~3.14):\\ lo script è
+  \texttt{documentazione/esempi/networkx-guida.py}.\par}
+\end{center}
+
+\section*{Perché ci serve}
+
+La traccia chiede: \consegna{scrivete il vostro codice in modo che funzioni su qualsiasi grafo in
+input (in formato \tG{NetworkX})}. Quindi tutto il progetto, cioè il gioco strategico, lo Shapley
+value e il matching, lavora su oggetti NetworkX: bisogna sapere come sono fatti dentro, come si
+costruiscono, come si leggono e come si disegnano. Questa guida parte da zero e arriva fino al
+grafo della traccia, ricostruito e verificato.
+
+% =====================================================================
+\section{Che cos'è un grafo}
+
+Un \tG{grafo} è fatto di due cose:
+\begin{itemize}[leftmargin=1.6em]
+  \item i \tG{nodi} (\en{nodes}): gli oggetti. Nella metafora della traccia sono gli incroci;
+  \item gli \tG{archi} (\en{edges}): i collegamenti tra due nodi. Nella metafora sono le strade.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={circle, draw, thick, minimum size=7mm, font=\sffamily},
+                    x=1.9cm]
+  \node (A) at (0,0) {A};
+  \node (B) at (1,0) {B};
+  \node (C) at (2,0) {C};
+  \node (D) at (3,0) {D};
+  \draw[thick] (A) -- (B) -- (C) -- (D);
+\end{tikzpicture}
+\end{center}
+
+Qui ci sono 4 nodi (A, B, C, D) e 3 archi (A--B, B--C, C--D). Altre parole che useremo sempre:
+\begin{itemize}[leftmargin=1.6em]
+  \item i \tG{vicini} (\en{neighbors}) di un nodo sono i nodi collegati a lui da un arco. I vicini
+        di B sono A e C;
+  \item il \tG{grado} (\en{degree}) di un nodo è il numero dei suoi archi. B ha grado 2, A ha
+        grado 1;
+  \item il grafo è \tG{non orientato} (\en{undirected}): l'arco A--B è lo stesso arco di B--A,
+        come una strada a doppio senso. Il progetto usa sempre grafi non orientati.
+\end{itemize}
+
+% =====================================================================
+\section{Che cos'è NetworkX}
+
+\tG{NetworkX} è una libreria Python per creare grafi, modificarli, analizzarli e disegnarli.
+Si installa una volta sola e poi si importa in ogni script, per convenzione con il nome corto
+\cod{nx}:
+
+\begin{lstlisting}
+# da terminale, una volta sola:  py -m pip install networkx
+import networkx as nx
+\end{lstlisting}
+
+È già nel \cod{requirements.txt} del repository. Da qui in poi \cod{nx.qualcosa} vuol dire ``la
+funzione \cod{qualcosa} di NetworkX''.
+
+% =====================================================================
+\section{Costruire un grafo passo per passo}
+
+\begin{lstlisting}
+G = nx.Graph()                       # un grafo vuoto, non orientato
+G.add_node("A")                      # aggiunge un nodo
+G.add_nodes_from(["B", "C"])         # aggiunge più nodi in una volta
+G.add_edge("A", "B")                 # aggiunge un arco
+G.add_edges_from([("B", "C"), ("C", "D")])   # D non esisteva: viene creato
+
+print(G.number_of_nodes(), G.number_of_edges())
+print(list(G.nodes))
+print(list(G.edges))
+\end{lstlisting}
+\begin{uscita}
+4 3
+['A', 'B', 'C', 'D']
+[('A', 'B'), ('B', 'C'), ('C', 'D')]
+\end{uscita}
+
+Riga per riga:
+\begin{itemize}[leftmargin=1.6em]
+  \item \cod{nx.Graph()} crea un grafo vuoto, senza nodi né archi. \cod{G} è solo il nome che gli
+        diamo;
+  \item \cod{add\_node} aggiunge un nodo, \cod{add\_nodes\_from} ne aggiunge molti da una lista;
+  \item \cod{add\_edge(u, v)} aggiunge l'arco tra \cod{u} e \cod{v}. \textbf{Se un nodo non esiste,
+        viene creato da solo}: è successo con D, che non avevamo mai aggiunto;
+  \item \cod{add\_edges\_from} aggiunge molti archi da una lista di coppie. È il modo più comodo
+        per costruire un grafo intero (lo useremo per il grafo della traccia).
+\end{itemize}
+
+Aggiungere un arco che esiste già non fa niente, anche se lo si scrive al contrario (il grafo è
+non orientato):
+
+\begin{lstlisting}
+G.add_edge("B", "A")                 # c'è già: non cambia nulla
+print(G.number_of_edges())
+\end{lstlisting}
+\begin{uscita}
+3
+\end{uscita}
+
+\begin{idea}[Che cosa può essere un nodo]
+Quasi qualunque valore Python: un numero (\cod{0}, \cod{1}, \ldots), una stringa (\cod{"A"}), una
+tupla (\cod{(2, 3)}, comoda per le griglie). L'unica regola è che sia un valore \emph{immutabile}
+(in gergo \en{hashable}): una lista non può essere un nodo. Nel progetto i nodi saranno quasi
+sempre numeri interi, come nella figura della traccia.
+\end{idea}
+
+% =====================================================================
+\section{Com'è fatto dentro: un dizionario di dizionari}
+
+Questa è la parte più importante della guida: se si capisce questa, tutto il resto viene da solo.
+
+\subsection*{Prima: che cos'è un dizionario Python}
+
+Un dizionario (\cod{dict}) è una tabella che associa \textbf{chiavi} a \textbf{valori}, scritta tra
+graffe: \cod{\{"Anna": 30, "Bruno": 25\}} associa l'età a ogni nome. Con \cod{d["Anna"]} si legge il
+valore di una chiave, e la ricerca è immediata anche con milioni di chiavi.
+
+\subsection*{Il grafo è un dizionario di dizionari}
+
+NetworkX memorizza il grafo come un dizionario in cui \textbf{a ogni nodo è associato il
+dizionario dei suoi vicini}. Si chiama \tG{lista di adiacenza} (\en{adjacency}) e si legge con
+\cod{G.adj}:
+
+\begin{lstlisting}
+print(G.adj)
+print(G["B"])                        # i vicini di B (scorciatoia per G.adj["B"])
+\end{lstlisting}
+\begin{uscita}
+{'A': {'B': {}}, 'B': {'A': {}, 'C': {}}, 'C': {'B': {}, 'D': {}}, 'D': {'C': {}}}
+{'A': {}, 'C': {}}
+\end{uscita}
+
+Letta come tabella:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}c c l@{}}
+\toprule
+\textbf{Nodo} & & \textbf{Dizionario dei vicini} \\
+\midrule
+\cod{\textquotesingle{}A\textquotesingle{}} & $\rightarrow$ & \cod{\{\textquotesingle{}B\textquotesingle{}: \{\}\}} \\
+\cod{\textquotesingle{}B\textquotesingle{}} & $\rightarrow$ & \cod{\{\textquotesingle{}A\textquotesingle{}: \{\}, \textquotesingle{}C\textquotesingle{}: \{\}\}} \\
+\cod{\textquotesingle{}C\textquotesingle{}} & $\rightarrow$ & \cod{\{\textquotesingle{}B\textquotesingle{}: \{\}, \textquotesingle{}D\textquotesingle{}: \{\}\}} \\
+\cod{\textquotesingle{}D\textquotesingle{}} & $\rightarrow$ & \cod{\{\textquotesingle{}C\textquotesingle{}: \{\}\}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Tre cose da notare:
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Ogni arco compare due volte}: A--B è sia tra i vicini di A sia tra i vicini di B.
+        È il modo in cui NetworkX rappresenta il ``doppio senso''. Le funzioni come
+        \cod{G.edges} e \cod{G.number\_of\_edges()} però lo contano una volta sola.
+  \item Il \cod{\{\}} più interno è il \textbf{dizionario degli attributi dell'arco}: per ora è vuoto,
+        nella prossima sezione ci metteremo dentro qualcosa. Le due ``copie'' dell'arco A--B
+        condividono lo stesso dizionario: modificarlo da una parte si vede anche dall'altra.
+  \item Per sapere chi sono i vicini di un nodo o se un arco esiste, NetworkX fa una ricerca in un
+        dizionario: \textbf{è immediato anche su grafi enormi}. È per questo che è fatto così.
+\end{enumerate}
+
+\begin{idea}[Le tre parti di un grafo NetworkX]
+\begin{tabular}{@{}l l@{}}
+\cod{G.graph} & dizionario degli attributi del grafo intero (es.\ un nome)\\
+\cod{G.nodes} & a ogni nodo il dizionario dei suoi attributi\\
+\cod{G.adj}   & a ogni nodo i suoi vicini, e a ogni vicino gli attributi dell'arco
+\end{tabular}
+\end{idea}
+
+% =====================================================================
+\section{Attributi: attaccare informazioni a grafo, nodi e archi}
+
+Ogni nodo e ogni arco ha un dizionario in cui si può scrivere quello che si vuole. Nel
+\tM{punto 3} della traccia, per esempio, ogni giocatore ha un \tM{budget}: è naturale salvarlo
+come attributo del nodo.
+
+\begin{lstlisting}
+G.graph["nome"] = "esempio"              # attributo del grafo
+G.nodes["A"]["budget"] = 42              # attributo di un nodo esistente
+G.add_node("E", budget=7)                # nodo nuovo, con attributo
+G.edges["A", "B"]["peso"] = 2.5          # attributo di un arco esistente
+G.add_edge("D", "E", peso=1.0)           # arco nuovo, con attributo
+
+print(G.nodes["A"])
+print(G.nodes(data=True))
+print(G.edges["B", "A"])                 # stesso arco di A-B
+print(G["A"])
+print(G.nodes(data="budget"))            # un solo attributo, None se manca
+\end{lstlisting}
+\begin{uscita}
+{'budget': 42}
+[('A', {'budget': 42}), ('B', {}), ('C', {}), ('D', {}), ('E', {'budget': 7})]
+{'peso': 2.5}
+{'B': {'peso': 2.5}}
+[('A', 42), ('B', None), ('C', None), ('D', None), ('E', 7)]
+\end{uscita}
+
+Si vede che \cod{G.edges["B", "A"]} e \cod{G.edges["A", "B"]} sono lo stesso arco, e che
+l'attributo \cod{peso} compare proprio nel dizionario interno visto nella sezione precedente
+(\cod{G["A"]}).
+
+\begin{progetto}
+Attributi utili: il \tM{budget} dei giocatori, il \tM{prezzo} e il \tM{security level} dei vendor, o
+anche la strategia corrente di un nodo nel gioco (guardia sì o no). Tenerli dentro il grafo
+evita di portarsi dietro dizionari separati.
+\end{progetto}
+
+% =====================================================================
+\section{Interrogare il grafo}
+
+\begin{lstlisting}
+print(list(G.neighbors("C")))            # i vicini di C
+print(G.degree("C"), dict(G.degree))     # grado di C, e di tutti i nodi
+print(G.has_edge("A", "B"), G.has_edge("A", "C"), "A" in G)
+
+for u, v in G.edges:                     # scorrere gli archi
+    print(u, "-", v)
+for u, v, peso in G.edges(data="peso"):  # archi con un attributo
+    print(u, v, peso)
+\end{lstlisting}
+\begin{uscita}
+['B', 'D']
+2 {'A': 1, 'B': 2, 'C': 2, 'D': 2, 'E': 1}
+True False True
+A - B
+B - C
+C - D
+D - E
+A B 2.5
+B C None
+C D None
+D E 1.0
+\end{uscita}
+
+\begin{idea}[Le ``viste'']
+\cod{G.nodes}, \cod{G.edges}, \cod{G.degree} e \cod{G.adj} non sono liste: sono \en{viste}
+(\en{views}), finestre sempre aggiornate sul grafo. Se il grafo cambia, la vista lo mostra subito.
+Per avere una lista ``fotografata'' in quel momento si scrive \cod{list(G.nodes)}.
+\end{idea}
+
+\begin{attenzione}[non modificare il grafo mentre lo scorri]
+Proviamo a togliere i nodi di grado 1 scorrendo i nodi:
+\begin{lstlisting}
+X = G.copy()
+for n in X.nodes:
+    if X.degree(n) == 1:
+        X.remove_node(n)
+\end{lstlisting}
+\begin{uscita}
+RuntimeError: dictionary changed size during iteration
+\end{uscita}
+Errore: si sta scorrendo una vista mentre il grafo sotto cambia. E c'è di peggio: prima di
+fermarsi il ciclo aveva già tolto A, quindi \cod{X} è rimasto a metà
+(\cod{[\textquotesingle{}B\textquotesingle{}, \textquotesingle{}C\textquotesingle{}, \textquotesingle{}D\textquotesingle{}, \textquotesingle{}E\textquotesingle{}]}). La regola è \textbf{prima decidere, poi modificare}:
+\begin{lstlisting}
+H = G.copy()
+foglie = [n for n in H.nodes if H.degree(n) == 1]   # 1) decido
+H.remove_nodes_from(foglie)                          # 2) modifico
+print(foglie, list(H.nodes))
+\end{lstlisting}
+\begin{uscita}
+['A', 'E'] ['B', 'C', 'D']
+\end{uscita}
+Nel progetto succede di continuo: per esempio quando si tolgono le guardie superflue.
+\end{attenzione}
+
+% =====================================================================
+\section{Il grafo della traccia in NetworkX}
+
+La traccia non dà la lista degli archi, ma la figura sì. Leggendola si ottengono \textbf{30 archi
+tra 20 nodi}:
+
+\begin{lstlisting}
+ARCHI_TRACCIA = [
+    (0, 12), (0, 19), (0, 8), (1, 2), (1, 3), (1, 18), (2, 7), (2, 14),
+    (3, 5), (3, 9), (4, 5), (4, 11), (4, 12), (5, 7), (6, 11), (6, 9),
+    (6, 8), (7, 14), (8, 10), (9, 16), (10, 13), (10, 15), (11, 14),
+    (12, 19), (13, 18), (13, 15), (15, 16), (16, 17), (17, 18), (17, 19),
+]
+T = nx.Graph()
+T.add_edges_from(ARCHI_TRACCIA)
+print(T.number_of_nodes(), T.number_of_edges(), set(dict(T.degree).values()))
+\end{lstlisting}
+\begin{uscita}
+20 30 {3}
+\end{uscita}
+
+L'insieme dei gradi è \cod{\{3\}}: ogni nodo ha esattamente 3 vicini. È un \tG{grafo regolare}
+(3-regolare), proprio come dice la traccia (``\en{the one in the figures is a regular graph}''):
+una prima conferma che la lettura della figura è giusta.
+
+\subsection*{Verificare un network security set}
+
+Con quello che abbiamo visto, le due definizioni della traccia diventano poche righe.
+\cod{S} è un \cod{set} Python di nodi:
+
+\begin{lstlisting}
+def is_security_set(G, S):
+    """Ogni arco ha almeno un estremo in S."""
+    return all(u in S or v in S for u, v in G.edges)
+
+def is_minimal(G, S):
+    """È un security set e togliendo un nodo qualsiasi smette di esserlo."""
+    return is_security_set(G, S) and all(
+        not is_security_set(G, S - {i}) for i in S)
+
+S_TRACCIA = {0, 2, 3, 4, 6, 7, 10, 11, 13, 16, 18, 19}   # nodi rossi in figura
+print(is_security_set(T, S_TRACCIA), is_minimal(T, S_TRACCIA))
+print(is_security_set(T, S_TRACCIA - {7}))     # tolgo la guardia 7
+print(is_minimal(T, S_TRACCIA | {12}))         # aggiungo una guardia inutile
+\end{lstlisting}
+\begin{uscita}
+True True
+False
+False
+\end{uscita}
+
+L'insieme rosso della figura è davvero un \tP{minimal network security set}: seconda conferma che
+il grafo è quello giusto. Togliendo il nodo 7 l'arco 7--5 resta scoperto; aggiungendo il 12 la
+città resta sicura ma la guardia 12 è superflua, quindi l'insieme non è più minimale.
+
+(\cod{all(...)} vale \cod{True} se la condizione è vera per tutti gli elementi; \cod{S - \{i\}} è
+\cod{S} senza \cod{i}, \cod{S | \{12\}} è \cod{S} con il 12.)
+
+\subsection*{Disegnare il grafo}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+
+colori = ["red" if n in S_TRACCIA else "white" for n in T.nodes]
+nx.draw(T, pos, node_color=colori, edgecolors="black", with_labels=True)
+plt.savefig("grafo.pdf")
+\end{lstlisting}
+
+\cod{node\_color} vuole un colore per ogni nodo, \emph{nello stesso ordine di} \cod{T.nodes}; per
+questo la lista è costruita scorrendo \cod{T.nodes}. \cod{pos} è un dizionario
+\cod{nodo $\rightarrow$ (x, y)} che dice dove disegnare ogni nodo: nello script ci sono le posizioni
+lette dalla figura della traccia (\cod{POS\_TRACCIA}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.31\linewidth]{traccia-vuoto.pdf}\hfill
+  \includegraphics[width=0.31\linewidth]{traccia-rossi.pdf}\hfill
+  \includegraphics[width=0.31\linewidth]{traccia-spring.pdf}
+  \caption{Il grafo ricostruito. A sinistra e al centro con le posizioni della figura della
+  traccia; a destra \emph{lo stesso grafo} disegnato con \cod{nx.spring\_layout(T, seed=1)}.}
+\end{figure}
+
+\begin{attenzione}[il disegno non fa parte del grafo]
+Il grafo contiene solo nodi, archi e attributi: \textbf{non sa dove stanno i nodi sul foglio}. Le
+posizioni le decide chi disegna. \cod{nx.spring\_layout(G, seed=1)} le calcola da sé, simulando
+archi come molle; il \cod{seed} fissa il risultato, altrimenti a ogni esecuzione il disegno cambia.
+Le due figure a destra sono lo stesso grafo: stessi archi, stesso insieme rosso.
+\end{attenzione}
+
+% =====================================================================
+\section{Generare grafi: le classi della traccia}
+
+La traccia chiede di provare il codice su grafi regolari, \tG{Erdős-Rényi} e
+\tG{Barabási-Albert}. NetworkX li genera con una riga:
+
+\begin{lstlisting}
+R  = nx.random_regular_graph(3, 20, seed=42)    # 20 nodi di grado 3
+ER = nx.erdos_renyi_graph(20, 0.15, seed=42)    # archi con prob. 0.15
+BA = nx.barabasi_albert_graph(20, 2, seed=42)   # 2 archi per nodo nuovo
+\end{lstlisting}
+\begin{uscita}
+regolare: 20 nodi, 30 archi, grado min 3 max 3, connesso True
+Erdős-Rényi: 20 nodi, 29 archi, grado min 0 max 6, connesso False
+Barabási-Albert: 20 nodi, 36 archi, grado min 2 max 13, connesso True
+\end{uscita}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{generatori.pdf}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \cod{random\_regular\_graph(d, n)}: $n$ nodi, tutti di grado $d$ (serve che $n\cdot d$ sia
+        pari). Archi: $n\cdot d/2 = 30$.
+  \item \cod{erdos\_renyi\_graph(n, p)}: ogni coppia di nodi è collegata con probabilità $p$,
+        indipendentemente dalle altre. Può venire \textbf{non connesso}, con pezzi separati e nodi
+        isolati (qui il nodo 4 ha grado 0).
+  \item \cod{barabasi\_albert\_graph(n, m)}: i nodi arrivano uno alla volta e ognuno si collega a
+        $m$ nodi già presenti, preferendo quelli che hanno già molti archi. Nascono pochi
+        \en{hub} con grado alto (qui un nodo ha grado 13) e molti nodi con grado basso: è la
+        \tG{power law} della traccia. Archi: $(n-m)\cdot m = 36$.
+\end{itemize}
+
+\begin{progetto}[il seed]
+Il parametro \cod{seed} fissa il generatore casuale: \textbf{stesso seed, stesso grafo}. Serve per
+esperimenti riproducibili, per esempio confrontare Best Response Dynamics e Fictitious Play sullo
+stesso grafo, o rifare un esperimento prima della consegna.
+\end{progetto}
+
+\begin{progetto}[nodi isolati]
+Un nodo senza archi (grado 0) non ha strade da sorvegliare: in un \tP{minimal network security set}
+non c'è mai, perché sarebbe sempre una guardia superflua. Il codice deve gestire bene questi casi,
+che con Erdős-Rényi capitano spesso.
+\end{progetto}
+
+% =====================================================================
+\section{Leggere un grafo da file (le reti reali di SNAP)}
+
+Le reti di \href{https://snap.stanford.edu/data/}{\color{blue}\uline{SNAP}} sono file di testo con
+un arco per riga e qualche riga di commento che inizia con \cod{\#}:
+
+\begin{uscita}
+# Directed graph: esempio.txt
+# FromNodeId	ToNodeId
+1	2
+2	1
+2	3
+3	3
+\end{uscita}
+
+\begin{lstlisting}
+S1 = nx.read_edgelist("esempio.txt")                 # senza nodetype
+print(list(S1.nodes), type(list(S1.nodes)[0]).__name__)
+S2 = nx.read_edgelist("esempio.txt", nodetype=int)
+print(list(S2.nodes), list(S2.edges), nx.number_of_selfloops(S2))
+S2.remove_edges_from(nx.selfloop_edges(S2))           # tolgo gli archi 3-3
+print(list(S2.edges))
+\end{lstlisting}
+\begin{uscita}
+['1', '2', '3'] str
+[1, 2, 3] [(1, 2), (2, 3), (3, 3)] 1
+[(1, 2), (2, 3)]
+\end{uscita}
+
+\begin{attenzione}[tre trappole dei file SNAP]
+\begin{enumerate}[leftmargin=1.4em]
+  \item Senza \cod{nodetype=int} i nodi sono \textbf{stringhe}: \cod{\textquotesingle{}1\textquotesingle{}} e \cod{1} sono nodi
+        diversi, e \cod{1 in G} risponde \cod{False}.
+  \item Molte reti SNAP sono \textbf{orientate} (1$\rightarrow$2 e 2$\rightarrow$1 sono due righe).
+        \cod{read\_edgelist} di default costruisce un \cod{nx.Graph} non orientato, quindi le due
+        righe diventano un solo arco: è quello che serve al progetto.
+  \item Possono esserci \textbf{cappi}, archi da un nodo a se stesso (3--3). Per la definizione della
+        traccia un cappio obbliga il nodo a stare nell'insieme: vanno tolti, o almeno trattati
+        consapevolmente.
+\end{enumerate}
+\end{attenzione}
+
+% =====================================================================
+\section{Promemoria}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily}l X@{}}
+\toprule
+\textrm{\textbf{Codice}} & \textbf{Che cosa fa} \\
+\midrule
+G = nx.Graph()                    & grafo vuoto non orientato \\
+G.add\_edge(u, v)                 & aggiunge un arco (e i nodi, se mancano) \\
+G.add\_edges\_from(lista)         & aggiunge tutti gli archi di una lista di coppie \\
+G.remove\_node(n)                 & toglie un nodo e tutti i suoi archi \\
+G.nodes, G.edges                  & viste su nodi e archi (\texttt{list(...)} per una lista) \\
+G.number\_of\_nodes()             & quanti nodi (\texttt{number\_of\_edges()}: quanti archi) \\
+G[n], G.neighbors(n)              & i vicini di \texttt{n} \\
+G.degree(n), dict(G.degree)       & grado di un nodo, di tutti i nodi \\
+G.has\_edge(u, v), n in G         & l'arco esiste? il nodo esiste? \\
+G.nodes[n]["budget"]              & attributo di un nodo \\
+G.edges[u, v]["peso"]             & attributo di un arco \\
+G.nodes(data="budget")            & coppie (nodo, attributo) \\
+G.copy(), G.subgraph(nodi)        & copia; sottografo indotto da alcuni nodi \\
+nx.is\_connected(G)               & il grafo è tutto in un pezzo? \\
+nx.random\_regular\_graph(d, n, seed=s) & grafo regolare \\
+nx.erdos\_renyi\_graph(n, p, seed=s)    & grafo Erdős-Rényi \\
+nx.barabasi\_albert\_graph(n, m, seed=s) & grafo Barabási-Albert \\
+nx.read\_edgelist(f, nodetype=int) & legge un file di archi (SNAP) \\
+nx.spring\_layout(G, seed=s)      & posizioni per il disegno \\
+nx.draw(G, pos, node\_color=...)   & disegna (poi \texttt{plt.savefig}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}

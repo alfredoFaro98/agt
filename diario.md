@@ -83,3 +83,24 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
   └── data/                 grafi usati (le reti SNAP piccole, o lo script per scaricarle)
   ```
 - **Da decidere:** lingua di report e slide (inglese, italiano o entrambe, come per CCN+); se includere notebook e GIF.
+
+### 8. Commit e push
+- Commit `96bd555` su `main`, push su `origin`: diario, Gantt, traccia evidenziata, traccia con la metafora, preambolo comune.
+- `AGT_Project_2026.pdf` resta fuori dal repository (materiale del docente).
+
+### 9. Guida a NetworkX da zero
+- **Richiesta:** un file che spieghi bene, partendo da zero, come è costruito un grafo NetworkX.
+- **Fatto:** [documentazione/guida-networkx.tex](documentazione/guida-networkx.tex) → [documentazione/pdf/guida-networkx.pdf](documentazione/pdf/guida-networkx.pdf), 9 pagine:
+  1. che cos'è un grafo (nodi, archi, vicini, grado, non orientato);
+  2. che cos'è NetworkX e come si importa;
+  3. costruire un grafo passo per passo (`add_node`, `add_edge`, `add_edges_from`; i nodi mancanti vengono creati);
+  4. **com'è fatto dentro: un dizionario di dizionari** (`G.adj`; ogni arco compare due volte; `G.graph`, `G.nodes`, `G.adj`);
+  5. attributi di grafo, nodi e archi (es. `budget` del punto 3);
+  6. interrogare il grafo, le "viste", la trappola del modificare il grafo mentre lo si scorre;
+  7. **il grafo della traccia ricostruito dalla figura** (20 nodi, 30 archi, 3-regolare), `is_security_set` e `is_minimal`, disegno con le posizioni della figura e con `spring_layout`;
+  8. generatori: regolare, Erdős-Rényi, Barabási-Albert, ruolo del `seed`, nodi isolati;
+  9. leggere i file SNAP (`nodetype=int`, grafi orientati, cappi);
+  10. promemoria dei comandi.
+- **Verifica:** ogni frammento e ogni output vengono da [documentazione/esempi/networkx-guida.py](documentazione/esempi/networkx-guida.py), che li esegue con NetworkX 3.7 e li controlla con degli assert; le figure in [documentazione/figure-networkx/](documentazione/figure-networkx/) sono generate dallo stesso script.
+- **Risultato utile per il progetto:** il grafo ricostruito è 3-regolare come dice la traccia e l'insieme rosso della figura risulta un minimal network security set: la lista `ARCHI_TRACCIA` è affidabile e sarà il primo caso di test.
+- Gantt: task "Guida a NetworkX da zero" (100%) nella giornata del 10/12; il task "Struttura del codice e generatori di grafi" risulta avviato (25%).

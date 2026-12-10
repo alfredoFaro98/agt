@@ -44,7 +44,9 @@ Tutti i giorni sono lavorativi (vacanze di Natale incluse). La data dell'appello
 - diario.md per registrare ogni step;
 - questo diagramma di Gantt (pianificazione.gan);
 - versione della traccia raccontata con una metafora (traccia-metafora.pdf);
-- proposta del contenuto dello zip finale (in attesa di conferma).
+- proposta del contenuto dello zip finale (in attesa di conferma);
+- guida a NetworkX da zero (guida-networkx.pdf), con il grafo della traccia ricostruito e verificato;
+- commit c0b30b5 e 96bd555 su main.
 Dettagli in diario.md.]]></notes>
             <task id="1" name="Traduzione italiana della traccia" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
                 <notes><![CDATA[documentazione/traccia-progetto.tex -> documentazione/pdf/traccia-progetto.pdf. Termini tecnici in inglese. Commit c0b30b5.]]></notes>
@@ -52,11 +54,14 @@ Dettagli in diario.md.]]></notes>
             <task id="2" name="Evidenziazione dei termini chiave" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
                 <notes><![CDATA[Un colore per argomento, consegne con sfondo giallo. Testo verificato identico parola per parola.]]></notes>
             </task>
-            <task id="3" name="Diario e diagramma di Gantt" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
+            <task id="3" name="Diario e diagramma di Gantt (commit 96bd555)" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
                 <notes><![CDATA[diario.md (registro degli step) e questo file pianificazione.gan.]]></notes>
             </task>
             <task id="35" name="Traccia raccontata con una metafora" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
                 <notes><![CDATA[documentazione/traccia-metafora.tex -> pdf/traccia-metafora.pdf. Città = rete, incroci = nodi, strade = archi, guardie = network security set; ogni sezione parte dal passo della traccia che spiega; dizionario finale metafora -> termine tecnico.]]></notes>
+            </task>
+            <task id="39" name="Guida a NetworkX da zero" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
+                <notes><![CDATA[documentazione/guida-networkx.tex -> pdf/guida-networkx.pdf (9 pagine). Esempi eseguiti e controllati da documentazione/esempi/networkx-guida.py. Ricostruito il grafo della traccia (20 nodi, 30 archi, 3-regolare) e verificato che l'insieme rosso della figura è un minimal network security set.]]></notes>
             </task>
             <task id="36" name="Definizione del contenuto dello zip finale" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="50" expand="true">
                 <notes><![CDATA[Proposta in diario.md (step 7): Report.pdf, Slides.pdf (beamer Madrid blu/bianco come i progetti NAI), README, requirements, codice, test, risultati, figure, dati. In attesa di conferma.]]></notes>
@@ -69,8 +74,9 @@ Dettagli in diario.md.]]></notes>
                 <notes><![CDATA[Network security set = vertex cover; la traccia chiede un vertex cover minimale per inclusione, non minimo. Proprietà utili, esempi, verifica della minimalità.]]></notes>
                 <depend id="6" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="6" name="Struttura del codice e generatori di grafi (NetworkX)" color="#b00000" meeting="false" start="2026-12-13" duration="2" complete="0" expand="true">
-                <notes><![CDATA[Codice che funziona su qualsiasi grafo NetworkX: verifica di network security set e di minimalità, generatori (regolare, Erdős-Rényi, Barabási-Albert), disegno con i nodi scelti in rosso.]]></notes>
+            <task id="6" name="Struttura del codice e generatori di grafi (NetworkX)" color="#b00000" meeting="false" start="2026-12-13" duration="2" complete="25" expand="true">
+                <notes><![CDATA[Avviato il 10/12 con la guida NetworkX: grafo della traccia (ARCHI_TRACCIA, POS_TRACCIA), is_security_set, is_minimal, disegno, generatori, lettura SNAP in documentazione/esempi/networkx-guida.py.
+Codice che funziona su qualsiasi grafo NetworkX: verifica di network security set e di minimalità, generatori (regolare, Erdős-Rényi, Barabási-Albert), disegno con i nodi scelti in rosso.]]></notes>
                 <depend id="8" type="2" difference="0" hardness="Strong"/>
             </task>
         </task>
