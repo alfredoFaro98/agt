@@ -1,0 +1,64 @@
+% =====================================================================
+%  preambolo-traccia.tex — stile comune ai documenti sulla traccia
+%  (traccia-progetto.tex, traccia-metafora.tex).
+%
+%  Evidenziazione: i termini chiave sono colorati per argomento
+%  (\tP problema, \tS giochi strategici, \tC giochi coalizionali,
+%  \tM matching e welfare, \tG grafi e implementazione); le consegne
+%  (cose da fare o da produrre) hanno lo sfondo giallo (\consegna).
+% =====================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{microtype}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\linespread{1.08}
+
+\usepackage[dvipsnames]{xcolor}
+\definecolor{blu}{HTML}{0B3A91}
+\definecolor{grigio}{HTML}{4A4A4A}
+% Colori dei gruppi di termini
+\definecolor{cProblema}{HTML}{B00000}     % rosso
+\definecolor{cStrategici}{HTML}{0B3A91}   % blu
+\definecolor{cCoalizionali}{HTML}{1E7B34} % verde
+\definecolor{cMatching}{HTML}{C0620A}     % arancio
+\definecolor{cGrafi}{HTML}{6A1B9A}        % viola
+\definecolor{cConsegna}{HTML}{FFE97A}     % giallo evidenziatore
+
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[normalem]{ulem}   % \uline: sottolineatura che va a capo
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\newcommand{\en}[1]{\textit{#1}}   % termine inglese tra parentesi
+
+% Termini chiave: grassetto nel colore del gruppo
+\newcommand{\tP}[1]{\textcolor{cProblema}{\textbf{#1}}}
+\newcommand{\tS}[1]{\textcolor{cStrategici}{\textbf{#1}}}
+\newcommand{\tC}[1]{\textcolor{cCoalizionali}{\textbf{#1}}}
+\newcommand{\tM}[1]{\textcolor{cMatching}{\textbf{#1}}}
+\newcommand{\tG}[1]{\textcolor{cGrafi}{\textbf{#1}}}
+% Consegne: sfondo giallo che va a capo (costruito con ulem)
+\newcommand{\consegna}{\bgroup\markoverwith{\textcolor{cConsegna}{\rule[-0.6ex]{2pt}{2.75ex}}}\ULon}
+
+% Legenda dei colori, da mettere sotto il titolo
+\newcommand{\legenda}{%
+  {\small\sffamily
+  \fcolorbox{grigio!40}{white}{\begin{tabular}{@{}l@{\quad}l@{\quad}l@{}}
+    \tP{Il problema} & \tS{Giochi strategici} & \tC{Giochi coalizionali} \\[2pt]
+    \tM{Matching e welfare} & \tG{Grafi e implementazione} & \consegna{Consegna (cosa fare)}
+  \end{tabular}}\par}}
+
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figure-progetto/}}

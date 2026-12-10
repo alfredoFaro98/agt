@@ -1,0 +1,350 @@
+% =====================================================================
+%  La traccia del progetto AGT 2026/27 raccontata con una metafora:
+%  la rete è una città, i nodi sono incroci, gli archi sono strade e
+%  il network security set è una disposizione di guardie.
+%  Serve a capire la traccia; il testo ufficiale tradotto è in
+%  traccia-progetto.tex. Ogni sezione si apre con il passo della
+%  traduzione che spiega (box "La traccia dice"), riportato senza modifiche.
+%  Compilazione:  powershell -File compila.ps1 traccia-metafora
+% =====================================================================
+\documentclass[11pt, a4paper]{article}
+
+\input{preambolo-traccia}
+\titleformat{\section}{\normalfont\sffamily\Large\bfseries\color{blu}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\sffamily\large\bfseries}{}{0pt}{}
+\hypersetup{pdftitle={Progetto AGT 2026/27 -- la traccia raccontata con una metafora}, pdflang={it}}
+
+\usepackage{caption}
+\usepackage{float}   % [H]: le figure restano dove sono scritte
+\captionsetup{font=small, labelformat=empty}
+\usepackage[most]{tcolorbox}
+\tcbset{
+  riquadro/.style={
+    enhanced, breakable, sharp corners, boxrule=0pt, leftrule=3pt,
+    left=8pt, right=8pt, top=5pt, bottom=5pt,
+    before skip=0.8em, after skip=0.8em,
+    fonttitle=\sffamily\bfseries\small, coltitle=black,
+    attach title to upper, after title={\par\smallskip},
+  }
+}
+% Passo della traccia tradotta, riportato senza modifiche
+\newtcolorbox{traccia}{riquadro, colback=grigio!6, colframe=grigio!70,
+  title={\textcolor{grigio}{La traccia dice}}}
+% Errori di comprensione da evitare
+\newtcolorbox{attenzione}{riquadro, colback=cMatching!7, colframe=cMatching,
+  title={\textcolor{cMatching}{Attenzione}}}
+% Idee non scritte nella traccia: spunti, non requisiti
+\newtcolorbox{idea}{riquadro, colback=white, colframe=grigio!50, leftrule=1.5pt,
+  title={\textcolor{grigio}{Un'idea possibile (non è nella traccia)}}}
+
+\begin{document}
+
+\begin{center}
+  {\sffamily\fontsize{24}{28}\selectfont Progetto AGT 2026/27\par}
+  \vspace{0.3em}
+  {\sffamily\Large\color{grigio} La traccia raccontata con una metafora\par}
+  \vspace{0.5em}
+  {\small\sffamily\color{grigio} Versione per capire la traccia. Il testo ufficiale tradotto è in
+  \texttt{traccia-progetto.pdf}: in caso di dubbio vale quello.\par}
+  \vspace{0.7em}
+  \legenda
+\end{center}
+
+\section*{La storia in una frase}
+
+Una \tG{città} deve sorvegliare tutte le sue \tG{strade} mettendo delle \tP{guardie} agli
+\tG{incroci}, senza sprecarne nessuna. La traccia chiede di trovare una disposizione delle guardie
+in due modi: lasciando che ogni incrocio decida da solo (\tS{punto 1}) e facendo lavorare la città
+come una squadra (\tC{punto 2}). Poi, come terzo compito, di comprare l'attrezzatura per le guardie
+dai negozi nel modo che rende più contenta la città nel suo insieme (\tM{punto 3}).
+
+% =====================================================================
+\section{La città e le guardie (il problema)}
+
+\begin{traccia}
+Chiamiamo questo insieme \tP{network security set} e definiamolo come segue: un nodo o è nel
+\tP{network security set} oppure \uline{tutti i suoi \tG{vicini}} (\en{all of its \tG{neighbors}})
+sono nel \tP{security set}.
+\end{traccia}
+
+Immagina la rete come la mappa di una città:
+\begin{itemize}[leftmargin=1.6em]
+  \item ogni \tG{nodo} è un \textbf{incrocio};
+  \item ogni \tG{arco} (\en{\tG{edge}}) è una \textbf{strada} che collega due incroci;
+  \item i \tG{vicini} di un incrocio sono gli incroci che raggiunge percorrendo una sola strada.
+\end{itemize}
+
+Su alcuni incroci mettiamo una \textbf{guardia} (una telecamera, un posto di blocco). Una guardia
+sorveglia tutte le strade che partono dal suo incrocio. La città è sicura quando \textbf{ogni strada
+è sorvegliata da almeno una delle sue due estremità}: l'insieme degli incroci con una guardia è
+allora un \tP{network security set}.
+
+Perché la definizione della traccia dice la stessa cosa? Prendi un incrocio \emph{senza} guardia:
+le sue strade possono essere sorvegliate solo dall'altra parte, quindi tutti i suoi vicini devono
+avere una guardia. È esattamente ``o il nodo è nell'insieme, oppure tutti i suoi vicini lo sono''.
+In teoria dei grafi questo oggetto si chiama \tP{vertex cover}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.46\linewidth]{fig-000.png}\hfill
+  \includegraphics[width=0.46\linewidth]{fig-001.png}
+  \caption{A sinistra la mappa della città: 20 incroci, ognuno con 3 strade. A destra una
+  disposizione di 12 guardie (incroci rossi) che sorveglia tutte le strade.}
+\end{figure}
+
+\subsection*{Nessuna guardia superflua: il minimal set}
+
+\begin{traccia}
+Volete selezionare un \tP{minimal set} (\tP{insieme minimale}) di tali nodi -- cioè un insieme $S$
+tale che $S$ è un \tP{network security set} e $S \setminus \{i\}$ non è un \tP{network security set},
+per ogni nodo $i \in S$.
+\end{traccia}
+
+Una disposizione è \tP{minimale} quando \textbf{nessuna guardia è superflua}: se ne mandi a casa una
+qualsiasi, almeno una strada resta scoperta. In altre parole, ogni guardia sorveglia almeno una
+strada che nessun'altra guardia sorveglia.
+
+\begin{attenzione}
+\textbf{Minimale non vuol dire minimo.} \emph{Minimale}: non puoi togliere nessuna guardia.
+\emph{Minimo}: il numero di guardie più piccolo possibile in assoluto. Esempio: una piazza
+collegata con cinque strade a cinque incroci periferici. Una guardia sulla piazza sorveglia tutto
+(minimale e anche minimo). Cinque guardie sugli incroci periferici e nessuna sulla piazza:
+anche questa disposizione è minimale, perché togliendone una la sua strada resta scoperta, ma usa
+cinque guardie invece di una. La traccia chiede un insieme \emph{minimale}, non minimo.
+\end{attenzione}
+
+% =====================================================================
+\section{Punto 1 -- Ogni incrocio decide da solo (gioco strategico)}
+
+\begin{traccia}
+\consegna{definire un gioco} in cui i nodi sono i \tS{giocatori} (\en{\tS{players}}) e i
+\tS{Pure Nash Equilibria} del gioco corrispondono ai \tP{minimal network security sets}.
+\consegna{Dovete definire una \tS{struttura dei payoff}} (\en{\tS{payoff structure}}) che incentivi
+i giocatori ad auto-organizzarsi (\en{self-organize}) in un \tP{minimal network security set}.
+\end{traccia}
+
+Adesso non c'è un sindaco che decide per tutti. Ogni incrocio è un \tS{giocatore} che sceglie da
+solo tra due mosse: \textbf{mettere la guardia} o \textbf{non metterla}. Quanto guadagna o perde,
+il suo \tS{payoff}, dipende dalla sua scelta e da quelle dei suoi vicini.
+
+Il vostro lavoro è \textbf{scrivere le regole del gioco}, cioè i payoff, in modo che il
+comportamento egoista di ognuno porti la città, da sola, a una disposizione minimale. Le regole
+devono far sentire a ogni incrocio due spinte:
+\begin{itemize}[leftmargin=1.6em]
+  \item pagare una guardia costa: nessuno la tiene se non serve (niente guardie superflue);
+  \item lasciare scoperta una propria strada costa di più: nessuno lascia un buco (nessuna strada
+        scoperta).
+\end{itemize}
+Come tradurre queste spinte in numeri è proprio la scelta di modellazione che il progetto chiede
+di fare e di motivare.
+
+\subsection*{La situazione stabile: il Pure Nash Equilibrium}
+
+Una disposizione è un \tS{Pure Nash Equilibrium} quando \textbf{nessun incrocio, cambiando idea da
+solo, starebbe meglio}. La traccia chiede payoff tali che le disposizioni stabili siano
+\emph{esattamente} quelle minimali: una città stabile è sicura e senza sprechi, e una città sicura
+e senza sprechi è stabile. ``Pure'' vuol dire che ognuno sceglie con certezza (guardia sì o no),
+senza tirare una moneta.
+
+Se il gioco è modellato bene, una disposizione stabile esiste sempre, e la si raggiunge lasciando
+che gli incroci aggiustino le proprie scelte un turno dopo l'altro. La traccia nomina tre modi di
+farlo:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.9cm} X@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Ogni incrocio pensa\ldots} & \textbf{Come funziona} \\
+\midrule
+\tS{Best Response Dynamics} & ``cosa fanno \emph{adesso} i miei vicini?'' &
+  A turno, ogni incrocio sceglie la mossa migliore per la situazione attuale. Ci si ferma quando
+  nessuno vuole più cambiare. \\
+\tS{Fictitious Play} & ``cosa hanno fatto i miei vicini \emph{in media} finora?'' &
+  Ogni incrocio tiene un registro delle scelte passate dei vicini e risponde al loro comportamento
+  medio, come se il passato fosse la previsione del futuro. \\
+\tS{Regret Matching} & ``quanto mi sono \emph{pentito} delle mie scelte?'' &
+  Ogni incrocio ricorda quanto avrebbe guadagnato in più, nei turni passati, facendo l'altra mossa
+  (il rimpianto, \en{regret}), e sceglie a caso dando più probabilità alla mossa di cui si è
+  pentito di più. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\consegna{Valutate di confrontare tutti e tre questi algoritmi e i loro output}: quanti turni
+servono, se arrivano sempre a una disposizione stabile, quante guardie usano.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig-002.png}
+  \caption{\tS{Best Response Dynamics} sulla città d'esempio. \textbf{Turno 0}: nessuna guardia.
+  \textbf{Turno 1}: molti incroci si accorgono di avere strade scoperte e mettono una guardia (13
+  guardie). \textbf{Turno 2}: l'incrocio 12 si accorge che le sue tre strade (verso 4, 0 e 19) sono
+  già sorvegliate dai vicini e manda a casa la sua guardia. Restano 12 guardie, nessuna superflua:
+  è la disposizione della prima figura.}
+\end{figure}
+
+% =====================================================================
+\section{Punto 2 -- Il comitato di quartiere (gioco coalizionale)}
+
+\begin{traccia}
+\consegna{definite una \tC{funzione caratteristica}} (\en{\tC{characteristic function}})
+appropriata che, data una \tC{coalizione}, restituisca un valore che ci dica se la coalizione
+rappresenta un \tP{network security set} o quanto è lontana da un \tP{security set}. [\ldots]
+\consegna{calcolatene lo \tC{Shapley value}} o una sua approssimazione con un \uline{approccio di
+\tC{Monte Carlo sampling}}. Poi, \consegna{usate lo \tC{Shapley value} per ottenere un \tP{minimal
+Network Security Set}}.
+\end{traccia}
+
+Ora gli incroci non giocano più ognuno per sé: lavorano insieme, come un comitato di quartiere.
+Una \tC{coalizione} è un gruppo di incroci che mettono tutti una guardia.
+
+\subsection*{Il giudice: la characteristic function}
+
+La \tC{characteristic function} è il \textbf{giudice} del comitato: dato un gruppo di incroci, dà un
+voto a quanto quel gruppo protegge la città. Il voto deve dire se il gruppo sorveglia tutte le
+strade, oppure quanto gli manca per riuscirci. La traccia chiede di
+\consegna{esplorare diverse \tC{funzioni caratteristiche}}: cambiando giudice cambia la classifica
+di merito, e quindi anche le guardie che si scelgono.
+
+\begin{idea}
+Voti possibili: il numero di strade sorvegliate dal gruppo; la quota di strade sorvegliate; un
+premio solo se tutte le strade sono sorvegliate, meno un piccolo costo per ogni guardia.
+\end{idea}
+
+\subsection*{La classifica di merito: lo Shapley value}
+
+Immagina che le guardie entrino in servizio \textbf{una alla volta}, in un ordine casuale. Ogni
+volta che entra un incrocio, si guarda di quanto sale il voto del giudice grazie a lui: è il suo
+\textbf{contributo marginale}. Lo \tC{Shapley value} di un incrocio è il suo contributo medio su
+tutti i possibili ordini di entrata. Un incrocio con tante strade che nessun altro può sorvegliare
+avrà un merito alto.
+
+\textbf{Perché la traccia ricorda che gli Shapley values sono \tC{additivi}.} Se il voto del giudice è
+una somma di voti più semplici, per esempio un voto per ogni strada, allora il merito di ogni
+incrocio è la somma dei meriti calcolati strada per strada. Basta capire il merito per una singola
+strada e poi sommare: un calcolo enorme diventa facile.
+
+\subsection*{Troppi ordini da provare: il Monte Carlo sampling}
+
+Con $n$ incroci gli ordini di entrata sono $n!$: con 20 incroci sono circa $2{,}4\cdot10^{18}$,
+impossibili da provare tutti. Con il \tC{Monte Carlo sampling} si estraggono a caso qualche
+migliaio di ordini, si calcola il contributo medio solo su quelli e si ottiene una \emph{stima} del
+merito, tanto più precisa quanti più ordini si provano.
+
+\subsection*{Dalla classifica alle guardie}
+
+La traccia chiede di usare lo \tC{Shapley value} per ottenere un \tP{minimal network security set},
+ma non dice come: è un'altra scelta da fare e motivare.
+
+\begin{idea}
+Chiamare in servizio gli incroci dal più meritevole in giù finché tutte le strade sono
+sorvegliate, poi mandare a casa chi nel frattempo è diventato superfluo.
+\end{idea}
+
+Alla fine \consegna{confrontate gli approcci e le soluzioni}: la città che si auto-organizza (punto
+1) e il comitato con la classifica di merito (punto 2) trovano la stessa disposizione? Con quante
+guardie? In quanto tempo?
+
+% =====================================================================
+\section{Punto 3 -- Comprare l'attrezzatura (matching)}
+
+\begin{traccia}
+immaginate di essere un \tM{pianificatore} (\en{\tM{planner}}) e di \uline{dover assegnare i
+giocatori del \tP{minimal network security set} a \tM{fornitori} (\en{\tM{vendors}}) di servizi di
+sicurezza}. [\ldots] \consegna{Volete massimizzare il \tM{social welfare}} (somma delle \tM{utility}).
+\end{traccia}
+
+Le guardie ci sono; ora servono gli impianti. Voi siete l'\textbf{assessore alla sicurezza} (il
+\tM{planner}) e dovete decidere da quale \textbf{negozio} (\tM{vendor}) si rifornisce ciascun incrocio
+che ha una guardia.
+
+\begin{itemize}[leftmargin=1.6em]
+  \item Ogni incrocio ha un \tM{budget}: quanti soldi può spendere (intero casuale tra 1 e 100).
+  \item Ogni negozio vende \textbf{un solo tipo} di impianto, a un \tM{prezzo} fisso (tra 1 e 100) e
+        con una qualità, il \tM{security level} (tra 1 e 10).
+  \item Se il prezzo supera il budget di un incrocio, quel negozio per lui è fuori portata:
+        \tM{incompatibile}.
+  \item La \tM{utility} misura quanto un incrocio è contento di un certo negozio: deve tenere conto
+        sia di quanto spende rispetto al budget, sia della qualità che ottiene. Come combinare le
+        due cose lo decidete voi (\consegna{definite una \tM{utility}}).
+  \item Il \tM{social welfare} è la contentezza totale della città, la somma delle utility: è ciò
+        che l'assessore vuole rendere più grande possibile.
+\end{itemize}
+
+\consegna{Immaginate due casi}:
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Magazzini infiniti}: ogni negozio può servire quanti incroci vuole, nessuno si
+        contende niente.
+  \item \textbf{Scorte limitate}: ogni negozio ha un \tM{numero limitato di articoli}. Se troppi
+        incroci vogliono lo stesso negozio, qualcuno deve ripiegare su un altro: bisogna decidere
+        chi va dove pensando alla contentezza totale, non a quella del singolo.
+\end{enumerate}
+
+È accettabile che qualche incrocio resti \tM{unmatched}, cioè senza impianto: perché nessun negozio
+è alla sua portata, oppure perché i negozi adatti hanno finito le scorte.
+
+% =====================================================================
+\section{Cosa consegnare (Remarks)}
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \consegna{Report}: il racconto delle vostre scelte (come avete scritto le regole del gioco, il
+        giudice, la utility) e delle soluzioni che avete implementato.
+  \item \consegna{Presentazione di 10 minuti}: il problema, le scelte di modellazione, le soluzioni
+        con gli esperimenti, e come si potrebbe andare oltre.
+  \item Gruppi di massimo 3/4 persone.
+  \item \consegna{Codice che funziona su qualsiasi mappa}: qualsiasi grafo in formato \tG{NetworkX}.
+        Non deve reggere milioni di incroci, ma non deve dipendere dalla città d'esempio.
+  \item \consegna{Provare le soluzioni su città di tipo diverso}:
+  \begin{itemize}[leftmargin=1.4em]
+    \item \tG{grafo regolare}: ogni incrocio ha lo stesso numero di strade (la città delle figure:
+          3 strade per incrocio);
+    \item \tG{Erdős-Rényi}: strade tracciate a caso, ogni coppia di incroci ha la stessa probabilità
+          di essere collegata;
+    \item \tG{Barabási-Albert} (\tG{power law}): pochi grandi snodi (\en{hub}) con moltissime strade
+          e tanti incroci con poche strade, come una rete di aeroporti;
+    \item \tG{reti reali}: mappe vere, per esempio dal sito
+          \href{https://snap.stanford.edu/data/}{\color{blue}\uline{https://snap.stanford.edu/data/}}.
+  \end{itemize}
+\end{itemize}
+
+% =====================================================================
+\section*{Dizionario: dalla metafora al termine tecnico}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}X l@{}}
+\toprule
+\textbf{Nella metafora} & \textbf{Nella traccia} \\
+\midrule
+la città & \tG{rete} (\en{\tG{network}}), \tG{grafo} \\
+un incrocio & \tG{nodo} \\
+una strada & \tG{arco} (\en{\tG{edge}}) \\
+gli incroci a una strada di distanza & \tG{vicini} (\en{\tG{neighbors}}) \\
+guardie che sorvegliano tutte le strade & \tP{network security set} (\tP{vertex cover}) \\
+nessuna guardia superflua & \tP{minimal network security set} \\
+\midrule
+un incrocio che decide da solo & \tS{giocatore} (\en{\tS{player}}) \\
+le regole su guadagni e costi & \tS{payoff structure} \\
+nessuno vuole cambiare idea da solo & \tS{Pure Nash Equilibrium} \\
+rispondere alla situazione attuale & \tS{Best Response Dynamics} \\
+rispondere alla media del passato & \tS{Fictitious Play} \\
+scegliere in base al rimpianto & \tS{Regret Matching} \\
+\midrule
+un gruppo di incroci che lavora insieme & \tC{coalizione} \\
+il giudice che vota il gruppo & \tC{characteristic function} \\
+la classifica di merito & \tC{Shapley value} \\
+stimare il merito su ordini estratti a caso & \tC{Monte Carlo sampling} \\
+\midrule
+l'assessore alla sicurezza & \tM{planner} \\
+un negozio & \tM{vendor} \\
+i soldi a disposizione & \tM{budget} \\
+la qualità dell'impianto & \tM{security level} \\
+la contentezza di un incrocio & \tM{utility} \\
+la contentezza totale della città & \tM{social welfare} \\
+i pezzi in magazzino & \tM{items}, capacità del vendor \\
+un incrocio rimasto senza impianto & \tM{unmatched} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}

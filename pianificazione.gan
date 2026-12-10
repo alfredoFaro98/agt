@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="Progetto AGT 2026/27 — Minimal Network Security Set" company="Università della Calabria" webLink="" view-date="2026-12-07" view-index="0" gantt-divider-location="420" resource-divider-location="300" version="3.2.3247" locale="it_IT">
+    <description><![CDATA[Pianificazione e avanzamento del progetto d'esame di Algorithmic Game Theory.
+Traccia: documentazione/pdf/traccia-progetto.pdf. Il dettaglio di ogni step è in diario.md.
+Tutti i giorni sono lavorativi (vacanze di Natale incluse). La data dell'appello è da confermare.]]></description>
+    <view zooming-state="default:2" id="gantt-chart">
+        <field id="tpd3" name="Nome" width="260" order="0"/>
+        <field id="tpd4" name="Data d'inizio" width="75" order="1"/>
+        <field id="tpd5" name="Data di fine" width="75" order="2"/>
+        <field id="tpd7" name="Completamento" width="60" order="3"/>
+    </view>
+    <view id="resource-table">
+        <field id="0" name="Nome" width="210" order="0"/>
+        <field id="1" name="Ruolo predefinito" width="86" order="1"/>
+    </view>
+    <calendars>
+        <day-types>
+            <day-type id="0"/>
+            <day-type id="1"/>
+            <default-week id="1" name="default" sun="0" mon="0" tue="0" wed="0" thu="0" fri="0" sat="0"/>
+            <only-show-weekends value="false"/>
+            <overriden-day-types/>
+            <days/>
+        </day-types>
+    </calendars>
+    <tasks empty-milestones="true">
+        <taskproperties>
+            <taskproperty id="tpd0" name="type" type="default" valuetype="icon"/>
+            <taskproperty id="tpd1" name="priority" type="default" valuetype="icon"/>
+            <taskproperty id="tpd2" name="info" type="default" valuetype="icon"/>
+            <taskproperty id="tpd3" name="name" type="default" valuetype="text"/>
+            <taskproperty id="tpd4" name="begindate" type="default" valuetype="date"/>
+            <taskproperty id="tpd5" name="enddate" type="default" valuetype="date"/>
+            <taskproperty id="tpd6" name="duration" type="default" valuetype="int"/>
+            <taskproperty id="tpd7" name="completion" type="default" valuetype="int"/>
+            <taskproperty id="tpd8" name="coordinator" type="default" valuetype="text"/>
+            <taskproperty id="tpd9" name="predecessorsr" type="default" valuetype="text"/>
+        </taskproperties>
+
+        <task id="0" name="0. Giornata del 10/12 — preparazione della traccia" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="90" expand="true">
+            <notes><![CDATA[Fatto oggi (10/12/2026):
+- traduzione italiana fedele della traccia (traccia-progetto.pdf), commit c0b30b5;
+- evidenziazione dei termini chiave per colore e delle consegne in giallo, testo verificato identico;
+- diario.md per registrare ogni step;
+- questo diagramma di Gantt (pianificazione.gan);
+- versione della traccia raccontata con una metafora (traccia-metafora.pdf);
+- proposta del contenuto dello zip finale (in attesa di conferma).
+Dettagli in diario.md.]]></notes>
+            <task id="1" name="Traduzione italiana della traccia" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
+                <notes><![CDATA[documentazione/traccia-progetto.tex -> documentazione/pdf/traccia-progetto.pdf. Termini tecnici in inglese. Commit c0b30b5.]]></notes>
+            </task>
+            <task id="2" name="Evidenziazione dei termini chiave" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
+                <notes><![CDATA[Un colore per argomento, consegne con sfondo giallo. Testo verificato identico parola per parola.]]></notes>
+            </task>
+            <task id="3" name="Diario e diagramma di Gantt" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
+                <notes><![CDATA[diario.md (registro degli step) e questo file pianificazione.gan.]]></notes>
+            </task>
+            <task id="35" name="Traccia raccontata con una metafora" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
+                <notes><![CDATA[documentazione/traccia-metafora.tex -> pdf/traccia-metafora.pdf. Città = rete, incroci = nodi, strade = archi, guardie = network security set; ogni sezione parte dal passo della traccia che spiega; dizionario finale metafora -> termine tecnico.]]></notes>
+            </task>
+            <task id="36" name="Definizione del contenuto dello zip finale" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="50" expand="true">
+                <notes><![CDATA[Proposta in diario.md (step 7): Report.pdf, Slides.pdf (beamer Madrid blu/bianco come i progetti NAI), README, requirements, codice, test, risultati, figure, dati. In attesa di conferma.]]></notes>
+                <depend id="5" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+
+        <task id="4" name="1. Analisi del problema e impianto del codice" color="#b00000" meeting="false" start="2026-12-11" duration="4" complete="0" expand="true">
+            <task id="5" name="Studio del problema (vertex cover minimale)" color="#b00000" meeting="false" start="2026-12-11" duration="2" complete="0" expand="true">
+                <notes><![CDATA[Network security set = vertex cover; la traccia chiede un vertex cover minimale per inclusione, non minimo. Proprietà utili, esempi, verifica della minimalità.]]></notes>
+                <depend id="6" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="6" name="Struttura del codice e generatori di grafi (NetworkX)" color="#b00000" meeting="false" start="2026-12-13" duration="2" complete="0" expand="true">
+                <notes><![CDATA[Codice che funziona su qualsiasi grafo NetworkX: verifica di network security set e di minimalità, generatori (regolare, Erdős-Rényi, Barabási-Albert), disegno con i nodi scelti in rosso.]]></notes>
+                <depend id="8" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+
+        <task id="7" name="2. Punto 1 — Gioco strategico" color="#0b3a91" meeting="false" start="2026-12-15" duration="8" complete="0" expand="true">
+            <task id="8" name="Definizione del gioco e dei payoff (PNE = minimal NSS)" color="#0b3a91" meeting="false" start="2026-12-15" duration="2" complete="0" expand="true">
+                <notes><![CDATA[Payoff structure che incentiva l'auto-organizzazione; dimostrare che i Pure Nash Equilibria sono esattamente i minimal network security set e che un PNE esiste sempre.]]></notes>
+                <depend id="9" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="9" name="Best Response Dynamics" color="#0b3a91" meeting="false" start="2026-12-17" duration="1" complete="0" expand="true">
+                <depend id="10" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="10" name="Fictitious Play" color="#0b3a91" meeting="false" start="2026-12-18" duration="2" complete="0" expand="true">
+                <depend id="11" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="11" name="Regret Matching" color="#0b3a91" meeting="false" start="2026-12-20" duration="2" complete="0" expand="true">
+                <depend id="12" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="12" name="Confronto dei tre algoritmi" color="#0b3a91" meeting="false" start="2026-12-22" duration="1" complete="0" expand="true">
+                <notes><![CDATA[Convergenza, numero di iterazioni, dimensione del set trovato, output a confronto.]]></notes>
+                <depend id="14" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+
+        <task id="13" name="3. Punto 2 — Gioco coalizionale" color="#1e7b34" meeting="false" start="2026-12-23" duration="9" complete="0" expand="true">
+            <task id="14" name="Esplorazione delle characteristic function" color="#1e7b34" meeting="false" start="2026-12-23" duration="2" complete="0" expand="true">
+                <notes><![CDATA[Funzioni che dicono se una coalizione è un network security set o quanto ne è lontana. Ricordare l'additività dello Shapley value.]]></notes>
+                <depend id="15" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="15" name="Shapley value esatto (grafi piccoli)" color="#1e7b34" meeting="false" start="2026-12-25" duration="1" complete="0" expand="true">
+                <depend id="16" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="16" name="Shapley value con Monte Carlo sampling" color="#1e7b34" meeting="false" start="2026-12-26" duration="2" complete="0" expand="true">
+                <depend id="17" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="17" name="Dallo Shapley value a un minimal NSS" color="#1e7b34" meeting="false" start="2026-12-28" duration="2" complete="0" expand="true">
+                <depend id="18" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="18" name="Confronto approccio strategico vs coalizionale" color="#1e7b34" meeting="false" start="2026-12-30" duration="2" complete="0" expand="true">
+                <depend id="20" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+
+        <task id="19" name="4. Punto 3 — Assegnazione ai vendor (matching)" color="#c0620a" meeting="false" start="2027-01-02" duration="7" complete="0" expand="true">
+            <task id="20" name="Generazione di budget, prezzi e security level" color="#c0620a" meeting="false" start="2027-01-02" duration="1" complete="0" expand="true">
+                <notes><![CDATA[Budget e prezzi interi casuali in [1,100], security level in [1,10].]]></notes>
+                <depend id="21" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="21" name="Definizione della utility" color="#c0620a" meeting="false" start="2027-01-03" duration="1" complete="0" expand="true">
+                <notes><![CDATA[Prezzo rispetto al budget (prezzo > budget = incompatibile) e security level.]]></notes>
+                <depend id="22" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="22" name="Caso 1: vendor con item infiniti" color="#c0620a" meeting="false" start="2027-01-04" duration="2" complete="0" expand="true">
+                <depend id="23" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="23" name="Caso 2: vendor con capacità limitata" color="#c0620a" meeting="false" start="2027-01-06" duration="2" complete="0" expand="true">
+                <depend id="24" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="24" name="Analisi del social welfare e degli unmatched" color="#c0620a" meeting="false" start="2027-01-08" duration="1" complete="0" expand="true">
+                <depend id="26" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+
+        <task id="25" name="5. Esperimenti su classi di grafi" color="#6a1b9a" meeting="false" start="2027-01-09" duration="5" complete="0" expand="true">
+            <task id="26" name="Grafi regolari, Erdős-Rényi, Barabási-Albert" color="#6a1b9a" meeting="false" start="2027-01-09" duration="3" complete="0" expand="true">
+                <depend id="27" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="27" name="Reti reali (SNAP)" color="#6a1b9a" meeting="false" start="2027-01-12" duration="2" complete="0" expand="true">
+                <notes><![CDATA[https://snap.stanford.edu/data/]]></notes>
+                <depend id="29" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+
+        <task id="28" name="6. Report" color="#8cb6ce" meeting="false" start="2027-01-14" duration="7" complete="0" expand="true">
+            <task id="29" name="Stesura: scelte di design e modellazione, soluzioni" color="#8cb6ce" meeting="false" start="2027-01-14" duration="5" complete="0" expand="true">
+                <depend id="30" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="30" name="Revisione del report" color="#8cb6ce" meeting="false" start="2027-01-19" duration="2" complete="0" expand="true">
+                <depend id="32" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+
+        <task id="31" name="7. Presentazione (10 minuti)" color="#8cb6ce" meeting="false" start="2027-01-21" duration="4" complete="0" expand="true">
+            <task id="32" name="Slide beamer (Madrid, blu/bianco): problema, modellazione, esperimenti, estensioni" color="#8cb6ce" meeting="false" start="2027-01-21" duration="3" complete="0" expand="true">
+                <depend id="33" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="33" name="Prova cronometrata" color="#8cb6ce" meeting="false" start="2027-01-24" duration="1" complete="0" expand="true">
+                <depend id="38" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+
+        <task id="37" name="8. Pacchetto di consegna (zip)" color="#4a4a4a" meeting="false" start="2027-01-25" duration="1" complete="0" expand="true">
+            <task id="38" name="Assemblaggio e verifica dello zip" color="#4a4a4a" meeting="false" start="2027-01-25" duration="1" complete="0" expand="true">
+                <notes><![CDATA[Copiare i file nella struttura decisa, scompattare lo zip in una cartella pulita, installare i requirements e rieseguire tutto da zero seguendo il README.]]></notes>
+                <depend id="34" type="2" difference="0" hardness="Strong"/>
+            </task>
+        </task>
+
+        <task id="34" name="Appello di gennaio (data da confermare)" color="#000000" meeting="true" start="2027-01-26" duration="0" complete="0" expand="true">
+            <notes><![CDATA[Data segnaposto: aggiornarla appena è nota la data ufficiale dell'appello.]]></notes>
+        </task>
+    </tasks>
+    <resources/>
+    <allocations/>
+    <vacations/>
+    <previous/>
+    <roles roleset-name="Default"/>
+</project>

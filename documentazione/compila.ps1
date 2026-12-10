@@ -4,11 +4,12 @@
 #   powershell -File compila.ps1 02         -> solo la lezione 02
 #   powershell -File compila.ps1 project    -> solo project.pdf
 #   powershell -File compila.ps1 traccia-progetto -> traccia del progetto in italiano
+#   powershell -File compila.ps1 traccia-metafora -> traccia raccontata con una metafora
 # Due passate: la seconda sistema indice e riferimenti.
 param(
     # ValueFromRemainingArguments: cosi' "compila.ps1 02 main" passa entrambi.
     [Parameter(ValueFromRemainingArguments = $true)]
-    [string[]]$Cosa = @('lezioni', 'main', 'project', 'guida-studio', 'traccia-progetto')
+    [string[]]$Cosa = @('lezioni', 'main', 'project', 'guida-studio', 'traccia-progetto', 'traccia-metafora')
 )
 
 Set-Location $PSScriptRoot
