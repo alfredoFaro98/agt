@@ -1,0 +1,10 @@
+# Dipendenze del progetto, con le versioni usate per sviluppo e test (Python 3.14).
+#   python -m pip install -r requirements.txt
+networkx==3.7          # grafi
+numpy==2.5.5           # calcolo numerico
+scipy==1.18.1          # ottimizzazione (assegnazioni del punto 3)
+pandas==3.1.2          # tabelle dei risultati
+matplotlib==3.11.2     # figure e animazioni
+pytest==9.2.0          # test automatici
+streamlit==1.68.0      # interfaccia grafica (extra)
+ipykernel==7.4.0       # notebook dimostrativo

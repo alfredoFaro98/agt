@@ -75,6 +75,7 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
   │   ├── coalizionale.py   characteristic function; Shapley esatto e Monte Carlo; da Shapley a minimal NSS
   │   └── matching.py       budget/prezzi/security level, utility, capacità infinita e limitata
   ├── esperimenti.py        rigenera tutti i risultati e le figure (seed fissati)
+  ├── app/                  interfaccia grafica Streamlit (extra, aggiunta allo step 11)
   ├── demo.ipynb            percorso guidato sul grafo della traccia
   ├── tests/                controlli automatici (ogni output è un NSS minimale; PNE = minimal NSS
   │                         verificato per forza bruta sui grafi piccoli)
@@ -104,3 +105,23 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Verifica:** ogni frammento e ogni output vengono da [documentazione/esempi/networkx-guida.py](documentazione/esempi/networkx-guida.py), che li esegue con NetworkX 3.7 e li controlla con degli assert; le figure in [documentazione/figure-networkx/](documentazione/figure-networkx/) sono generate dallo stesso script.
 - **Risultato utile per il progetto:** il grafo ricostruito è 3-regolare come dice la traccia e l'insieme rosso della figura risulta un minimal network security set: la lista `ARCHI_TRACCIA` è affidabile e sarà il primo caso di test.
 - Gantt: task "Guida a NetworkX da zero" (100%) nella giornata del 10/12; il task "Struttura del codice e generatori di grafi" risulta avviato (25%).
+
+### 10. Traccia originale fuori dal repository
+- **Richiesta:** caricare `AGT_Project_2026.pdf` su GitHub per averlo anche sull'altra macchina.
+- **Emerso:** il repository `alfredoFaro98/agt` è **pubblico**; caricarlo avrebbe pubblicato la traccia del docente (traduzione e figure estratte sono già nei commit di oggi).
+- **Decisione:** per ora il PDF originale non si carica; resta solo in locale. Alternativa per il futuro: rendere privato il repository e poi caricarlo.
+
+### 11. Interfaccia grafica
+- **Richiesta:** il risultato finale può essere anche un'interfaccia grafica? → sì, da aggiungere.
+- **Decisione:** interfaccia **Streamlit** (pagina web locale in Python) come **extra**, non richiesto dalla traccia. Regole: tutta la logica resta in `src/`, l'interfaccia la chiama soltanto; si completa solo se c'è tempo, senza spostare le altre attività; per la presentazione si tiene una GIF di riserva.
+- Gantt: fase **5b. Interfaccia grafica Streamlit (opzionale)**, 14–16/1, senza dipendenze. Zip: cartella `app/` (aggiunta alla proposta dello step 7).
+
+### 12. Cartella del codice e ambiente Python
+- **Richiesta:** preparare la cartella del codice e l'ambiente con le librerie.
+- **Fatto:** cartella [progetto/](progetto/), con la struttura dello zip finale:
+  - [src/grafi.py](progetto/src/grafi.py) **implementato**: grafo della traccia (`ARCHI_TRACCIA`, `POS_TRACCIA`, `S_TRACCIA`), generatori regolare / Erdős-Rényi / Barabási-Albert, lettura SNAP (`leggi_edgelist`: nodi interi, non orientato, senza cappi), `is_security_set`, `is_minimal`, `nodi_superflui`, `archi_scoperti`, `disegna`;
+  - `src/strategico.py`, `src/coalizionale.py`, `src/matching.py`: **scheletri** con le funzioni previste e la fase del Gantt in cui si scrivono;
+  - [tests/test_grafi.py](progetto/tests/test_grafi.py): tra l'altro verifica che `is_minimal` coincida con la definizione della traccia su **tutti** i sottoinsiemi di sei grafi piccoli;
+  - [esperimenti.py](progetto/esperimenti.py) (per ora: verifica e figura del grafo della traccia), [app/app.py](progetto/app/app.py) (scelta del grafo e verifica di un insieme), [README.md](progetto/README.md), `requirements.txt`, cartelle `results/`, `figure/`, `data/`.
+- **Ambiente:** `progetto/.venv` (Python 3.14, fuori dal repository grazie al `.gitignore`) con networkx, numpy, scipy, pandas, matplotlib, pytest, streamlit, ipykernel; versioni fissate in [progetto/requirements.txt](progetto/requirements.txt).
+- Gantt: task "Cartella del codice e ambiente Python" (100%) nella giornata del 10/12; "Struttura del codice e generatori di grafi" al 70%.

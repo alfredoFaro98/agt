@@ -46,7 +46,9 @@ Tutti i giorni sono lavorativi (vacanze di Natale incluse). La data dell'appello
 - versione della traccia raccontata con una metafora (traccia-metafora.pdf);
 - proposta del contenuto dello zip finale (in attesa di conferma);
 - guida a NetworkX da zero (guida-networkx.pdf), con il grafo della traccia ricostruito e verificato;
-- commit c0b30b5 e 96bd555 su main.
+- deciso di aggiungere un'interfaccia grafica Streamlit come extra (fase 5b);
+- creata la cartella progetto/ (codice, test, esperimenti, app) e l'ambiente progetto/.venv;
+- commit c0b30b5, 96bd555, 2b65c37 su main.
 Dettagli in diario.md.]]></notes>
             <task id="1" name="Traduzione italiana della traccia" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
                 <notes><![CDATA[documentazione/traccia-progetto.tex -> documentazione/pdf/traccia-progetto.pdf. Termini tecnici in inglese. Commit c0b30b5.]]></notes>
@@ -63,6 +65,9 @@ Dettagli in diario.md.]]></notes>
             <task id="39" name="Guida a NetworkX da zero" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
                 <notes><![CDATA[documentazione/guida-networkx.tex -> pdf/guida-networkx.pdf (9 pagine). Esempi eseguiti e controllati da documentazione/esempi/networkx-guida.py. Ricostruito il grafo della traccia (20 nodi, 30 archi, 3-regolare) e verificato che l'insieme rosso della figura è un minimal network security set.]]></notes>
             </task>
+            <task id="40" name="Cartella del codice e ambiente Python" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
+                <notes><![CDATA[progetto/: src/grafi.py implementato e testato; src/strategico.py, coalizionale.py, matching.py come scheletri; tests/, esperimenti.py, app/app.py (Streamlit), README, requirements.txt con versioni fissate. Ambiente virtuale progetto/.venv (non nel repository).]]></notes>
+            </task>
             <task id="36" name="Definizione del contenuto dello zip finale" color="#4a4a4a" meeting="false" start="2026-12-10" duration="1" complete="50" expand="true">
                 <notes><![CDATA[Proposta in diario.md (step 7): Report.pdf, Slides.pdf (beamer Madrid blu/bianco come i progetti NAI), README, requirements, codice, test, risultati, figure, dati. In attesa di conferma.]]></notes>
                 <depend id="5" type="2" difference="0" hardness="Strong"/>
@@ -74,8 +79,8 @@ Dettagli in diario.md.]]></notes>
                 <notes><![CDATA[Network security set = vertex cover; la traccia chiede un vertex cover minimale per inclusione, non minimo. Proprietà utili, esempi, verifica della minimalità.]]></notes>
                 <depend id="6" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="6" name="Struttura del codice e generatori di grafi (NetworkX)" color="#b00000" meeting="false" start="2026-12-13" duration="2" complete="25" expand="true">
-                <notes><![CDATA[Avviato il 10/12 con la guida NetworkX: grafo della traccia (ARCHI_TRACCIA, POS_TRACCIA), is_security_set, is_minimal, disegno, generatori, lettura SNAP in documentazione/esempi/networkx-guida.py.
+            <task id="6" name="Struttura del codice e generatori di grafi (NetworkX)" color="#b00000" meeting="false" start="2026-12-13" duration="2" complete="70" expand="true">
+                <notes><![CDATA[Avviato il 10/12 con la guida NetworkX. Il 10/12 creato progetto/src/grafi.py: grafo della traccia, generatori, lettura SNAP, is_security_set, is_minimal, nodi_superflui, archi_scoperti, disegno; test in progetto/tests/test_grafi.py. Manca: eventuali utility per gli esperimenti (tabelle, salvataggio risultati).
 Codice che funziona su qualsiasi grafo NetworkX: verifica di network security set e di minimalità, generatori (regolare, Erdős-Rényi, Barabási-Albert), disegno con i nodi scelti in rosso.]]></notes>
                 <depend id="8" type="2" difference="0" hardness="Strong"/>
             </task>
@@ -148,6 +153,10 @@ Codice che funziona su qualsiasi grafo NetworkX: verifica di network security se
                 <notes><![CDATA[https://snap.stanford.edu/data/]]></notes>
                 <depend id="29" type="2" difference="0" hardness="Strong"/>
             </task>
+        </task>
+
+        <task id="41" name="5b. Interfaccia grafica Streamlit (opzionale)" color="#6a1b9a" meeting="false" start="2027-01-14" duration="3" complete="5" expand="true">
+            <notes><![CDATA[Extra, non richiesto dalla traccia: si fa solo se c'è tempo e non sposta le altre attività (nessuna dipendenza). progetto/app/app.py: scelta del grafo, animazione degli algoritmi del punto 1, classifica Shapley, matching con parametri regolabili. Logica solo in src/. Per la presentazione tenere anche una GIF di riserva. Avviata il 10/12 con la sola scelta del grafo e verifica di un insieme.]]></notes>
         </task>
 
         <task id="28" name="6. Report" color="#8cb6ce" meeting="false" start="2027-01-14" duration="7" complete="0" expand="true">
