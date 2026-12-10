@@ -1,0 +1,135 @@
+% =====================================================================
+%  Traccia del progetto AGT 2026/27 — traduzione italiana fedele di
+%  AGT_Project_2026.pdf (testo del docente). I termini tecnici restano
+%  in inglese; dove esiste un equivalente italiano l'originale è tra parentesi.
+%  Compilazione:  powershell -File compila.ps1 traccia-progetto
+%  Figure: estratte dal PDF originale con pdfimages, in figure-progetto/.
+% =====================================================================
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{microtype}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\linespread{1.08}
+
+\usepackage[dvipsnames]{xcolor}
+\definecolor{blu}{HTML}{0B3A91}
+\definecolor{grigio}{HTML}{4A4A4A}
+
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[normalem]{ulem}   % \uline: sottolineatura che va a capo
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\sffamily\Large\color{blu}}{}{0pt}{}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\newcommand{\en}[1]{\textit{#1}}   % termine inglese tra parentesi
+
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Progetto AGT 2026/27 -- traduzione italiana}, pdflang={it}}
+
+\graphicspath{{figure-progetto/}}
+
+\begin{document}
+
+\begin{center}
+  {\sffamily\fontsize{26}{30}\selectfont Progetto AGT 2026/27\par}
+  \vspace{0.4em}
+  {\small\sffamily\color{grigio} Traduzione italiana del testo originale (\texttt{AGT\_Project\_2026.pdf}).
+  I termini tecnici sono lasciati in inglese.\par}
+\end{center}
+\vspace{0.5em}
+
+Si consideri una rete (\en{network}), come quella rappresentata nella figura qui sotto (a sinistra).
+Il vostro compito è quello di mettere in sicurezza la rete garantendo che il traffico su ogni arco
+(\en{edge}) sia controllato da almeno un nodo. Ovvero, dovete selezionare un insieme di nodi sui quali
+devono essere implementate misure di sicurezza (telecamere, posti di controllo di sicurezza, ecc.).
+Chiamiamo questo insieme \textbf{network security set} e definiamolo come segue: un nodo o è nel network
+security set oppure \uline{tutti i suoi vicini} (\en{all of its neighbors}) sono nel security set.
+
+\begin{center}
+  \includegraphics[width=0.46\linewidth]{fig-000.png}\hfill
+  \includegraphics[width=0.46\linewidth]{fig-001.png}
+\end{center}
+
+Volete selezionare un \textbf{minimal set} (insieme minimale) di tali nodi -- cioè un insieme $S$ tale che
+$S$ è un network security set e $S \setminus \{i\}$ non è un network security set, per ogni nodo $i \in S$.
+Si veda la figura qui sopra (a destra).
+
+Il vostro compito è usare strumenti della teoria dei giochi (\en{game theoretic tools}) per trovare
+\textbf{minimal network security sets} sui grafi. In particolare:
+
+\begin{enumerate}[leftmargin=2.2em, itemsep=0.6em]
+  \item Usate strumenti della teoria dei giochi strategici (non cooperativi) (\en{strategic
+  (non-cooperative) game theory}) per definire un gioco in cui i nodi sono i giocatori (\en{players}) e i
+  Pure Nash Equilibria del gioco corrispondono ai minimal network security sets. Dovete definire una
+  struttura dei payoff (\en{payoff structure}) che incentivi i giocatori ad auto-organizzarsi
+  (\en{self-organize}) in un minimal network security set. Una volta che avete formalizzato il gioco,
+  trovate un Pure Nash Equilibrium. Se modellato correttamente, il gioco ha sempre un Pure Nash Equilibrium
+  e algoritmi iterativi come Fictitious Play, Regret Matching e Best Response Dynamics dovrebbero
+  convergere a un equilibrio puro (\en{pure equilibrium}). Valutate di confrontare tutti e tre questi
+  algoritmi e i loro output. (Nella figura qui sotto, un esempio calcolato con l'algoritmo
+  \textit{Best Response Dynamics}.)
+
+  \begin{center}
+    \includegraphics[width=\linewidth]{fig-002.png}
+  \end{center}
+
+  \item Usate strumenti della teoria dei giochi coalizionali (\en{coalitional game theory}) per definire
+  un gioco coalizionale (\en{coalitional game}) che codifichi il problema del network security set.
+  Nello specifico, definite una funzione caratteristica (\en{characteristic function}) appropriata che,
+  data una coalizione, restituisca un valore che ci dica se la coalizione rappresenta un network security
+  set o quanto è lontana da un security set. Esplorate diverse funzioni caratteristiche e ricordate che
+  gli Shapley values sono additivi. Una volta che avete una funzione che assegna un punteggio alle
+  coalizioni (\en{scores coalitions}), calcolatene lo Shapley value o una sua approssimazione con un
+  \uline{approccio di Monte Carlo sampling} (\en{Monte Carlo sampling approach}). Poi, usate lo
+  Shapley value per ottenere un minimal Network Security Set. Confrontate gli approcci e le soluzioni
+  forniti dalla modellazione come gioco strategico (\en{strategic game modeling}) con quelli forniti
+  dall'approccio di modellazione coalizionale (\en{coalitional modeling approach}).
+
+  \item Ora che avete trovato almeno un minimal network security set, immaginate di essere un
+  pianificatore (\en{planner}) e di \uline{dover assegnare i giocatori del minimal network security
+  set a fornitori (\en{vendors}) di servizi di sicurezza}. Supponete che ogni giocatore abbia un budget
+  (generate interi casuali tra 1 e 100) e supponete che ogni vendor offra un solo tipo di servizio di
+  sicurezza a un dato prezzo (generate interi casuali tra 1 e 100) e con un dato livello di sicurezza
+  (\en{security level}) (generate interi casuali tra 1 e 10). Definite una utility che tenga conto sia
+  dei prezzi rispetto ai budget dei giocatori (in particolare, i servizi di sicurezza che hanno costi
+  superiori al budget di un giocatore sono incompatibili con tale giocatore) sia dei livelli di sicurezza
+  dei servizi offerti. Volete massimizzare il social welfare (somma delle utility). Immaginate due casi:
+  1)~in cui ogni vendor ha un numero infinito di articoli (\en{items}) e 2)~in cui i vendor hanno un numero
+  limitato di articoli. Va bene se alcuni agenti restano non abbinati (\en{unmatched}) perché i loro
+  budget sono incompatibili con i prezzi, oppure a causa della capacità limitata dei vendor.
+\end{enumerate}
+
+\vspace{1.2em}
+\section*{Osservazioni (\en{Remarks})}
+
+Dovete preparare un report in cui spiegate le vostre scelte di progettazione e di modellazione
+(\en{design and modeling choices}), così come la soluzione che avete implementato.
+
+Inoltre, preparate una presentazione di 10 minuti per l'esame in cui presentate il problema, le vostre
+scelte di modellazione, le vostre soluzioni insieme ai vostri esperimenti, e una discussione/riflessione su
+come estendere/portare avanti ciò che avete fatto.
+
+Potete lavorare in gruppi di massimo 3/4 persone.
+
+Scrivete il vostro codice in modo che possa essere eseguito su \textit{qualsiasi} rete in input. Non mi
+aspetto, ovviamente, codice di livello industriale (\en{industrial strength code}) che scali a milioni di
+nodi. Ma scrivete il vostro codice in modo che funzioni su qualsiasi grafo in input (in formato NetworkX).
+
+Provate le vostre soluzioni su diverse classi di reti: quella nelle figure è un grafo regolare
+(\en{regular graph}), ma provatele anche su grafi di Erdős-Rényi e su reti power law (\en{power law
+networks}) (grafi di Barabasi-Albert). Potete usare anche reti reali (\en{real-world networks}). Potete
+trovare grafi reali qui: \href{https://snap.stanford.edu/data/}{\color{blue}\uline{https://snap.stanford.edu/data/}}
+
+\end{document}
