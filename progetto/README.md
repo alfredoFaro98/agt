@@ -22,10 +22,10 @@ Il codice funziona su qualsiasi grafo NetworkX non orientato.
 | `src/grafi.py` | grafo della traccia, generatori (regolare, Erdős-Rényi, Barabási-Albert), lettura SNAP, verifica di security set e minimalità, disegno | fatto |
 | `src/strategico.py` | punto 1: payoff, best response, potenziale, PNE per forza bruta, BRD, Fictitious Play (con inerzia), Regret Matching | fatto |
 | `src/coalizionale.py` | punto 2: tre characteristic function, Shapley esatto (2^n), formule chiuse per additività, Monte Carlo, minimal set dallo Shapley | fatto |
-| `src/matching.py` | punto 3: utility, assegnazione ai vendor | da fare (fase 4) |
-| `esperimenti.py` | rigenera risultati e figure (seed fissati) | punti 1 e 2 fatti |
+| `src/matching.py` | punto 3: istanze casuali, utility, caso 1 (articoli infiniti), caso 2 (capacità limitate, assegnamento ottimo), greedy di riferimento | fatto |
+| `esperimenti.py` | rigenera risultati e figure (seed fissati), circa 1 minuto | fatto |
 | `app/app.py` | interfaccia grafica Streamlit (extra) | verifica di un insieme + punto 1 |
-| `tests/` | test automatici (`pytest`) | grafi, strategico, coalizionale, app |
+| `tests/` | test automatici (`pytest`), 250 test | grafi, strategico, coalizionale, matching, app |
 | `results/`, `figure/` | output di `esperimenti.py` | |
 | `data/` | reti reali (SNAP) usate negli esperimenti | |
 
@@ -56,6 +56,18 @@ Tre characteristic function (`src/coalizionale.py`), tutte massime esattamente s
 Shapley value esatto su tutte le 2^n coalizioni (fino a 22 nodi), con formula chiusa o
 con Monte Carlo; `minimal_set_da_shapley` ne ricava sempre un minimal set, che è anche un
 PNE del punto 1. Confronto con il punto 1 in `results/coalizionale_confronto.md`.
+
+## Punto 3 in breve
+
+I giocatori sono i nodi di un minimal set (quello della BRD). Budget in [1, 100]; ogni
+vendor ha un prezzo in [1, 100] e un security level in [1, 10]; prezzo > budget = incompatibile.
+Utility di una coppia compatibile: `0.5 * livello/10 + 0.5 * (1 - prezzo/budget)`; unmatched = 0.
+
+- Caso 1 (articoli infiniti): ognuno prende il vendor compatibile migliore (`assegna_capacita_infinita`).
+- Caso 2 (articoli limitati): assegnamento ottimo con capacità, risolto con l'algoritmo
+  ungherese di scipy (`assegna_capacita_limitata`); verificato con la forza bruta.
+
+Risultati in `results/matching_confronto.md` e `results/matching_capacita.csv`.
 
 ## Installazione
 
@@ -99,4 +111,12 @@ phi = shapley_esatto(G, V_COPERTURA)               # 2^20 coalizioni, circa 1 s
 phi = shapley_monte_carlo(G, V_COPERTURA, 1000, seed=0)
 phi = shapley_formula(G, V_ARCHI)                  # grado / 2, su qualsiasi grafo
 minimal_set_da_shapley(G, phi)                     # un minimal set (e un PNE)
+
+from src.matching import (assegna_capacita_infinita, assegna_capacita_limitata,
+                          genera_istanza, social_welfare)
+
+S = best_response_dynamics(G, seed=0).insieme
+ist = genera_istanza(S, n_vendor=5, seed=0, capacita_max=3)   # capacita_max=None: infiniti
+a = assegna_capacita_limitata(ist)       # giocatore -> vendor (None = unmatched)
+social_welfare(ist, a)
 ```

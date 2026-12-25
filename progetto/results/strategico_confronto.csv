@@ -1,13 +1,13 @@
 grafo,algoritmo,convergenze,minimali,iter_media,iter_max,dim_media,dim_min,dim_max,insiemi_distinti,ms_medi
-"Assignment (3-regular, 20 nodes)",BRD,20,20,1.9,2,12.95,12,14,19,0.12391999994179059
-"Assignment (3-regular, 20 nodes)",Fictitious Play,20,20,16.0,23,12.75,12,14,19,0.4459849998511345
-"Assignment (3-regular, 20 nodes)",Regret Matching,20,20,102.95,388,12.85,12,14,19,4.138349999993807
-"Regular (d=3, n=100)",BRD,20,20,2.0,2,63.0,60,66,20,0.5247299999155075
-"Regular (d=3, n=100)",Fictitious Play,20,20,23.15,35,61.9,61,65,20,2.5242899999739166
-"Regular (d=3, n=100)",Regret Matching,20,20,241.2,1593,62.3,60,65,20,45.64089000000422
-"Erdős-Rényi (n=100, p=0.04)",BRD,20,20,2.0,2,58.95,55,63,20,0.5439099999875907
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,20,20,29.7,41,55.4,54,58,20,3.464124999982232
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,20,20,591.25,1358,56.2,54,60,20,113.41372499996396
-"Barabási-Albert (n=100, m=2)",BRD,20,20,2.0,2,50.45,45,56,20,0.556365000011283
-"Barabási-Albert (n=100, m=2)",Fictitious Play,20,20,23.85,43,44.8,43,47,20,2.9651750000539323
-"Barabási-Albert (n=100, m=2)",Regret Matching,20,20,718.65,2418,45.5,44,47,20,147.2444699999869
+"Assignment (3-regular, 20 nodes)",BRD,20,20,1.9,2,12.95,12,14,19,0.13303500004440139
+"Assignment (3-regular, 20 nodes)",Fictitious Play,20,20,16.0,23,12.75,12,14,19,0.4239650000272377
+"Assignment (3-regular, 20 nodes)",Regret Matching,20,20,102.95,388,12.85,12,14,19,4.666839999936201
+"Regular (d=3, n=100)",BRD,20,20,2.0,2,63.0,60,66,20,0.5398999999215448
+"Regular (d=3, n=100)",Fictitious Play,20,20,23.15,35,61.9,61,65,20,2.5574899999355694
+"Regular (d=3, n=100)",Regret Matching,20,20,241.2,1593,62.3,60,65,20,48.379760000125316
+"Erdős-Rényi (n=100, p=0.04)",BRD,20,20,2.0,2,58.95,55,63,20,0.5367849999856844
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,20,20,29.7,41,55.4,54,58,20,3.48559999997633
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,20,20,591.25,1358,56.2,54,60,20,120.69914499988954
+"Barabási-Albert (n=100, m=2)",BRD,20,20,2.0,2,50.45,45,56,20,0.6023549999099487
+"Barabási-Albert (n=100, m=2)",Fictitious Play,20,20,23.85,43,44.8,43,47,20,3.1394799999816314
+"Barabási-Albert (n=100, m=2)",Regret Matching,20,20,718.65,2418,45.5,44,47,20,161.17438999995102

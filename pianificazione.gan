@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project name="Progetto AGT 2026/27 — Minimal Network Security Set" company="Università della Calabria" webLink="" view-date="2026-12-07" view-index="0" gantt-divider-location="420" resource-divider-location="300" version="3.2.3247" locale="it_IT">
+<project name="Progetto AGT 2026/27 — Minimal Network Security Set" company="Università della Calabria" webLink="" view-date="2026-12-20" view-index="0" gantt-divider-location="420" resource-divider-location="300" version="3.2.3247" locale="it_IT">
     <description><![CDATA[Pianificazione e avanzamento del progetto d'esame di Algorithmic Game Theory.
 Traccia: documentazione/pdf/traccia-progetto.pdf. Il dettaglio di ogni step è in diario.md.
-Tutti i giorni sono lavorativi (vacanze di Natale incluse). La data dell'appello è da confermare.]]></description>
+Tutti i giorni sono lavorativi (vacanze di Natale incluse). Consegna del progetto: 3 gennaio 2027 (comunicata il 25/12); piano rifatto il 25/12.]]></description>
     <view zooming-state="default:2" id="gantt-chart">
         <field id="tpd3" name="Nome" width="260" order="0"/>
         <field id="tpd4" name="Data d'inizio" width="75" order="1"/>
@@ -74,121 +74,109 @@ Dettagli in diario.md.]]></notes>
             </task>
         </task>
 
-        <task id="4" name="1. Analisi del problema e impianto del codice" color="#b00000" meeting="false" start="2026-12-11" duration="4" complete="95" expand="true">
-            <task id="5" name="Studio del problema (vertex cover minimale)" color="#b00000" meeting="false" start="2026-12-11" duration="2" complete="100" expand="true">
+        <task id="4" name="1. Analisi del problema e impianto del codice" color="#b00000" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
+            <task id="5" name="Studio del problema (vertex cover minimale)" color="#b00000" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
                 <notes><![CDATA[Fatto il 24/12 insieme alla definizione del gioco. Network security set = vertex cover; la traccia chiede un vertex cover minimale per inclusione, non minimo. Caratterizzazione usata ovunque: un nodo di S è superfluo se e solo se tutti i suoi vicini sono in S.]]></notes>
-                <depend id="6" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="6" name="Struttura del codice e generatori di grafi (NetworkX)" color="#b00000" meeting="false" start="2026-12-13" duration="2" complete="85" expand="true">
-                <notes><![CDATA[src/grafi.py fatto il 10/12 (grafo della traccia, generatori, lettura SNAP, verifiche, disegno). Il 24/12 esperimenti.py ha le utility per gli esperimenti (tabelle CSV e Markdown, figure). Le reti SNAP (facoltative) sono state tolte dal piano il 25/12.]]></notes>
-                <depend id="8" type="2" difference="0" hardness="Strong"/>
+            <task id="6" name="Struttura del codice e generatori di grafi (NetworkX)" color="#b00000" meeting="false" start="2026-12-10" duration="1" complete="100" expand="true">
+                <notes><![CDATA[src/grafi.py fatto il 10/12; utility per gli esperimenti in esperimenti.py dal 24/12. Le reti SNAP (facoltative) sono state tolte dal piano il 25/12.]]></notes>
             </task>
         </task>
 
-        <task id="7" name="2. Punto 1 — Gioco strategico" color="#0b3a91" meeting="false" start="2026-12-15" duration="8" complete="95" expand="true">
-            <task id="8" name="Definizione del gioco e dei payoff (PNE = minimal NSS)" color="#0b3a91" meeting="false" start="2026-12-15" duration="2" complete="100" expand="true">
+        <task id="7" name="2. Punto 1 — Gioco strategico" color="#0b3a91" meeting="false" start="2026-12-24" duration="1" complete="100" expand="true">
+            <task id="8" name="Definizione del gioco e dei payoff (PNE = minimal NSS)" color="#0b3a91" meeting="false" start="2026-12-24" duration="1" complete="100" expand="true">
                 <notes><![CDATA[Fatto il 24/12 (src/strategico.py). Payoff: entrare costa c, restare fuori costa alfa per ogni vicino fuori, con 0 < c < alfa. Dimostrato che PNE = minimal NSS (docstring del modulo, diario step 13) e verificato per forza bruta su 9 grafi piccoli. È un exact potential game: un PNE esiste sempre e la BRD termina.]]></notes>
-                <depend id="9" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="9" name="Best Response Dynamics" color="#0b3a91" meeting="false" start="2026-12-17" duration="1" complete="100" expand="true">
+            <task id="9" name="Best Response Dynamics" color="#0b3a91" meeting="false" start="2026-12-24" duration="1" complete="100" expand="true">
                 <notes><![CDATA[Fatto il 24/12. Asincrona, ordine casuale a ogni giro, partenza da tutti fuori come nella figura della traccia. Sulla traccia: 2 iterazioni (figure/brd_traccia.png).]]></notes>
-                <depend id="10" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="10" name="Fictitious Play" color="#0b3a91" meeting="false" start="2026-12-18" duration="2" complete="100" expand="true">
+            <task id="10" name="Fictitious Play" color="#0b3a91" meeting="false" start="2026-12-24" duration="1" complete="100" expand="true">
                 <notes><![CDATA[Fatto il 24/12. Versione con inerzia (Marden, Arslan, Shamma 2009): senza inerzia oscilla (10/70 convergenze nelle prove). Arresto esatto: profilo PNE e best response stretta alle credenze.]]></notes>
-                <depend id="11" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="11" name="Regret Matching" color="#0b3a91" meeting="false" start="2026-12-20" duration="2" complete="100" expand="true">
+            <task id="11" name="Regret Matching" color="#0b3a91" meeting="false" start="2026-12-24" duration="1" complete="100" expand="true">
                 <notes><![CDATA[Fatto il 24/12. Hart e Mas-Colell (2000), con mu = 2(alfa*grado_max + c). Arresto esatto: profilo PNE e nessun rimpianto positivo.]]></notes>
-                <depend id="12" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="12" name="Confronto dei tre algoritmi" color="#0b3a91" meeting="false" start="2026-12-22" duration="1" complete="90" expand="true">
+            <task id="12" name="Confronto dei tre algoritmi" color="#0b3a91" meeting="false" start="2026-12-24" duration="1" complete="100" expand="true">
                 <notes><![CDATA[Fatto il 24/12: results/strategico_confronto.md e figure/strategico_*.png. 240/240 convergenze. BRD circa 2 iterazioni; FP 16-30; RM 100-700, ma FP e RM trovano insiemi più piccoli (su Barabási-Albert circa 45 nodi contro 50). Da completare: discussione nel report.]]></notes>
-                <depend id="14" type="2" difference="0" hardness="Strong"/>
             </task>
         </task>
 
-        <task id="13" name="3. Punto 2 — Gioco coalizionale" color="#1e7b34" meeting="false" start="2026-12-23" duration="9" complete="95" expand="true">
-            <task id="14" name="Esplorazione delle characteristic function" color="#1e7b34" meeting="false" start="2026-12-23" duration="2" complete="100" expand="true">
+        <task id="13" name="3. Punto 2 — Gioco coalizionale" color="#1e7b34" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
+            <task id="14" name="Esplorazione delle characteristic function" color="#1e7b34" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
                 <notes><![CDATA[Fatto il 25/12 (src/coalizionale.py): v_copertura (simple game: 1 se NSS), v_archi (archi coperti), v_protetti (nodi protetti, definizione della traccia). Additività: formule chiuse phi = d/2 e phi = d/(d+1) + somma 1/(d_j(d_j+1)); funzione somma() per le combinazioni lineari.]]></notes>
-                <depend id="15" type="2" difference="0" hardness="Strong"/>
             </task>
             <task id="15" name="Shapley value esatto (grafi piccoli)" color="#1e7b34" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
                 <notes><![CDATA[Fatto il 25/12: formula sui sottoinsiemi con numpy su 2^n coalizioni; grafo della traccia (2^20) in circa 1 s. Verificato contro la definizione (tutte le permutazioni) e contro le formule chiuse.]]></notes>
-                <depend id="16" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="16" name="Shapley value con Monte Carlo sampling" color="#1e7b34" meeting="false" start="2026-12-26" duration="2" complete="100" expand="true">
+            <task id="16" name="Shapley value con Monte Carlo sampling" color="#1e7b34" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
                 <notes><![CDATA[Fatto il 25/12: contributi marginali in O(n+m) per campione; errore proporzionale a 1/sqrt(N) (figure/coalizionale_monte_carlo.png).]]></notes>
-                <depend id="17" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="17" name="Dallo Shapley value a un minimal NSS" color="#1e7b34" meeting="false" start="2026-12-28" duration="2" complete="100" expand="true">
+            <task id="17" name="Dallo Shapley value a un minimal NSS" color="#1e7b34" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
                 <notes><![CDATA[Fatto il 25/12: costruzione per phi decrescente + potatura per phi crescente: sempre un minimal NSS, quindi anche un PNE del punto 1.]]></notes>
-                <depend id="18" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="18" name="Confronto approccio strategico vs coalizionale" color="#1e7b34" meeting="false" start="2026-12-30" duration="2" complete="90" expand="true">
+            <task id="18" name="Confronto approccio strategico vs coalizionale" color="#1e7b34" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
                 <notes><![CDATA[Fatto il 25/12: results/coalizionale_confronto.md, figure/coalizionale_confronto.png. Su ER e BA lo Shapley value dà insiemi come il FP (55 e 45) e molto più piccoli di BRD e ordine casuale; sui grafi regolari non porta informazione. Da completare: discussione nel report.]]></notes>
-                <depend id="20" type="2" difference="0" hardness="Strong"/>
             </task>
         </task>
 
-        <task id="19" name="4. Punto 3 — Assegnazione ai vendor (matching)" color="#c0620a" meeting="false" start="2027-01-02" duration="7" complete="0" expand="true">
-            <task id="20" name="Generazione di budget, prezzi e security level" color="#c0620a" meeting="false" start="2027-01-02" duration="1" complete="0" expand="true">
-                <notes><![CDATA[Budget e prezzi interi casuali in [1,100], security level in [1,10].]]></notes>
-                <depend id="21" type="2" difference="0" hardness="Strong"/>
+        <task id="19" name="4. Punto 3 — Assegnazione ai vendor (matching)" color="#c0620a" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
+            <notes><![CDATA[Fatto il 25/12 (src/matching.py): utility lam*livello/10 + (1-lam)*(1-prezzo/budget), caso 1 separabile, caso 2 come assegnamento con capacità (algoritmo ungherese, scipy). Verificato con la forza bruta.]]></notes>
+            <task id="20" name="Generazione di budget, prezzi e security level" color="#c0620a" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
+                <notes><![CDATA[Fatto il 25/12: genera_istanza, budget e prezzi in [1,100], livelli in [1,10], capacità casuali o fissate.]]></notes>
             </task>
-            <task id="21" name="Definizione della utility" color="#c0620a" meeting="false" start="2027-01-03" duration="1" complete="0" expand="true">
-                <notes><![CDATA[Prezzo rispetto al budget (prezzo > budget = incompatibile) e security level.]]></notes>
-                <depend id="22" type="2" difference="0" hardness="Strong"/>
+            <task id="21" name="Definizione della utility" color="#c0620a" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
+                <notes><![CDATA[Fatto il 25/12: u = 0.5*livello/10 + 0.5*(1 - prezzo/budget) se prezzo <= budget, altrimenti incompatibile; sempre > 0 per le coppie compatibili.]]></notes>
             </task>
-            <task id="22" name="Caso 1: vendor con item infiniti" color="#c0620a" meeting="false" start="2027-01-04" duration="2" complete="0" expand="true">
-                <depend id="23" type="2" difference="0" hardness="Strong"/>
+            <task id="22" name="Caso 1: vendor con item infiniti" color="#c0620a" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
+            <notes><![CDATA[Fatto il 25/12: ognuno prende il vendor compatibile migliore (welfare separabile); unmatched solo per budget.]]></notes>
             </task>
-            <task id="23" name="Caso 2: vendor con capacità limitata" color="#c0620a" meeting="false" start="2027-01-06" duration="2" complete="0" expand="true">
-                <depend id="24" type="2" difference="0" hardness="Strong"/>
+            <task id="23" name="Caso 2: vendor con capacità limitata" color="#c0620a" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
+            <notes><![CDATA[Fatto il 25/12: b-matching di peso massimo ridotto ad assegnamento (vendor -> c_k caselle + casella unmatched per giocatore), linear_sum_assignment.]]></notes>
             </task>
-            <task id="24" name="Analisi del social welfare e degli unmatched" color="#c0620a" meeting="false" start="2027-01-08" duration="1" complete="0" expand="true">
-                <depend id="26" type="2" difference="0" hardness="Strong"/>
-            </task>
-        </task>
-
-        <task id="25" name="5. Esperimenti su classi di grafi" color="#6a1b9a" meeting="false" start="2027-01-09" duration="3" complete="0" expand="true">
-            <task id="26" name="Grafi regolari, Erdős-Rényi, Barabási-Albert" color="#6a1b9a" meeting="false" start="2027-01-09" duration="3" complete="0" expand="true">
-                <depend id="29" type="2" difference="0" hardness="Strong"/>
+            <task id="24" name="Analisi del social welfare e degli unmatched" color="#c0620a" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
+            <notes><![CDATA[Fatto il 25/12: results/matching_*.md, figure/matching_*.png. Il greedy fa circa il 90% dell'ottimo; anche con più articoli che giocatori il welfare resta circa all'80% (tutti vogliono lo stesso vendor); gli esclusi per capacità hanno budget medio 34 contro 73.5 degli abbinati.]]></notes>
             </task>
         </task>
 
-        <task id="41" name="5b. Interfaccia grafica Streamlit (opzionale)" color="#6a1b9a" meeting="false" start="2027-01-14" duration="3" complete="25" expand="true">
+        <task id="25" name="5. Esperimenti su classi di grafi" color="#6a1b9a" meeting="false" start="2026-12-24" duration="2" complete="100" expand="true">
+            <task id="26" name="Grafi regolari, Erdős-Rényi, Barabási-Albert" color="#6a1b9a" meeting="false" start="2026-12-24" duration="2" complete="100" expand="true">
+            <notes><![CDATA[Fatto il 24-25/12: punti 1, 2 e 3 provati su traccia, regolare, Erdős-Rényi, Barabási-Albert (20 seed). Reti SNAP tolte (facoltative).]]></notes>
+            </task>
+        </task>
+
+        <task id="41" name="5b. Interfaccia grafica Streamlit (opzionale)" color="#6a1b9a" meeting="false" start="2026-12-31" duration="1" complete="25" expand="true">
             <notes><![CDATA[Extra, non richiesto dalla traccia: si fa solo se c'è tempo e non sposta le altre attività (nessuna dipendenza). progetto/app/app.py: scelta del grafo, animazione degli algoritmi del punto 1, classifica Shapley, matching con parametri regolabili. Logica solo in src/. Per la presentazione tenere anche una GIF di riserva. 10/12: scelta del grafo e verifica di un insieme. 24/12: sezione del punto 1 (algoritmo, seed, partenza, slider sulle iterazioni).]]></notes>
         </task>
 
-        <task id="28" name="6. Report" color="#8cb6ce" meeting="false" start="2027-01-14" duration="7" complete="0" expand="true">
-            <task id="29" name="Stesura: scelte di design e modellazione, soluzioni" color="#8cb6ce" meeting="false" start="2027-01-14" duration="5" complete="0" expand="true">
+        <task id="28" name="6. Report" color="#8cb6ce" meeting="false" start="2026-12-26" duration="4" complete="0" expand="true">
+            <task id="29" name="Stesura: scelte di design e modellazione, soluzioni" color="#8cb6ce" meeting="false" start="2026-12-26" duration="3" complete="0" expand="true">
+                <notes><![CDATA[26-28/12. Report: problema, scelte di design e modellazione, soluzione implementata, esperimenti dei tre punti (materiale già pronto in docstring, diario e results/). Lingua da decidere.]]></notes>
                 <depend id="30" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="30" name="Revisione del report" color="#8cb6ce" meeting="false" start="2027-01-19" duration="2" complete="0" expand="true">
+            <task id="30" name="Revisione del report" color="#8cb6ce" meeting="false" start="2026-12-29" duration="1" complete="0" expand="true">
                 <depend id="32" type="2" difference="0" hardness="Strong"/>
             </task>
         </task>
 
-        <task id="31" name="7. Presentazione (10 minuti)" color="#8cb6ce" meeting="false" start="2027-01-21" duration="4" complete="0" expand="true">
-            <task id="32" name="Slide beamer (Madrid, blu/bianco): problema, modellazione, esperimenti, estensioni" color="#8cb6ce" meeting="false" start="2027-01-21" duration="3" complete="20" expand="true">
-                <notes><![CDATA[25/12: preparati i deck in documentazione/slide/ (Slide_AGT.tex in inglese, Slide_AGT_IT.tex in italiano, stesse 14 slide, beamer Madrid come NAI). Fatte le slide del problema e del punto 1; punti 2-3 e conclusioni con riquadri "To do".]]></notes>
+        <task id="31" name="7. Presentazione (10 minuti)" color="#8cb6ce" meeting="false" start="2026-12-30" duration="2" complete="0" expand="true">
+            <task id="32" name="Slide beamer (Madrid, blu/bianco): problema, modellazione, esperimenti, estensioni" color="#8cb6ce" meeting="false" start="2026-12-30" duration="1" complete="85" expand="true">
+                <notes><![CDATA[Slide EN e IT complete dal 25/12 (14 slide, 0 overfull). 30/12: revisione e allineamento con il report.]]></notes>
                 <depend id="33" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="33" name="Prova cronometrata" color="#8cb6ce" meeting="false" start="2027-01-24" duration="1" complete="0" expand="true">
+            <task id="33" name="Prova cronometrata" color="#8cb6ce" meeting="false" start="2026-12-31" duration="1" complete="0" expand="true">
                 <depend id="38" type="2" difference="0" hardness="Strong"/>
             </task>
         </task>
 
-        <task id="37" name="8. Pacchetto di consegna (zip)" color="#4a4a4a" meeting="false" start="2027-01-25" duration="1" complete="0" expand="true">
-            <task id="38" name="Assemblaggio e verifica dello zip" color="#4a4a4a" meeting="false" start="2027-01-25" duration="1" complete="0" expand="true">
-                <notes><![CDATA[Copiare i file nella struttura decisa, scompattare lo zip in una cartella pulita, installare i requirements e rieseguire tutto da zero seguendo il README.]]></notes>
+        <task id="37" name="8. Pacchetto di consegna (zip)" color="#4a4a4a" meeting="false" start="2027-01-01" duration="1" complete="0" expand="true">
+            <task id="38" name="Assemblaggio e verifica dello zip" color="#4a4a4a" meeting="false" start="2027-01-01" duration="1" complete="0" expand="true">
+                <notes><![CDATA[1/1: copiare i file nella struttura decisa (diario, step 15), scompattare lo zip in una cartella pulita, installare i requirements e rieseguire test ed esperimenti seguendo il README. 2/1 di margine.]]></notes>
                 <depend id="34" type="2" difference="0" hardness="Strong"/>
             </task>
         </task>
 
-        <task id="34" name="Appello di gennaio (data da confermare)" color="#000000" meeting="true" start="2027-01-26" duration="0" complete="0" expand="true">
-            <notes><![CDATA[Data segnaposto: aggiornarla appena è nota la data ufficiale dell'appello.]]></notes>
+        <task id="34" name="Consegna del progetto (3 gennaio 2027)" color="#000000" meeting="true" start="2027-01-03" duration="0" complete="0" expand="true">
+            <notes><![CDATA[Data comunicata dall'utente il 25/12.]]></notes>
         </task>
     </tasks>
     <resources/>

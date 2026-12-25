@@ -231,3 +231,34 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
   - **Osservazioni per il report:** su ER e BA lo Shapley value aiuta davvero, perché dà insiemi come il miglior algoritmo strategico (FP) e molto più piccoli dell'ordine casuale. La BRD partendo da tutti fuori si comporta proprio come l'ordine casuale (50.5 contro 50.5 su BA). Sui grafi regolari lo Shapley value non porta informazione. Le formule chiuse sono deterministiche e locali (servono solo i gradi): 0.3 ms contro i circa 130 ms di Monte Carlo. `v_archi` e `v_protetti` scelgono lo stesso insieme su 3 grafi su 4 (Jaccard 0.96 su ER). Strategico = decentralizzato e con tanti equilibri diversi; coalizionale = una sola classifica centrale.
 - **Slide** (inglese e italiano insieme): le 3 slide del punto 2 sono complete (le tre funzioni con le formule per additività, procedura e Monte Carlo con l'avvertenza sui grafi regolari, confronto con la figura). Corretto un mio refuso: il minimal set è un PNE del "punto 1", non del "punto 2". Entrambi i deck hanno 0 overfull.
 - **Gantt:** fase 3 al 95% (manca solo la discussione nel report).
+
+### 18. Punto 3: assegnazione ai vendor
+- **Richiesta:** fare il punto 3 e fare il push alla fine.
+- **Modello** ([src/matching.py](progetto/src/matching.py)):
+  - giocatori = il minimal set trovato dalla **BRD** (punto 1, seed 0), come chiede la traccia ("ora che avete trovato almeno un minimal NSS");
+  - dati casuali come nella traccia, con seed: budget interi in [1, 100]; per ogni vendor prezzo in [1, 100] e security level in [1, 10]. La traccia non dice quanti vendor ci sono né quanti articoli hanno: negli esperimenti **5 vendor**; capacità casuali in [1, ⌈|S|/5⌉] oppure uguali per tutti;
+  - **utility** di una coppia compatibile: `u = λ·livello/10 + (1−λ)·(1 − prezzo/budget)`, λ = 0.5. Sicurezza e risparmio stanno entrambi in [0, 1]; lo stesso prezzo pesa di più su un budget piccolo. Prezzo > budget = incompatibile. Unmatched = 0. Ogni coppia compatibile ha u > 0, quindi essere abbinati conviene sempre.
+- **Caso 1, articoli infiniti:** il welfare è una somma di termini indipendenti, quindi l'ottimo dà a ognuno il vendor compatibile migliore. Unmatched solo per budget (budget < prezzo minimo).
+- **Caso 2, articoli limitati:** b-matching bipartito di peso massimo, ridotto a un **problema di assegnamento**: ogni vendor diventa c_k caselle, più una casella "unmatched" a utility 0 per ogni giocatore; le coppie incompatibili sono vietate. Risolto in modo esatto con `scipy.optimize.linear_sum_assignment` (algoritmo ungherese). Ora un giocatore può restare fuori anche per capacità (`motivi_unmatched` distingue "budget" e "capacità").
+- **Riferimento:** `assegna_greedy`, in cui i giocatori scelgono uno alla volta in ordine casuale il vendor migliore ancora disponibile. Serve a misurare quanto rende il planner.
+- **Test** ([tests/test_matching.py](progetto/tests/test_matching.py), 46 nuovi):
+  - intervalli dei dati; utility (incompatibilità, intervallo (0, 1], monotonia, peso λ);
+  - **ottimalità di entrambi i casi contro la forza bruta** su 8 istanze piccole; ammissibilità su istanze grandi;
+  - relazioni: limitato ≤ infinito, greedy ≤ ottimo, capacità abbondante = caso 1, greedy = ottimo senza capacità; motivi degli unmatched; casi limite.
+  - Un test era fragile per colpa mia: richiedeva che con 200 estrazioni uscissero gli estremi 1 e 100. Ora usa 2000 estrazioni. **Totale: 250 test, tutti verdi.**
+- **Risultati** (`python esperimenti.py`, circa 1 minuto):
+  - **traccia** ([figure/matching_traccia.png](progetto/figure/matching_traccia.png)), 13 giocatori, 5 vendor: con articoli infiniti 12 su 13 scelgono lo stesso vendor (prezzo 18, livello 10), welfare 9.83, 1 unmatched per budget (budget 6). Con 2 articoli per vendor: welfare 4.87, 4 unmatched;
+  - **medie su 20 istanze per classe di grafo** ([results/matching_confronto.md](progetto/results/matching_confronto.md)): il greedy ottiene l'88-91% del welfare ottimo; gli esclusi per capacità hanno **budget medio 28-36** contro 71-76 degli abbinati;
+  - **welfare e scarsità** ([figure/matching_capacita.png](progetto/figure/matching_capacita.png)): con articoli totali pari al 10% dei giocatori il welfare è il 19% del caso 1; con il 100% il 70%; anche con il 150% resta all'**81%**, perché con articoli infiniti quasi tutti vogliono lo stesso vendor economico e sicuro, e quando finisce chi ha poco budget non può permettersi gli altri. Circa il 16% resta fuori per budget, qualunque sia la capacità.
+  - **Osservazioni per il report:** massimizzare la somma delle utility con questa utility **favorisce chi ha più budget** (tema di equità → estensioni: massimo del minimo, Nash welfare). Il grafo conta solo attraverso il numero di giocatori |S|: la struttura del grafo non entra nel matching.
+- **Slide** (inglese e italiano insieme): le 2 slide del punto 3 e le **conclusioni con le estensioni** sono complete (costi diversi per nodo, equità, stable matching con preferenze dei vendor, vendor strategici e aste/VCG, reti reali). Ora il deck non ha più riquadri "To do"; 0 overfull in entrambe le versioni.
+
+### 19. Data di consegna e nuovo piano
+- **Comunicato dall'utente:** la consegna è il **3 gennaio 2027**.
+- **Gantt rifatto** ([pianificazione.gan](pianificazione.gan)): i task completati sono stati spostati alle date reali (10/12, 24/12, 25/12), senza più dipendenze. Piano dei giorni rimasti (tutti lavorativi, weekend compresi):
+  - 26-28/12 stesura del report, 29/12 revisione;
+  - 30/12 revisione delle slide, 31/12 prova cronometrata (e Streamlit, extra, solo se c'è tempo);
+  - 1/1 zip e verifica da zero, 2/1 margine;
+  - 3/1 **consegna** (milestone).
+- Date sulle slide: "3 January 2027" / "3 gennaio 2027". Scadenza scritta anche in CLAUDE.md e in STATO_COMPITI.md.
+- **Ancora da decidere:** la lingua del report.

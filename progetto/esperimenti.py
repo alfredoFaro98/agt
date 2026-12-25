@@ -4,7 +4,7 @@
 
 Ogni funzione corrisponde a un esperimento. I risultati vanno in results/,
 le figure in figure/. A ogni fase del Gantt si aggiunge qui l'esperimento
-corrispondente (Shapley, matching, reti reali).
+corrispondente.
 """
 import time
 from pathlib import Path
@@ -18,6 +18,10 @@ import pandas as pd
 from src.coalizionale import (
     FUNZIONI, V_ARCHI, V_COPERTURA, V_PROTETTI, minimal_set_da_shapley,
     shapley_esatto, shapley_formula, shapley_monte_carlo,
+)
+from src.matching import (
+    assegna_capacita_infinita, assegna_capacita_limitata, assegna_greedy,
+    genera_istanza, motivi_unmatched, social_welfare, utility,
 )
 from src.grafi import (
     POS_TRACCIA, S_TRACCIA, archi_scoperti, disegna, grafo_barabasi_albert,
@@ -382,8 +386,179 @@ def confronto_coalizionale_strategico(strategico: pd.DataFrame):
 
 
 # ---------------------------------------------------------------------------
+# Esperimento 5: punto 3, assegnazione ai vendor
+# ---------------------------------------------------------------------------
+
+N_VENDOR = 5  # la traccia non fissa il numero di vendor: ne usiamo 5
+
+
+def _giocatori(G):
+    """I giocatori del punto 3: il minimal set trovato dalla BRD (punto 1, seed 0)."""
+    return sorted(best_response_dynamics(G, seed=0).insieme)
+
+
+def matching_sulla_traccia(seed: int = 0):
+    """Esempio completo sul grafo della traccia: 5 vendor, caso 1 e caso 2.
+
+    Nel caso 2 ogni vendor ha 2 articoli: 10 articoli per 13 giocatori, quindi
+    la capacità è sicuramente un vincolo. Salva le tabelle dei dati e delle
+    assegnazioni e una figura con i nodi colorati per vendor.
+    """
+    G = grafo_traccia()
+    ist = genera_istanza(_giocatori(G), N_VENDOR, seed=seed)
+    limitata = ist.con_capacita([2] * N_VENDOR)
+    casi = {"case 1: unlimited items": (ist, assegna_capacita_infinita(ist)),
+            "case 2: 2 items per vendor": (limitata, assegna_capacita_limitata(limitata))}
+
+    pd.DataFrame({"vendor": range(N_VENDOR), "prezzo": ist.prezzo, "livello": ist.livello,
+                  "articoli_caso_2": limitata.capacita}) \
+        .to_csv(RISULTATI / "matching_traccia_vendor.csv", index=False)
+    righe = []
+    for i in ist.giocatori:
+        riga = {"giocatore": i, "budget": ist.budget[i]}
+        for nome, (istanza, a) in casi.items():
+            k = a[i]
+            chiave = "caso_1" if nome.startswith("case 1") else "caso_2"
+            riga[f"vendor_{chiave}"] = "-" if k is None else k
+            riga[f"utility_{chiave}"] = 0.0 if k is None else utility(ist.budget[i], ist.prezzo[k], ist.livello[k])
+        righe.append(riga)
+    tabella = pd.DataFrame(righe)
+    tabella.to_csv(RISULTATI / "matching_traccia.csv", index=False)
+    _scrivi_markdown(tabella, RISULTATI / "matching_traccia.md",
+                     "Assegnazione ai vendor sul grafo della traccia (5 vendor; caso 2: 2 articoli ciascuno)")
+
+    colori_vendor = plt.cm.tab10.colors
+    fig, assi = plt.subplots(1, 2, figsize=(13, 5.8))
+    for ax, (nome, (istanza, a)) in zip(assi, casi.items()):
+        colori = []
+        for v in G.nodes:
+            if v not in a:
+                colori.append("white")                       # non è nel minimal set
+            elif a[v] is None:
+                colori.append("lightgray")                   # unmatched
+            else:
+                colori.append(colori_vendor[a[v]])
+        nx.draw(G, POS_TRACCIA, ax=ax, node_color=colori, edgecolors="black",
+                with_labels=True, node_size=380, font_size=8)
+        unmatched = sum(k is None for k in a.values())
+        ax.set_title(f"{nome}\nsocial welfare = {social_welfare(istanza, a):.2f}, unmatched = {unmatched}")
+    legenda = [plt.Line2D([], [], marker="o", ls="", markeredgecolor="black", markersize=10,
+                          markerfacecolor=colori_vendor[k],
+                          label=f"vendor {k}: price {ist.prezzo[k]}, level {ist.livello[k]}")
+               for k in range(N_VENDOR)]
+    legenda.append(plt.Line2D([], [], marker="o", ls="", markeredgecolor="black", markersize=10,
+                              markerfacecolor="lightgray", label="unmatched"))
+    fig.legend(handles=legenda, loc="lower center", ncol=3, fontsize=9)
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    plt.savefig(FIGURE / "matching_traccia.png", dpi=150, bbox_inches="tight")
+    plt.close()
+    print("\nMatching sulla traccia (punto 3):")
+    print(f"vendor (prezzo, livello): {list(zip(ist.prezzo, ist.livello))}")
+    print(tabella.to_string(index=False))
+
+
+def confronto_matching():
+    """Caso 1 e caso 2 su ogni classe di grafo, con 20 istanze casuali.
+
+    Caso 2: ogni vendor ha un numero casuale di articoli in [1, ceil(|S|/5)],
+    quindi in media circa metà dei giocatori trova posto. Si confrontano il
+    welfare ottimo con capacità infinite, l'ottimo con capacità limitate e il
+    greedy (ordine casuale); gli unmatched sono divisi per motivo.
+    """
+    import math
+    righe = []
+    for nome_grafo, G in grafi_di_prova().items():
+        giocatori = _giocatori(G)
+        cmax = math.ceil(len(giocatori) / N_VENDOR)
+        for seed in SEMI:
+            ist = genera_istanza(giocatori, N_VENDOR, seed=seed, capacita_max=cmax)
+            infinita = assegna_capacita_infinita(ist)
+            ottima = assegna_capacita_limitata(ist)
+            greedy = assegna_greedy(ist, seed=seed)
+            motivi = motivi_unmatched(ist, ottima)
+            righe.append({
+                "grafo": nome_grafo, "seed": seed, "giocatori": len(giocatori),
+                "articoli_totali": sum(ist.capacita),
+                "welfare_infinito": social_welfare(ist, infinita),
+                "welfare_limitato_ottimo": social_welfare(ist, ottima),
+                "welfare_limitato_greedy": social_welfare(ist, greedy),
+                "unmatched_caso_1": sum(k is None for k in infinita.values()),
+                "unmatched_budget": list(motivi.values()).count("budget"),
+                "unmatched_capacita": list(motivi.values()).count("capacità"),
+                # equità: chi resta fuori per capacità ha in genere poco budget
+                "budget_medio_abbinati": _media([ist.budget[i] for i, k in ottima.items() if k is not None]),
+                "budget_medio_esclusi_capacita": _media([ist.budget[i] for i, m in motivi.items() if m == "capacità"]),
+            })
+    dati = pd.DataFrame(righe)
+    dati.to_csv(RISULTATI / "matching_esecuzioni.csv", index=False)
+    riassunto = dati.drop(columns="seed").groupby("grafo", sort=False).mean().reset_index()
+    riassunto["greedy_su_ottimo_%"] = 100 * riassunto["welfare_limitato_greedy"] / riassunto["welfare_limitato_ottimo"]
+    riassunto.to_csv(RISULTATI / "matching_confronto.csv", index=False)
+    _scrivi_markdown(riassunto, RISULTATI / "matching_confronto.md",
+                     f"Punto 3: medie su {len(SEMI)} istanze per grafo ({N_VENDOR} vendor)")
+    print("\nConfronto matching (punto 3):")
+    print(riassunto.to_string(index=False, float_format=lambda x: f"{x:.2f}"))
+
+
+def welfare_e_capacita():
+    """Come cambiano welfare e unmatched quando gli articoli diventano scarsi.
+
+    Tutti i vendor hanno lo stesso numero di articoli c = ceil(r * |S| / 5),
+    per r da 0.1 a 1.5 (r = articoli totali / giocatori, circa). Welfare in
+    percentuale del caso 1 (articoli infiniti), media su 20 istanze e sulle
+    4 classi di grafi: il grafo conta solo per il numero di giocatori.
+    """
+    import math
+    rapporti = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.5]
+    righe = []
+    for nome_grafo, G in grafi_di_prova().items():
+        giocatori = _giocatori(G)
+        for seed in SEMI:
+            ist = genera_istanza(giocatori, N_VENDOR, seed=seed)
+            w_inf = social_welfare(ist, assegna_capacita_infinita(ist))
+            for r in rapporti:
+                lim = ist.con_capacita([math.ceil(r * len(giocatori) / N_VENDOR)] * N_VENDOR)
+                ottima = assegna_capacita_limitata(lim)
+                motivi = motivi_unmatched(lim, ottima)
+                righe.append({"grafo": nome_grafo, "seed": seed, "rapporto": r,
+                              "ottimo_%": 100 * social_welfare(lim, ottima) / w_inf,
+                              "greedy_%": 100 * social_welfare(lim, assegna_greedy(lim, seed=seed)) / w_inf,
+                              "unmatched_budget_%": 100 * list(motivi.values()).count("budget") / len(giocatori),
+                              "unmatched_capacita_%": 100 * list(motivi.values()).count("capacità") / len(giocatori)})
+    dati = pd.DataFrame(righe)
+    riassunto = dati.drop(columns=["grafo", "seed"]).groupby("rapporto").mean().reset_index()
+    riassunto.to_csv(RISULTATI / "matching_capacita.csv", index=False)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5))
+    ax1.plot(riassunto["rapporto"], riassunto["ottimo_%"], "o-", label="planner (optimal)")
+    ax1.plot(riassunto["rapporto"], riassunto["greedy_%"], "s--", label="greedy, random order")
+    ax1.set_xlabel("total items / players")
+    ax1.set_ylabel("social welfare (% of unlimited items)")
+    ax1.set_title("Social welfare with limited items")
+    ax1.legend()
+    ax1.grid(alpha=0.3)
+    ax2.stackplot(riassunto["rapporto"], riassunto["unmatched_budget_%"], riassunto["unmatched_capacita_%"],
+                  labels=["unmatched: budget", "unmatched: capacity"], colors=["C7", "C3"], alpha=0.8)
+    ax2.set_xlabel("total items / players")
+    ax2.set_ylabel("% of players")
+    ax2.set_title("Unmatched players (optimal assignment)")
+    ax2.legend()
+    ax2.grid(alpha=0.3)
+    fig.tight_layout()
+    plt.savefig(FIGURE / "matching_capacita.png", dpi=150, bbox_inches="tight")
+    plt.close()
+    print("\nWelfare e capacità (punto 3):")
+    print(riassunto.to_string(index=False, float_format=lambda x: f"{x:.1f}"))
+
+
+# ---------------------------------------------------------------------------
 # Utilità
 # ---------------------------------------------------------------------------
+
+def _media(valori):
+    """Media di una lista; NaN se è vuota (pandas la ignora nelle medie)."""
+    return sum(valori) / len(valori) if valori else float("nan")
+
 
 def _scrivi_markdown(tabella: pd.DataFrame, percorso: Path, titolo: str):
     """Scrive una tabella in Markdown senza dipendenze esterne (niente tabulate)."""
@@ -410,6 +585,9 @@ def main():
     shapley_sulla_traccia()
     monte_carlo_errore()
     confronto_coalizionale_strategico(strategico)
+    matching_sulla_traccia()
+    confronto_matching()
+    welfare_e_capacita()
 
 
 if __name__ == "__main__":

@@ -1,241 +1,241 @@
 grafo,algoritmo,seed,convergito,minimale,iterazioni,dimensione,secondi
-"Assignment (3-regular, 20 nodes)",BRD,0,True,True,2,13,0.00014819999978499254
-"Assignment (3-regular, 20 nodes)",BRD,1,True,True,2,13,0.0002657000004546717
-"Assignment (3-regular, 20 nodes)",BRD,2,True,True,2,12,0.00014040000041859457
-"Assignment (3-regular, 20 nodes)",BRD,3,True,True,2,13,0.00012620000052265823
-"Assignment (3-regular, 20 nodes)",BRD,4,True,True,2,13,0.0001247000000148546
-"Assignment (3-regular, 20 nodes)",BRD,5,True,True,2,13,0.000119099999210448
-"Assignment (3-regular, 20 nodes)",BRD,6,True,True,2,13,0.00011639999956969405
-"Assignment (3-regular, 20 nodes)",BRD,7,True,True,2,13,0.00011559999984456226
-"Assignment (3-regular, 20 nodes)",BRD,8,True,True,1,14,0.0001004999994620448
-"Assignment (3-regular, 20 nodes)",BRD,9,True,True,2,13,0.0001142999999501626
-"Assignment (3-regular, 20 nodes)",BRD,10,True,True,2,12,0.00011249999988649506
-"Assignment (3-regular, 20 nodes)",BRD,11,True,True,2,13,0.00011300000005576294
-"Assignment (3-regular, 20 nodes)",BRD,12,True,True,1,14,8.780000007391209e-05
-"Assignment (3-regular, 20 nodes)",BRD,13,True,True,2,13,0.0001145999995060265
-"Assignment (3-regular, 20 nodes)",BRD,14,True,True,2,13,0.00011369999992894009
-"Assignment (3-regular, 20 nodes)",BRD,15,True,True,2,12,0.00011269999959040433
-"Assignment (3-regular, 20 nodes)",BRD,16,True,True,2,14,0.00011409999933675863
-"Assignment (3-regular, 20 nodes)",BRD,17,True,True,2,13,0.00011490000088087982
-"Assignment (3-regular, 20 nodes)",BRD,18,True,True,2,12,0.0001129000002038083
-"Assignment (3-regular, 20 nodes)",BRD,19,True,True,2,13,0.00011110000014014076
-"Assignment (3-regular, 20 nodes)",Fictitious Play,0,True,True,13,12,0.00040019999960350106
-"Assignment (3-regular, 20 nodes)",Fictitious Play,1,True,True,18,12,0.00044299999990471406
-"Assignment (3-regular, 20 nodes)",Fictitious Play,2,True,True,11,12,0.00044950000028620707
-"Assignment (3-regular, 20 nodes)",Fictitious Play,3,True,True,15,13,0.0005670000000463915
-"Assignment (3-regular, 20 nodes)",Fictitious Play,4,True,True,16,12,0.00043879999975615647
-"Assignment (3-regular, 20 nodes)",Fictitious Play,5,True,True,13,12,0.00040840000019670697
-"Assignment (3-regular, 20 nodes)",Fictitious Play,6,True,True,17,13,0.0004989999997633277
-"Assignment (3-regular, 20 nodes)",Fictitious Play,7,True,True,18,14,0.00045959999988554046
-"Assignment (3-regular, 20 nodes)",Fictitious Play,8,True,True,22,13,0.0006780999992770376
-"Assignment (3-regular, 20 nodes)",Fictitious Play,9,True,True,23,12,0.0005567999996856088
-"Assignment (3-regular, 20 nodes)",Fictitious Play,10,True,True,12,13,0.0003312999997433508
+"Assignment (3-regular, 20 nodes)",BRD,0,True,True,2,13,0.0002445999998599291
+"Assignment (3-regular, 20 nodes)",BRD,1,True,True,2,13,0.00033569999959581764
+"Assignment (3-regular, 20 nodes)",BRD,2,True,True,2,12,0.0001483999994889018
+"Assignment (3-regular, 20 nodes)",BRD,3,True,True,2,13,0.00014790000022912864
+"Assignment (3-regular, 20 nodes)",BRD,4,True,True,2,13,0.00011940000058530131
+"Assignment (3-regular, 20 nodes)",BRD,5,True,True,2,13,0.00011809999978140695
+"Assignment (3-regular, 20 nodes)",BRD,6,True,True,2,13,0.00011559999984456226
+"Assignment (3-regular, 20 nodes)",BRD,7,True,True,2,13,0.00011320000066916691
+"Assignment (3-regular, 20 nodes)",BRD,8,True,True,1,14,8.820000039122533e-05
+"Assignment (3-regular, 20 nodes)",BRD,9,True,True,2,13,0.00011340000037307618
+"Assignment (3-regular, 20 nodes)",BRD,10,True,True,2,12,0.00011340000037307618
+"Assignment (3-regular, 20 nodes)",BRD,11,True,True,2,13,0.0001140000003942987
+"Assignment (3-regular, 20 nodes)",BRD,12,True,True,1,14,9.300000056100544e-05
+"Assignment (3-regular, 20 nodes)",BRD,13,True,True,2,13,0.000113999999484804
+"Assignment (3-regular, 20 nodes)",BRD,14,True,True,2,13,0.00011420000009820797
+"Assignment (3-regular, 20 nodes)",BRD,15,True,True,2,12,0.0001125999997384497
+"Assignment (3-regular, 20 nodes)",BRD,16,True,True,2,14,0.00011360000007698545
+"Assignment (3-regular, 20 nodes)",BRD,17,True,True,2,13,0.00011469999935798114
+"Assignment (3-regular, 20 nodes)",BRD,18,True,True,2,12,0.0001125999997384497
+"Assignment (3-regular, 20 nodes)",BRD,19,True,True,2,13,0.00011410000024625333
+"Assignment (3-regular, 20 nodes)",Fictitious Play,0,True,True,13,12,0.00040130000070348615
+"Assignment (3-regular, 20 nodes)",Fictitious Play,1,True,True,18,12,0.00043550000009418
+"Assignment (3-regular, 20 nodes)",Fictitious Play,2,True,True,11,12,0.00030669999978272244
+"Assignment (3-regular, 20 nodes)",Fictitious Play,3,True,True,15,13,0.00039620000006834744
+"Assignment (3-regular, 20 nodes)",Fictitious Play,4,True,True,16,12,0.00039319999996223487
+"Assignment (3-regular, 20 nodes)",Fictitious Play,5,True,True,13,12,0.0004091000000698841
+"Assignment (3-regular, 20 nodes)",Fictitious Play,6,True,True,17,13,0.0004518999994616024
+"Assignment (3-regular, 20 nodes)",Fictitious Play,7,True,True,18,14,0.00045839999984309543
+"Assignment (3-regular, 20 nodes)",Fictitious Play,8,True,True,22,13,0.0006721999998262618
+"Assignment (3-regular, 20 nodes)",Fictitious Play,9,True,True,23,12,0.0005508999993253383
+"Assignment (3-regular, 20 nodes)",Fictitious Play,10,True,True,12,13,0.00032590000046184286
 "Assignment (3-regular, 20 nodes)",Fictitious Play,11,True,True,15,13,0.00038330000006681075
-"Assignment (3-regular, 20 nodes)",Fictitious Play,12,True,True,15,13,0.0003661999999167165
-"Assignment (3-regular, 20 nodes)",Fictitious Play,13,True,True,16,14,0.0004331999998612446
-"Assignment (3-regular, 20 nodes)",Fictitious Play,14,True,True,15,13,0.00038549999953829683
-"Assignment (3-regular, 20 nodes)",Fictitious Play,15,True,True,15,12,0.0003932999998141895
-"Assignment (3-regular, 20 nodes)",Fictitious Play,16,True,True,18,13,0.0004306999999243999
-"Assignment (3-regular, 20 nodes)",Fictitious Play,17,True,True,13,13,0.00038719999975000974
-"Assignment (3-regular, 20 nodes)",Fictitious Play,18,True,True,16,13,0.00040530000023863977
-"Assignment (3-regular, 20 nodes)",Fictitious Play,19,True,True,19,13,0.0005032999997638399
-"Assignment (3-regular, 20 nodes)",Regret Matching,0,True,True,94,12,0.003194200000507408
-"Assignment (3-regular, 20 nodes)",Regret Matching,1,True,True,15,14,0.0006889999995109974
-"Assignment (3-regular, 20 nodes)",Regret Matching,2,True,True,57,14,0.0025998000000981847
-"Assignment (3-regular, 20 nodes)",Regret Matching,3,True,True,43,12,0.001852100000178325
-"Assignment (3-regular, 20 nodes)",Regret Matching,4,True,True,35,13,0.001696599999377213
-"Assignment (3-regular, 20 nodes)",Regret Matching,5,True,True,95,12,0.0031386000000566128
-"Assignment (3-regular, 20 nodes)",Regret Matching,6,True,True,54,13,0.001923700000588724
-"Assignment (3-regular, 20 nodes)",Regret Matching,7,True,True,123,12,0.004539399999885063
-"Assignment (3-regular, 20 nodes)",Regret Matching,8,True,True,74,12,0.0025568000000930624
-"Assignment (3-regular, 20 nodes)",Regret Matching,9,True,True,74,14,0.002743499999269261
-"Assignment (3-regular, 20 nodes)",Regret Matching,10,True,True,388,13,0.016400399999838555
-"Assignment (3-regular, 20 nodes)",Regret Matching,11,True,True,69,13,0.003173800000695337
-"Assignment (3-regular, 20 nodes)",Regret Matching,12,True,True,129,13,0.004610199999660836
-"Assignment (3-regular, 20 nodes)",Regret Matching,13,True,True,48,12,0.002060400000118534
-"Assignment (3-regular, 20 nodes)",Regret Matching,14,True,True,141,13,0.0072571000000607455
-"Assignment (3-regular, 20 nodes)",Regret Matching,15,True,True,57,13,0.0026504000006752904
-"Assignment (3-regular, 20 nodes)",Regret Matching,16,True,True,349,13,0.01253290000022389
-"Assignment (3-regular, 20 nodes)",Regret Matching,17,True,True,81,13,0.003966199999922537
-"Assignment (3-regular, 20 nodes)",Regret Matching,18,True,True,72,13,0.002652199999829463
-"Assignment (3-regular, 20 nodes)",Regret Matching,19,True,True,61,13,0.0025296999992860947
-"Regular (d=3, n=100)",BRD,0,True,True,2,61,0.0005331999991540215
-"Regular (d=3, n=100)",BRD,1,True,True,2,63,0.00048779999997350387
-"Regular (d=3, n=100)",BRD,2,True,True,2,60,0.0005800999997518375
-"Regular (d=3, n=100)",BRD,3,True,True,2,64,0.0005122000002302229
-"Regular (d=3, n=100)",BRD,4,True,True,2,61,0.000503000000207976
-"Regular (d=3, n=100)",BRD,5,True,True,2,64,0.0004920000001220615
-"Regular (d=3, n=100)",BRD,6,True,True,2,63,0.0004926999999952386
-"Regular (d=3, n=100)",BRD,7,True,True,2,65,0.0004876000002695946
-"Regular (d=3, n=100)",BRD,8,True,True,2,64,0.0004915999998047482
-"Regular (d=3, n=100)",BRD,9,True,True,2,63,0.0004866999997830135
-"Regular (d=3, n=100)",BRD,10,True,True,2,66,0.0005196000001888024
-"Regular (d=3, n=100)",BRD,11,True,True,2,63,0.00048599999990983633
-"Regular (d=3, n=100)",BRD,12,True,True,2,63,0.0004895000001852168
-"Regular (d=3, n=100)",BRD,13,True,True,2,64,0.0004871000001003267
-"Regular (d=3, n=100)",BRD,14,True,True,2,61,0.000482200000078592
-"Regular (d=3, n=100)",BRD,15,True,True,2,62,0.0004947999996147701
-"Regular (d=3, n=100)",BRD,16,True,True,2,64,0.0004861999996137456
-"Regular (d=3, n=100)",BRD,17,True,True,2,63,0.0005737999999837484
-"Regular (d=3, n=100)",BRD,18,True,True,2,63,0.0006138999997347128
-"Regular (d=3, n=100)",BRD,19,True,True,2,63,0.000794599999608181
-"Regular (d=3, n=100)",Fictitious Play,0,True,True,25,61,0.0032011999992391793
-"Regular (d=3, n=100)",Fictitious Play,1,True,True,35,63,0.0036133999992671306
-"Regular (d=3, n=100)",Fictitious Play,2,True,True,22,63,0.0023225999993883306
-"Regular (d=3, n=100)",Fictitious Play,3,True,True,23,61,0.0025713000004543574
-"Regular (d=3, n=100)",Fictitious Play,4,True,True,23,61,0.0025802999998632004
-"Regular (d=3, n=100)",Fictitious Play,5,True,True,17,61,0.0019608000002335757
-"Regular (d=3, n=100)",Fictitious Play,6,True,True,20,61,0.0020455999992918805
-"Regular (d=3, n=100)",Fictitious Play,7,True,True,33,61,0.002991899999869929
-"Regular (d=3, n=100)",Fictitious Play,8,True,True,26,61,0.0027859000001626555
-"Regular (d=3, n=100)",Fictitious Play,9,True,True,20,61,0.0021478999997270876
-"Regular (d=3, n=100)",Fictitious Play,10,True,True,26,63,0.0025722000000314438
-"Regular (d=3, n=100)",Fictitious Play,11,True,True,18,61,0.0018540999999459018
-"Regular (d=3, n=100)",Fictitious Play,12,True,True,28,65,0.003818400000454858
-"Regular (d=3, n=100)",Fictitious Play,13,True,True,18,61,0.0018313999999008956
-"Regular (d=3, n=100)",Fictitious Play,14,True,True,25,61,0.002641800000674266
-"Regular (d=3, n=100)",Fictitious Play,15,True,True,18,62,0.0020093000002816552
-"Regular (d=3, n=100)",Fictitious Play,16,True,True,26,65,0.002823499999976775
-"Regular (d=3, n=100)",Fictitious Play,17,True,True,18,61,0.002040100000158418
-"Regular (d=3, n=100)",Fictitious Play,18,True,True,21,63,0.0022173000006660004
-"Regular (d=3, n=100)",Fictitious Play,19,True,True,21,62,0.002456799999890791
-"Regular (d=3, n=100)",Regret Matching,0,True,True,336,65,0.06442349999997532
-"Regular (d=3, n=100)",Regret Matching,1,True,True,176,62,0.036009200000080455
-"Regular (d=3, n=100)",Regret Matching,2,True,True,140,65,0.0248834000003626
-"Regular (d=3, n=100)",Regret Matching,3,True,True,212,62,0.036694100000204344
-"Regular (d=3, n=100)",Regret Matching,4,True,True,251,63,0.04669689999991533
-"Regular (d=3, n=100)",Regret Matching,5,True,True,1593,63,0.3092153999996299
-"Regular (d=3, n=100)",Regret Matching,6,True,True,170,62,0.03399769999941782
-"Regular (d=3, n=100)",Regret Matching,7,True,True,98,62,0.015086499999597436
-"Regular (d=3, n=100)",Regret Matching,8,True,True,165,62,0.03549109999948996
-"Regular (d=3, n=100)",Regret Matching,9,True,True,181,64,0.03186130000085541
-"Regular (d=3, n=100)",Regret Matching,10,True,True,155,62,0.03090909999991709
-"Regular (d=3, n=100)",Regret Matching,11,True,True,72,60,0.013324800000191317
-"Regular (d=3, n=100)",Regret Matching,12,True,True,252,64,0.05003500000020722
-"Regular (d=3, n=100)",Regret Matching,13,True,True,193,61,0.037332400000195776
-"Regular (d=3, n=100)",Regret Matching,14,True,True,203,64,0.041007599999829836
-"Regular (d=3, n=100)",Regret Matching,15,True,True,142,61,0.023128399999222893
-"Regular (d=3, n=100)",Regret Matching,16,True,True,118,60,0.021138400000381807
-"Regular (d=3, n=100)",Regret Matching,17,True,True,132,63,0.022353299999849696
-"Regular (d=3, n=100)",Regret Matching,18,True,True,107,60,0.016375600000174018
-"Regular (d=3, n=100)",Regret Matching,19,True,True,128,61,0.022854100000586186
-"Erdős-Rényi (n=100, p=0.04)",BRD,0,True,True,2,59,0.0006081999999878462
-"Erdős-Rényi (n=100, p=0.04)",BRD,1,True,True,2,57,0.0005184000001463573
-"Erdős-Rényi (n=100, p=0.04)",BRD,2,True,True,2,61,0.0007353999999395455
-"Erdős-Rényi (n=100, p=0.04)",BRD,3,True,True,2,59,0.0005802999994557467
-"Erdős-Rényi (n=100, p=0.04)",BRD,4,True,True,2,56,0.0005337000002327841
-"Erdős-Rényi (n=100, p=0.04)",BRD,5,True,True,2,55,0.0006266000000323402
+"Assignment (3-regular, 20 nodes)",Fictitious Play,12,True,True,15,13,0.00036730000010720687
+"Assignment (3-regular, 20 nodes)",Fictitious Play,13,True,True,16,14,0.00043480000022100285
+"Assignment (3-regular, 20 nodes)",Fictitious Play,14,True,True,15,13,0.0003884999996444094
+"Assignment (3-regular, 20 nodes)",Fictitious Play,15,True,True,15,12,0.0003972000004068832
+"Assignment (3-regular, 20 nodes)",Fictitious Play,16,True,True,18,13,0.00041510000028210925
+"Assignment (3-regular, 20 nodes)",Fictitious Play,17,True,True,13,13,0.0003864999998768326
+"Assignment (3-regular, 20 nodes)",Fictitious Play,18,True,True,16,13,0.00040129999979399145
+"Assignment (3-regular, 20 nodes)",Fictitious Play,19,True,True,19,13,0.0005040000005465117
+"Assignment (3-regular, 20 nodes)",Regret Matching,0,True,True,94,12,0.0038397999996959697
+"Assignment (3-regular, 20 nodes)",Regret Matching,1,True,True,15,14,0.0007104999995135586
+"Assignment (3-regular, 20 nodes)",Regret Matching,2,True,True,57,14,0.0032557000004089787
+"Assignment (3-regular, 20 nodes)",Regret Matching,3,True,True,43,12,0.0021185999994486338
+"Assignment (3-regular, 20 nodes)",Regret Matching,4,True,True,35,13,0.003961700000218116
+"Assignment (3-regular, 20 nodes)",Regret Matching,5,True,True,95,12,0.003648099999736587
+"Assignment (3-regular, 20 nodes)",Regret Matching,6,True,True,54,13,0.00208070000007865
+"Assignment (3-regular, 20 nodes)",Regret Matching,7,True,True,123,12,0.006120300000475254
+"Assignment (3-regular, 20 nodes)",Regret Matching,8,True,True,74,12,0.00263360000008106
+"Assignment (3-regular, 20 nodes)",Regret Matching,9,True,True,74,14,0.00282839999999851
+"Assignment (3-regular, 20 nodes)",Regret Matching,10,True,True,388,13,0.01701539999976376
+"Assignment (3-regular, 20 nodes)",Regret Matching,11,True,True,69,13,0.0029273999998622457
+"Assignment (3-regular, 20 nodes)",Regret Matching,12,True,True,129,13,0.0060299000006125425
+"Assignment (3-regular, 20 nodes)",Regret Matching,13,True,True,48,12,0.0021048999997219653
+"Assignment (3-regular, 20 nodes)",Regret Matching,14,True,True,141,13,0.006438800000069023
+"Assignment (3-regular, 20 nodes)",Regret Matching,15,True,True,57,13,0.0027058999994551414
+"Assignment (3-regular, 20 nodes)",Regret Matching,16,True,True,349,13,0.014802400000007765
+"Assignment (3-regular, 20 nodes)",Regret Matching,17,True,True,81,13,0.003839699999844015
+"Assignment (3-regular, 20 nodes)",Regret Matching,18,True,True,72,13,0.003376900000148453
+"Assignment (3-regular, 20 nodes)",Regret Matching,19,True,True,61,13,0.002898099999583792
+"Regular (d=3, n=100)",BRD,0,True,True,2,61,0.0005805999999211053
+"Regular (d=3, n=100)",BRD,1,True,True,2,63,0.0005500000006577466
+"Regular (d=3, n=100)",BRD,2,True,True,2,60,0.0005361000003176741
+"Regular (d=3, n=100)",BRD,3,True,True,2,64,0.000557200000002922
+"Regular (d=3, n=100)",BRD,4,True,True,2,61,0.0005382999997891602
+"Regular (d=3, n=100)",BRD,5,True,True,2,64,0.0007279000001290115
+"Regular (d=3, n=100)",BRD,6,True,True,2,63,0.0005146999992575729
+"Regular (d=3, n=100)",BRD,7,True,True,2,65,0.0005437999998321175
+"Regular (d=3, n=100)",BRD,8,True,True,2,64,0.000524799999766401
+"Regular (d=3, n=100)",BRD,9,True,True,2,63,0.0005089999995107064
+"Regular (d=3, n=100)",BRD,10,True,True,2,66,0.0005079000002297107
+"Regular (d=3, n=100)",BRD,11,True,True,2,63,0.0005064999995738617
+"Regular (d=3, n=100)",BRD,12,True,True,2,63,0.0005137999996804865
+"Regular (d=3, n=100)",BRD,13,True,True,2,64,0.0005098999999972875
+"Regular (d=3, n=100)",BRD,14,True,True,2,61,0.0005060000003140885
+"Regular (d=3, n=100)",BRD,15,True,True,2,62,0.0005762000000686385
+"Regular (d=3, n=100)",BRD,16,True,True,2,64,0.0005232000003161374
+"Regular (d=3, n=100)",BRD,17,True,True,2,63,0.0005386000002545188
+"Regular (d=3, n=100)",BRD,18,True,True,2,63,0.0005151999994268408
+"Regular (d=3, n=100)",BRD,19,True,True,2,63,0.000518299999384908
+"Regular (d=3, n=100)",Fictitious Play,0,True,True,25,61,0.0034421000000293134
+"Regular (d=3, n=100)",Fictitious Play,1,True,True,35,63,0.0034018000005744398
+"Regular (d=3, n=100)",Fictitious Play,2,True,True,22,63,0.0027479999998831772
+"Regular (d=3, n=100)",Fictitious Play,3,True,True,23,61,0.0026697000002968707
+"Regular (d=3, n=100)",Fictitious Play,4,True,True,23,61,0.002574600000116334
+"Regular (d=3, n=100)",Fictitious Play,5,True,True,17,61,0.0017124000005424023
+"Regular (d=3, n=100)",Fictitious Play,6,True,True,20,61,0.0025756999993973295
+"Regular (d=3, n=100)",Fictitious Play,7,True,True,33,61,0.0030183999997461797
+"Regular (d=3, n=100)",Fictitious Play,8,True,True,26,61,0.002867399999558984
+"Regular (d=3, n=100)",Fictitious Play,9,True,True,20,61,0.00214369999957853
+"Regular (d=3, n=100)",Fictitious Play,10,True,True,26,63,0.002604299999802606
+"Regular (d=3, n=100)",Fictitious Play,11,True,True,18,61,0.001864900000327907
+"Regular (d=3, n=100)",Fictitious Play,12,True,True,28,65,0.0038352000001395936
+"Regular (d=3, n=100)",Fictitious Play,13,True,True,18,61,0.0019851999995808
+"Regular (d=3, n=100)",Fictitious Play,14,True,True,25,61,0.0027065999993283185
+"Regular (d=3, n=100)",Fictitious Play,15,True,True,18,62,0.001952999999957683
+"Regular (d=3, n=100)",Fictitious Play,16,True,True,26,65,0.002656800000295334
+"Regular (d=3, n=100)",Fictitious Play,17,True,True,18,61,0.0019185999999535852
+"Regular (d=3, n=100)",Fictitious Play,18,True,True,21,63,0.0021023999997851206
+"Regular (d=3, n=100)",Fictitious Play,19,True,True,21,62,0.0023689999998168787
+"Regular (d=3, n=100)",Regret Matching,0,True,True,336,65,0.06420879999950557
+"Regular (d=3, n=100)",Regret Matching,1,True,True,176,62,0.035330599999724654
+"Regular (d=3, n=100)",Regret Matching,2,True,True,140,65,0.02885450000030687
+"Regular (d=3, n=100)",Regret Matching,3,True,True,212,62,0.04355599999962578
+"Regular (d=3, n=100)",Regret Matching,4,True,True,251,63,0.05046519999996235
+"Regular (d=3, n=100)",Regret Matching,5,True,True,1593,63,0.32851560000017344
+"Regular (d=3, n=100)",Regret Matching,6,True,True,170,62,0.036748399999851245
+"Regular (d=3, n=100)",Regret Matching,7,True,True,98,62,0.01588160000028438
+"Regular (d=3, n=100)",Regret Matching,8,True,True,165,62,0.03583190000063041
+"Regular (d=3, n=100)",Regret Matching,9,True,True,181,64,0.03591350000078819
+"Regular (d=3, n=100)",Regret Matching,10,True,True,155,62,0.03169450000041252
+"Regular (d=3, n=100)",Regret Matching,11,True,True,72,60,0.013206500000706
+"Regular (d=3, n=100)",Regret Matching,12,True,True,252,64,0.049144600000545324
+"Regular (d=3, n=100)",Regret Matching,13,True,True,193,61,0.039049400000294554
+"Regular (d=3, n=100)",Regret Matching,14,True,True,203,64,0.043956900000011956
+"Regular (d=3, n=100)",Regret Matching,15,True,True,142,61,0.022835800000393647
+"Regular (d=3, n=100)",Regret Matching,16,True,True,118,60,0.027704799999810348
+"Regular (d=3, n=100)",Regret Matching,17,True,True,132,63,0.023934299999382347
+"Regular (d=3, n=100)",Regret Matching,18,True,True,107,60,0.016740000000027067
+"Regular (d=3, n=100)",Regret Matching,19,True,True,128,61,0.024022300000069663
+"Erdős-Rényi (n=100, p=0.04)",BRD,0,True,True,2,59,0.0006167999999888707
+"Erdős-Rényi (n=100, p=0.04)",BRD,1,True,True,2,57,0.0005436999999801628
+"Erdős-Rényi (n=100, p=0.04)",BRD,2,True,True,2,61,0.0005276000001686043
+"Erdős-Rényi (n=100, p=0.04)",BRD,3,True,True,2,59,0.0005256000004010275
+"Erdős-Rényi (n=100, p=0.04)",BRD,4,True,True,2,56,0.0005186000007597613
+"Erdős-Rényi (n=100, p=0.04)",BRD,5,True,True,2,55,0.0005341999994925573
 "Erdős-Rényi (n=100, p=0.04)",BRD,6,True,True,2,63,0.0005282000001898268
-"Erdős-Rényi (n=100, p=0.04)",BRD,7,True,True,2,61,0.0005154000000402448
-"Erdős-Rényi (n=100, p=0.04)",BRD,8,True,True,2,60,0.0005284999997456907
-"Erdős-Rényi (n=100, p=0.04)",BRD,9,True,True,2,59,0.0005178999999770895
-"Erdős-Rényi (n=100, p=0.04)",BRD,10,True,True,2,56,0.0005153000001882901
-"Erdős-Rényi (n=100, p=0.04)",BRD,11,True,True,2,61,0.0005270000001473818
-"Erdős-Rényi (n=100, p=0.04)",BRD,12,True,True,2,59,0.0005183000002944027
-"Erdős-Rényi (n=100, p=0.04)",BRD,13,True,True,2,60,0.000518499999998312
-"Erdős-Rényi (n=100, p=0.04)",BRD,14,True,True,2,57,0.000519499999427353
-"Erdős-Rényi (n=100, p=0.04)",BRD,15,True,True,2,59,0.0005248999996183557
-"Erdős-Rényi (n=100, p=0.04)",BRD,16,True,True,2,60,0.0005122000002302229
-"Erdős-Rényi (n=100, p=0.04)",BRD,17,True,True,2,59,0.0005152000003363355
-"Erdős-Rényi (n=100, p=0.04)",BRD,18,True,True,2,60,0.0005204999997658888
-"Erdős-Rényi (n=100, p=0.04)",BRD,19,True,True,2,58,0.0005141999999977998
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,0,True,True,23,57,0.002858399999240646
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,1,True,True,41,54,0.004571999999825493
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,2,True,True,26,54,0.003120100000160164
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,3,True,True,28,55,0.0033842000002550776
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,4,True,True,27,58,0.0032281000003422378
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,5,True,True,24,56,0.002719299999625946
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,6,True,True,37,57,0.005209100000683975
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,7,True,True,25,55,0.0028807000007873285
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,8,True,True,32,54,0.003727999999682652
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,9,True,True,37,56,0.0037887999997110455
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,10,True,True,35,57,0.0035625999998956104
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,11,True,True,26,58,0.004163299999163428
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,12,True,True,26,54,0.003050000000257569
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,13,True,True,37,54,0.004085999999915657
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,14,True,True,30,54,0.0030799000005572452
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,15,True,True,27,54,0.0028423999992810423
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,16,True,True,36,57,0.004122299999835377
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,17,True,True,24,54,0.0025429000006624847
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,18,True,True,27,56,0.0033223000000361935
-"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,19,True,True,26,54,0.0030220999997254694
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,0,True,True,345,58,0.06460260000039852
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,1,True,True,178,55,0.03193900000042049
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,2,True,True,552,55,0.09691509999993286
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,3,True,True,226,56,0.043209500000557455
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,4,True,True,581,56,0.11273619999974471
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,5,True,True,286,57,0.051552999999330495
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,6,True,True,488,56,0.09532610000042041
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,7,True,True,338,55,0.06456279999929393
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,8,True,True,603,56,0.11063439999998081
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,9,True,True,764,57,0.15001370000027237
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,10,True,True,1285,58,0.2695905999999013
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,11,True,True,1241,56,0.21193660000062664
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,12,True,True,340,58,0.07077579999986483
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,13,True,True,730,54,0.13202470000032918
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,14,True,True,1358,56,0.26156949999949575
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,15,True,True,795,56,0.1669194999994943
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,16,True,True,969,54,0.19411200000013196
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,17,True,True,297,60,0.05606239999997342
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,18,True,True,159,56,0.02952729999924486
-"Erdős-Rényi (n=100, p=0.04)",Regret Matching,19,True,True,290,55,0.05426369999986491
-"Barabási-Albert (n=100, m=2)",BRD,0,True,True,2,48,0.0006308000001808978
-"Barabási-Albert (n=100, m=2)",BRD,1,True,True,2,52,0.0005176999993636855
-"Barabási-Albert (n=100, m=2)",BRD,2,True,True,2,55,0.0005053999993833713
-"Barabási-Albert (n=100, m=2)",BRD,3,True,True,2,46,0.0005559000001085224
-"Barabási-Albert (n=100, m=2)",BRD,4,True,True,2,49,0.0005504000000655651
-"Barabási-Albert (n=100, m=2)",BRD,5,True,True,2,48,0.0005607000002783025
-"Barabási-Albert (n=100, m=2)",BRD,6,True,True,2,50,0.0006013000001985347
-"Barabási-Albert (n=100, m=2)",BRD,7,True,True,2,53,0.0005453000003399211
-"Barabási-Albert (n=100, m=2)",BRD,8,True,True,2,46,0.0006495000006907503
-"Barabási-Albert (n=100, m=2)",BRD,9,True,True,2,45,0.0006380999993780279
-"Barabási-Albert (n=100, m=2)",BRD,10,True,True,2,53,0.0005385999993450241
-"Barabási-Albert (n=100, m=2)",BRD,11,True,True,2,53,0.000702600000295206
-"Barabási-Albert (n=100, m=2)",BRD,12,True,True,2,52,0.0005098000001453329
-"Barabási-Albert (n=100, m=2)",BRD,13,True,True,2,50,0.0005048000002716435
-"Barabási-Albert (n=100, m=2)",BRD,14,True,True,2,56,0.0005078000003777561
-"Barabási-Albert (n=100, m=2)",BRD,15,True,True,2,48,0.0005135000001246226
-"Barabási-Albert (n=100, m=2)",BRD,16,True,True,2,50,0.0005049999999755528
-"Barabási-Albert (n=100, m=2)",BRD,17,True,True,2,51,0.0005671999997503008
-"Barabási-Albert (n=100, m=2)",BRD,18,True,True,2,56,0.0005188000004636706
-"Barabási-Albert (n=100, m=2)",BRD,19,True,True,2,48,0.0005040999994889717
-"Barabási-Albert (n=100, m=2)",Fictitious Play,0,True,True,15,47,0.001838799999859475
-"Barabási-Albert (n=100, m=2)",Fictitious Play,1,True,True,24,46,0.0024771999997028615
-"Barabási-Albert (n=100, m=2)",Fictitious Play,2,True,True,22,43,0.0024115999995046877
-"Barabási-Albert (n=100, m=2)",Fictitious Play,3,True,True,16,45,0.0022255000003497116
-"Barabási-Albert (n=100, m=2)",Fictitious Play,4,True,True,37,44,0.004326500000388478
-"Barabási-Albert (n=100, m=2)",Fictitious Play,5,True,True,22,45,0.0025857999999061576
-"Barabási-Albert (n=100, m=2)",Fictitious Play,6,True,True,20,47,0.0022277999996731523
-"Barabási-Albert (n=100, m=2)",Fictitious Play,7,True,True,30,44,0.0030263000007835217
-"Barabási-Albert (n=100, m=2)",Fictitious Play,8,True,True,29,44,0.0034052999999403255
-"Barabási-Albert (n=100, m=2)",Fictitious Play,9,True,True,20,44,0.003378299999894807
-"Barabási-Albert (n=100, m=2)",Fictitious Play,10,True,True,17,44,0.002251599999908649
-"Barabási-Albert (n=100, m=2)",Fictitious Play,11,True,True,19,47,0.0023099999998521525
-"Barabási-Albert (n=100, m=2)",Fictitious Play,12,True,True,21,46,0.002804600000672508
-"Barabási-Albert (n=100, m=2)",Fictitious Play,13,True,True,29,44,0.003122600000097009
-"Barabási-Albert (n=100, m=2)",Fictitious Play,14,True,True,27,44,0.0035009000002901303
-"Barabási-Albert (n=100, m=2)",Fictitious Play,15,True,True,20,44,0.003749900000002526
-"Barabási-Albert (n=100, m=2)",Fictitious Play,16,True,True,43,45,0.0047222000002875575
-"Barabási-Albert (n=100, m=2)",Fictitious Play,17,True,True,25,44,0.0033720999999786727
-"Barabási-Albert (n=100, m=2)",Fictitious Play,18,True,True,19,45,0.0022129999997559935
-"Barabási-Albert (n=100, m=2)",Fictitious Play,19,True,True,22,44,0.0033535000002302695
-"Barabási-Albert (n=100, m=2)",Regret Matching,0,True,True,552,45,0.11031420000017533
-"Barabási-Albert (n=100, m=2)",Regret Matching,1,True,True,296,46,0.05016639999939798
-"Barabási-Albert (n=100, m=2)",Regret Matching,2,True,True,2418,46,0.5035785000000033
-"Barabási-Albert (n=100, m=2)",Regret Matching,3,True,True,524,44,0.11349100000006729
-"Barabási-Albert (n=100, m=2)",Regret Matching,4,True,True,623,47,0.17343810000056692
-"Barabási-Albert (n=100, m=2)",Regret Matching,5,True,True,590,46,0.10862699999961478
-"Barabási-Albert (n=100, m=2)",Regret Matching,6,True,True,551,46,0.11399390000042331
-"Barabási-Albert (n=100, m=2)",Regret Matching,7,True,True,312,45,0.06391580000035901
-"Barabási-Albert (n=100, m=2)",Regret Matching,8,True,True,1425,45,0.287185899999713
-"Barabási-Albert (n=100, m=2)",Regret Matching,9,True,True,653,45,0.13695349999943573
-"Barabási-Albert (n=100, m=2)",Regret Matching,10,True,True,588,46,0.12840779999987717
-"Barabási-Albert (n=100, m=2)",Regret Matching,11,True,True,1549,44,0.3125852000002851
-"Barabási-Albert (n=100, m=2)",Regret Matching,12,True,True,435,46,0.07894639999994979
-"Barabási-Albert (n=100, m=2)",Regret Matching,13,True,True,888,46,0.1868318000006184
-"Barabási-Albert (n=100, m=2)",Regret Matching,14,True,True,808,44,0.17700280000008206
-"Barabási-Albert (n=100, m=2)",Regret Matching,15,True,True,458,45,0.0802613999994719
-"Barabási-Albert (n=100, m=2)",Regret Matching,16,True,True,368,47,0.06934540000020206
-"Barabási-Albert (n=100, m=2)",Regret Matching,17,True,True,463,46,0.08411939999950846
-"Barabási-Albert (n=100, m=2)",Regret Matching,18,True,True,289,46,0.059730900000431575
-"Barabási-Albert (n=100, m=2)",Regret Matching,19,True,True,583,45,0.10599399999955494
+"Erdős-Rényi (n=100, p=0.04)",BRD,7,True,True,2,61,0.0005225999993854202
+"Erdős-Rényi (n=100, p=0.04)",BRD,8,True,True,2,60,0.0005314999998518033
+"Erdős-Rényi (n=100, p=0.04)",BRD,9,True,True,2,59,0.0005277999998725136
+"Erdős-Rényi (n=100, p=0.04)",BRD,10,True,True,2,56,0.0005234999998720014
+"Erdős-Rényi (n=100, p=0.04)",BRD,11,True,True,2,61,0.0005294000002322719
+"Erdős-Rényi (n=100, p=0.04)",BRD,12,True,True,2,59,0.0005295999999361811
+"Erdős-Rényi (n=100, p=0.04)",BRD,13,True,True,2,60,0.0005257000002529821
+"Erdős-Rényi (n=100, p=0.04)",BRD,14,True,True,2,57,0.0005291999996188679
+"Erdős-Rényi (n=100, p=0.04)",BRD,15,True,True,2,59,0.0005254999996395782
+"Erdős-Rényi (n=100, p=0.04)",BRD,16,True,True,2,60,0.0005965000000287546
+"Erdős-Rényi (n=100, p=0.04)",BRD,17,True,True,2,59,0.0005463999996209168
+"Erdős-Rényi (n=100, p=0.04)",BRD,18,True,True,2,60,0.0005280000004859176
+"Erdős-Rényi (n=100, p=0.04)",BRD,19,True,True,2,58,0.0005252999999356689
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,0,True,True,23,57,0.002800799999931769
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,1,True,True,41,54,0.005070499999419553
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,2,True,True,26,54,0.003102200000284938
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,3,True,True,28,55,0.003520100000059756
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,4,True,True,27,58,0.003059900000152993
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,5,True,True,24,56,0.00256100000024162
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,6,True,True,37,57,0.00505799999973533
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,7,True,True,25,55,0.002951000000393833
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,8,True,True,32,54,0.003928600000108418
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,9,True,True,37,56,0.003753599999981816
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,10,True,True,35,57,0.00432230000023992
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,11,True,True,26,58,0.0032162999996216968
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,12,True,True,26,54,0.003075699999499193
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,13,True,True,37,54,0.004020299999865529
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,14,True,True,30,54,0.003126499999780208
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,15,True,True,27,54,0.003482099999928323
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,16,True,True,36,57,0.00420010000016191
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,17,True,True,24,54,0.0025931000000127824
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,18,True,True,27,56,0.0030286000001069624
+"Erdős-Rényi (n=100, p=0.04)",Fictitious Play,19,True,True,26,54,0.0028413000000000466
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,0,True,True,345,58,0.06484799999998359
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,1,True,True,178,55,0.0324601000002076
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,2,True,True,552,55,0.09255140000004758
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,3,True,True,226,56,0.05172619999939343
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,4,True,True,581,56,0.1277609000007942
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,5,True,True,286,57,0.051655899999786925
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,6,True,True,488,56,0.10231680000015331
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,7,True,True,338,55,0.07064849999915168
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,8,True,True,603,56,0.11916099999962171
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,9,True,True,764,57,0.16762849999940954
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,10,True,True,1285,58,0.2709988999995403
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,11,True,True,1241,56,0.23519369999939954
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,12,True,True,340,58,0.07673919999979262
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,13,True,True,730,54,0.14681049999944662
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,14,True,True,1358,56,0.27542759999960253
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,15,True,True,795,56,0.18146310000065569
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,16,True,True,969,54,0.1996558000000732
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,17,True,True,297,60,0.05969499999991967
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,18,True,True,159,56,0.03020600000036211
+"Erdős-Rényi (n=100, p=0.04)",Regret Matching,19,True,True,290,55,0.057035800000448944
+"Barabási-Albert (n=100, m=2)",BRD,0,True,True,2,48,0.000739899999643967
+"Barabási-Albert (n=100, m=2)",BRD,1,True,True,2,52,0.0005740999995396123
+"Barabási-Albert (n=100, m=2)",BRD,2,True,True,2,55,0.0005728999994971673
+"Barabási-Albert (n=100, m=2)",BRD,3,True,True,2,46,0.0005524000007426366
+"Barabási-Albert (n=100, m=2)",BRD,4,True,True,2,49,0.0005684999996447004
+"Barabási-Albert (n=100, m=2)",BRD,5,True,True,2,48,0.0007858999997552019
+"Barabási-Albert (n=100, m=2)",BRD,6,True,True,2,50,0.0009215000000040163
+"Barabási-Albert (n=100, m=2)",BRD,7,True,True,2,53,0.0005751999997301027
+"Barabási-Albert (n=100, m=2)",BRD,8,True,True,2,46,0.0005562999995163409
+"Barabási-Albert (n=100, m=2)",BRD,9,True,True,2,45,0.0005694000001312816
+"Barabási-Albert (n=100, m=2)",BRD,10,True,True,2,53,0.0005646999998134561
+"Barabási-Albert (n=100, m=2)",BRD,11,True,True,2,53,0.0005670999998983461
+"Barabási-Albert (n=100, m=2)",BRD,12,True,True,2,52,0.0005667000004905276
+"Barabási-Albert (n=100, m=2)",BRD,13,True,True,2,50,0.0005231999994066427
+"Barabási-Albert (n=100, m=2)",BRD,14,True,True,2,56,0.0006075999999666237
+"Barabási-Albert (n=100, m=2)",BRD,15,True,True,2,48,0.0005560999998124316
+"Barabási-Albert (n=100, m=2)",BRD,16,True,True,2,50,0.0005691000005754177
+"Barabási-Albert (n=100, m=2)",BRD,17,True,True,2,51,0.0005605000005743932
+"Barabási-Albert (n=100, m=2)",BRD,18,True,True,2,56,0.0005590000000665896
+"Barabási-Albert (n=100, m=2)",BRD,19,True,True,2,48,0.000556999999389518
+"Barabási-Albert (n=100, m=2)",Fictitious Play,0,True,True,15,47,0.001982200000384182
+"Barabási-Albert (n=100, m=2)",Fictitious Play,1,True,True,24,46,0.002707600000576349
+"Barabási-Albert (n=100, m=2)",Fictitious Play,2,True,True,22,43,0.0026673000002119807
+"Barabási-Albert (n=100, m=2)",Fictitious Play,3,True,True,16,45,0.002627799999572744
+"Barabási-Albert (n=100, m=2)",Fictitious Play,4,True,True,37,44,0.004334100000050967
+"Barabási-Albert (n=100, m=2)",Fictitious Play,5,True,True,22,45,0.0024815999995553284
+"Barabási-Albert (n=100, m=2)",Fictitious Play,6,True,True,20,47,0.002660400000422669
+"Barabási-Albert (n=100, m=2)",Fictitious Play,7,True,True,30,44,0.006003299999974843
+"Barabási-Albert (n=100, m=2)",Fictitious Play,8,True,True,29,44,0.003437899999880756
+"Barabási-Albert (n=100, m=2)",Fictitious Play,9,True,True,20,44,0.002283099999658589
+"Barabási-Albert (n=100, m=2)",Fictitious Play,10,True,True,17,44,0.002097499999763386
+"Barabási-Albert (n=100, m=2)",Fictitious Play,11,True,True,19,47,0.0021943000001556356
+"Barabási-Albert (n=100, m=2)",Fictitious Play,12,True,True,21,46,0.0024370000000999426
+"Barabási-Albert (n=100, m=2)",Fictitious Play,13,True,True,29,44,0.002988300000652089
+"Barabási-Albert (n=100, m=2)",Fictitious Play,14,True,True,27,44,0.004095799999959127
+"Barabási-Albert (n=100, m=2)",Fictitious Play,15,True,True,20,44,0.002641399999447458
+"Barabási-Albert (n=100, m=2)",Fictitious Play,16,True,True,43,45,0.0045092999998814776
+"Barabási-Albert (n=100, m=2)",Fictitious Play,17,True,True,25,44,0.0031986000003598747
+"Barabási-Albert (n=100, m=2)",Fictitious Play,18,True,True,19,45,0.003491599999506434
+"Barabási-Albert (n=100, m=2)",Fictitious Play,19,True,True,22,44,0.003950499999518797
+"Barabási-Albert (n=100, m=2)",Regret Matching,0,True,True,552,45,0.1380234999996901
+"Barabási-Albert (n=100, m=2)",Regret Matching,1,True,True,296,46,0.08584289999998873
+"Barabási-Albert (n=100, m=2)",Regret Matching,2,True,True,2418,46,0.5497638000006191
+"Barabási-Albert (n=100, m=2)",Regret Matching,3,True,True,524,44,0.11789029999999912
+"Barabási-Albert (n=100, m=2)",Regret Matching,4,True,True,623,47,0.14059400000041933
+"Barabási-Albert (n=100, m=2)",Regret Matching,5,True,True,590,46,0.11999269999978424
+"Barabási-Albert (n=100, m=2)",Regret Matching,6,True,True,551,46,0.11473870000008901
+"Barabási-Albert (n=100, m=2)",Regret Matching,7,True,True,312,45,0.06527269999969576
+"Barabási-Albert (n=100, m=2)",Regret Matching,8,True,True,1425,45,0.3092728999999963
+"Barabási-Albert (n=100, m=2)",Regret Matching,9,True,True,653,45,0.1480092000001605
+"Barabási-Albert (n=100, m=2)",Regret Matching,10,True,True,588,46,0.136435899999924
+"Barabási-Albert (n=100, m=2)",Regret Matching,11,True,True,1549,44,0.32754339999974036
+"Barabási-Albert (n=100, m=2)",Regret Matching,12,True,True,435,46,0.07967770000050223
+"Barabási-Albert (n=100, m=2)",Regret Matching,13,True,True,888,46,0.28727859999980865
+"Barabási-Albert (n=100, m=2)",Regret Matching,14,True,True,808,44,0.17871809999996913
+"Barabási-Albert (n=100, m=2)",Regret Matching,15,True,True,458,45,0.0877132999994501
+"Barabási-Albert (n=100, m=2)",Regret Matching,16,True,True,368,47,0.06964280000011058
+"Barabási-Albert (n=100, m=2)",Regret Matching,17,True,True,463,46,0.09004099999947357
+"Barabási-Albert (n=100, m=2)",Regret Matching,18,True,True,289,46,0.05854730000010022
+"Barabási-Albert (n=100, m=2)",Regret Matching,19,True,True,583,45,0.11848899999949936

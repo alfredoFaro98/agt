@@ -1,5 +1,7 @@
 # Progetto AGT 2026/27
 
+**Consegna: 3 gennaio 2027.** Piano giorno per giorno in `pianificazione.gan` (GanttProject).
+
 ## Stato dei compiti (leggere per primo)
 La tabella completa è in `STATO_COMPITI.md`, importata qui sotto: una riga per ogni consegna della traccia (S = punto 1, C = punto 2, M = punto 3, R = osservazioni, X = fuori traccia), con le colonne "Cosa abbiamo fatto", "Dove" e "Fatto" (✅ 🟡 ⬜).
 

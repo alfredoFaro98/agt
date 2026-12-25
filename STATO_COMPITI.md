@@ -1,9 +1,9 @@
 # Stato dei compiti: progetto d'esame AGT 2026/27
 
-Ultimo aggiornamento: 25 dicembre 2026. Punti 1 e 2 completi (codice, test, esperimenti, slide EN+IT). Prossimo: punto 3.
+Ultimo aggiornamento: 25 dicembre 2026. Punti 1, 2 e 3 completi (codice, 250 test, esperimenti, slide EN+IT). Restano report, revisione delle slide e zip.
 Legenda: ✅ fatto · 🟡 in parte · ⬜ da fare.
 
-**Scadenza:** appello di gennaio 2027, **data esatta da fissare** (nel Gantt il 26/1 è solo un segnaposto).
+**Scadenza: consegna il 3 gennaio 2027.** Piano: report 26-29/12, revisione slide e prova 30-31/12, zip 1/1, margine 2/1 (`pianificazione.gan`).
 **Traccia:** `documentazione/pdf/traccia-progetto.pdf` (traduzione evidenziata), `documentazione/pdf/traccia-metafora.pdf` (spiegata con una metafora).
 **Regola:** a fine di ogni lavoro si aggiorna questo file, si mostra la tabella all'utente e si fa il push.
 
@@ -34,11 +34,11 @@ Una riga per ogni consegna della traccia (le frasi con lo sfondo giallo nella tr
 
 | # | Consegna della traccia | Cosa abbiamo fatto | Dove | Fatto |
 |---|---|---|---|---|
-| M1 | Budget casuali in [1, 100]; per ogni vendor prezzo in [1, 100] e security level in [1, 10] | Solo lo scheletro del modulo | `src/matching.py` | ⬜ |
-| M2 | *Definire una utility* con prezzo rispetto al budget (prezzo > budget = incompatibile) e security level | | | ⬜ |
-| M3 | *Massimizzare il social welfare* (somma delle utility) | | | ⬜ |
-| M4 | Caso 1: vendor con un numero infinito di articoli | | | ⬜ |
-| M5 | Caso 2: vendor con un numero limitato di articoli | | | ⬜ |
+| M1 | Budget casuali in [1, 100]; per ogni vendor prezzo in [1, 100] e security level in [1, 10] | `genera_istanza` con seed; giocatori = minimal set della BRD; 5 vendor; capacità casuali o fissate | `src/matching.py` | ✅ |
+| M2 | *Definire una utility* con prezzo rispetto al budget (prezzo > budget = incompatibile) e security level | u = 0.5·livello/10 + 0.5·(1 − prezzo/budget) se prezzo ≤ budget; sempre > 0 per le coppie compatibili, unmatched = 0 | `src/matching.py` (docstring) | ✅ |
+| M3 | *Massimizzare il social welfare* (somma delle utility) | Ottimo esatto in entrambi i casi, verificato con la forza bruta; greedy in ordine casuale come riferimento (circa il 90% dell'ottimo) | `src/matching.py`, `tests/test_matching.py` | ✅ |
+| M4 | Caso 1: vendor con un numero infinito di articoli | Welfare separabile: ognuno prende il vendor compatibile migliore; unmatched solo per budget | `results/matching_confronto.md`, `figure/matching_traccia.png` | ✅ |
+| M5 | Caso 2: vendor con un numero limitato di articoli | b-matching di peso massimo = assegnamento (algoritmo ungherese). Anche con più articoli che giocatori il welfare resta circa all'80%; gli esclusi per capacità hanno budget medio 34 contro 73.5 | `results/matching_*.md`, `figure/matching_capacita.png` | ✅ |
 
 Nota (non è una consegna): nei casi M4-M5 la traccia ammette agenti unmatched, per budget incompatibile o per capacità esaurita.
 
@@ -46,16 +46,16 @@ Nota (non è una consegna): nei casi M4-M5 la traccia ammette agenti unmatched, 
 
 | # | Consegna della traccia | Cosa abbiamo fatto | Dove | Fatto |
 |---|---|---|---|---|
-| R1 | Codice che funziona su *qualsiasi* grafo NetworkX | Grafi, punto 1 e punto 2 sì; manca il punto 3 | `progetto/src/` | 🟡 |
-| R2 | *Provare su diverse classi di reti*: regolari, Erdős-Rényi, Barabási-Albert | Punti 1 e 2 provati sulle 4 classi; manca il punto 3 | `esperimenti.py`, `results/` | 🟡 |
-| R3 | *Preparare un report* con scelte di design e modellazione e soluzione implementata | Materiale pronto per il punto 1: dimostrazione e risultati in docstring e diario | `Report.pdf` (da creare) | ⬜ |
-| R4 | *Presentazione di 10 minuti*: problema, modellazione, soluzioni con esperimenti, estensioni | Deck beamer Madrid in inglese e italiano (14 slide). Problema, punto 1 e punto 2 completi; punto 3 e conclusioni con riquadri "To do" | `documentazione/slide/`, `documentazione/pdf/[CONSEGNA] Slide_AGT*.pdf` | 🟡 |
+| R1 | Codice che funziona su *qualsiasi* grafo NetworkX | Tutti e tre i punti prendono un nx.Graph qualsiasi; 250 test | `progetto/src/`, `progetto/tests/` | ✅ |
+| R2 | *Provare su diverse classi di reti*: regolari, Erdős-Rényi, Barabási-Albert | Punti 1, 2 e 3 su traccia, regolare, ER e BA (20 seed) | `esperimenti.py`, `results/` | ✅ |
+| R3 | *Preparare un report* con scelte di design e modellazione e soluzione implementata | Materiale pronto (dimostrazioni nelle docstring, risultati e osservazioni nel diario, step 13, 17, 18). Stesura 26-28/12, revisione 29/12 | `Report.pdf` (da creare) | ⬜ |
+| R4 | *Presentazione di 10 minuti*: problema, modellazione, soluzioni con esperimenti, estensioni | Deck beamer Madrid completo in inglese e italiano (14 slide, 0 overfull): problema, tre punti, conclusioni ed estensioni. Mancano revisione (30/12) e prova cronometrata (31/12) | `documentazione/slide/`, `documentazione/pdf/[CONSEGNA] Slide_AGT*.pdf` | 🟡 |
 
 ## Fuori dalla traccia: consegna ed extra
 
 | # | Cosa | Stato | Fatto |
 |---|---|---|---|
-| X1 | Fissare la data vera di consegna e ripianificare il Gantt | Siamo circa due settimane indietro rispetto al piano | ⬜ |
+| X1 | Data di consegna e Gantt | **3 gennaio 2027** (comunicata il 25/12); Gantt ripianificato: report 26-29/12, slide 30-31/12, zip 1/1, margine 2/1 | ✅ |
 | X2 | Interfaccia Streamlit (extra scelto dall'utente; solo a fine progetto) | Scelta del grafo, verifica di un insieme, punto 1 con slider | 🟡 |
 | X3 | Lingua delle slide | Deciso il 25/12: inglese e italiano, stesse slide, aggiornate sempre insieme (come CCN+). Lingua del report ancora da decidere | 🟡 |
 | X4 | Zip di consegna `Alfredo_Faro_AGT_Project.zip` | Struttura proposta nel diario (step 7) | ⬜ |

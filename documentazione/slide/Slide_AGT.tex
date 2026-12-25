@@ -18,7 +18,7 @@
 \subtitle{Strategic games, coalitional games and matching with vendors}
 \author{Alfredo Farò}
 \institute[Unical]{Algorithmic Game Theory -- University of Calabria -- Project 2026/2027}
-\date{January 2027}
+\date{3 January 2027}
 
 \begin{document}
 \frame{\titlepage}
@@ -261,25 +261,66 @@ and are much smaller than \BRD{} and random order ($\approx 59$ and $50.5$).
 % ============================================================
 \section{Vendors}
 \begin{frame}{4. Assigning nodes to security vendors}
-\begin{todo}
-Point 3: budgets in $[1,100]$, prices in $[1,100]$, security levels in $[1,10]$;
-utility (price $>$ budget = incompatible); maximising the social welfare.
-\end{todo}
+\begin{columns}[T]
+\column{0.46\textwidth}
+Players: the minimal \NSS{} found by \BRD. Budget $b_i\in[1,100]$; vendor $k$: price $p_k\in[1,100]$, level $\ell_k\in[1,10]$.
+\begin{defbox}[utility, for $p_k\le b_i$]
+\[u_{ik}=\lambda\,\tfrac{\ell_k}{10}+(1-\lambda)\Bigl(1-\tfrac{p_k}{b_i}\Bigr),\quad \lambda=0.5\]
+$p_k>b_i$: incompatible. Unmatched: $0$. Every compatible pair has $u_{ik}>0$.
+\end{defbox}
+\begin{itemize}\small
+\item \textbf{Unlimited items}: the welfare is separable, so each player takes its best compatible vendor.
+\item \textbf{Limited items} $c_k$: max-weight bipartite $b$-matching $=$ assignment problem
+(vendor $k$ $\to$ $c_k$ slots, plus one ``unmatched'' slot per player), solved exactly by the Hungarian algorithm.
+Checked against brute force.
+\end{itemize}
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{matching_traccia.png}\\
+{\small Assignment graph, 5 vendors (case 2: 2 items each).}
+\end{columns}
 \end{frame}
 
 \begin{frame}{4. Unlimited vs limited items}
-\begin{todo}
-Case 1: vendors with unlimited items. Case 2: limited items.
-Social welfare and unmatched nodes in the two cases.
-\end{todo}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\includegraphics[width=\linewidth]{matching_capacita.png}\\
+{\footnotesize 5 vendors, equal items per vendor; mean over 20 instances and the 4 graph classes.}
+\column{0.4\textwidth}
+\begin{itemize}\small
+\item With unlimited items most players pick the \emph{same} cheap and secure vendor:
+even with more items than players the welfare stays at $\sim$80\%.
+\item The planner beats a greedy random order by $\approx$10\%.
+\item \textbf{Equity}: players excluded for capacity have mean budget 34 vs 73.5 for matched ones;
+the price weighs more on a small budget.
+\item The graph only matters through $|S|$.
+\end{itemize}
+\end{columns}
 \end{frame}
 
 % ============================================================
 \section{Conclusions}
 \begin{frame}{5. Conclusions and extensions}
-\begin{todo}
-Summary of the three approaches and discussion of how to extend the work.
-\end{todo}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{panel}{Conclusions}
+\begin{itemize}
+\item \textbf{Strategic}: a local payoff makes the minimal \NSS{} exactly the \PNE; potential game, all three dynamics converge.
+\BRD{} is fastest, FP finds the smallest sets.
+\item \textbf{Coalitional}: additivity gives closed-form Shapley values; they guide good sets on irregular graphs and select one equilibrium.
+\item \textbf{Matching}: exact welfare-optimal assignment; scarcity hits low budgets.
+\end{itemize}
+\end{panel}
+\column{0.46\textwidth}
+\begin{panel}{Possible extensions}
+\begin{itemize}
+\item Node-dependent costs $c_i$ (weighted \NSS).
+\item Fairness: maximise the minimum or the Nash welfare instead of the sum.
+\item Vendors with preferences: stable matching (Gale--Shapley) vs welfare.
+\item Strategic vendors setting prices (auctions, VCG).
+\item Larger real-world networks (SNAP).
+\end{itemize}
+\end{panel}
+\end{columns}
 \end{frame}
 
 \end{document}

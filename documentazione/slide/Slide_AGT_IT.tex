@@ -18,7 +18,7 @@
 \subtitle{Giochi strategici, giochi coalizionali e matching con i vendor}
 \author{Alfredo Farò}
 \institute[Unical]{Algorithmic Game Theory -- Università della Calabria -- Progetto 2026/2027}
-\date{Gennaio 2027}
+\date{3 gennaio 2027}
 
 \begin{document}
 \frame{\titlepage}
@@ -261,25 +261,66 @@ e sono molto più piccoli di \BRD{} e ordine casuale ($\approx 59$ e $50.5$).
 % ============================================================
 \section{Vendor}
 \begin{frame}{4. Assegnare i nodi ai vendor di sicurezza}
-\begin{todo}
-Punto 3: budget in $[1,100]$, prezzi in $[1,100]$, security level in $[1,10]$;
-utility (prezzo $>$ budget = incompatibile); massimizzare il social welfare.
-\end{todo}
+\begin{columns}[T]
+\column{0.46\textwidth}
+Giocatori: il \NSS{} minimale trovato dalla \BRD. Budget $b_i\in[1,100]$; vendor $k$: prezzo $p_k\in[1,100]$, livello $\ell_k\in[1,10]$.
+\begin{defbox}[utility, per $p_k\le b_i$]
+\[u_{ik}=\lambda\,\tfrac{\ell_k}{10}+(1-\lambda)\Bigl(1-\tfrac{p_k}{b_i}\Bigr),\quad \lambda=0.5\]
+$p_k>b_i$: incompatibile. Unmatched: $0$. Ogni coppia compatibile ha $u_{ik}>0$.
+\end{defbox}
+\begin{itemize}\small
+\item \textbf{Articoli illimitati}: welfare separabile, ognuno prende il suo vendor compatibile migliore.
+\item \textbf{Articoli limitati} $c_k$: $b$-matching bipartito di peso massimo $=$ assegnamento
+(vendor $k$ $\to$ $c_k$ caselle, più una casella ``unmatched'' per giocatore), risolto esattamente con l'algoritmo ungherese.
+Verificato con la forza bruta.
+\end{itemize}
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{matching_traccia.png}\\
+{\small Grafo della traccia, 5 vendor (caso 2: 2 articoli ciascuno).}
+\end{columns}
 \end{frame}
 
 \begin{frame}{4. Articoli illimitati e limitati}
-\begin{todo}
-Caso 1: vendor con articoli illimitati. Caso 2: articoli limitati.
-Social welfare e nodi unmatched nei due casi.
-\end{todo}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\includegraphics[width=\linewidth]{matching_capacita.png}\\
+{\footnotesize 5 vendor, stessi articoli per vendor; media su 20 istanze e sulle 4 classi di grafi.}
+\column{0.4\textwidth}
+\begin{itemize}\small
+\item Con articoli illimitati quasi tutti scelgono lo \emph{stesso} vendor, economico e sicuro:
+anche con più articoli che giocatori il welfare resta al $\sim$80\%.
+\item Il planner batte un greedy in ordine casuale di circa il 10\%.
+\item \textbf{Equità}: chi resta fuori per capacità ha budget medio 34, contro 73.5 di chi è abbinato;
+il prezzo pesa di più su un budget piccolo.
+\item Il grafo conta solo attraverso $|S|$.
+\end{itemize}
+\end{columns}
 \end{frame}
 
 % ============================================================
 \section{Conclusioni}
 \begin{frame}{5. Conclusioni ed estensioni}
-\begin{todo}
-Sintesi dei tre approcci e discussione su come estendere il lavoro.
-\end{todo}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{panel}{Conclusioni}
+\begin{itemize}
+\item \textbf{Strategico}: un payoff locale rende i \NSS{} minimali esattamente i \PNE; potential game, le tre dinamiche convergono.
+La \BRD{} è la più veloce, FP trova gli insiemi più piccoli.
+\item \textbf{Coalizionale}: l'additività dà Shapley value in forma chiusa; guidano verso buoni insiemi sui grafi non regolari e scelgono un equilibrio.
+\item \textbf{Matching}: assegnamento esatto che massimizza il welfare; la scarsità colpisce i budget bassi.
+\end{itemize}
+\end{panel}
+\column{0.46\textwidth}
+\begin{panel}{Possibili estensioni}
+\begin{itemize}
+\item Costi diversi per nodo $c_i$ (\NSS{} pesato).
+\item Equità: massimizzare il minimo o il Nash welfare invece della somma.
+\item Vendor con preferenze: stable matching (Gale--Shapley) contro welfare.
+\item Vendor strategici che fissano i prezzi (aste, VCG).
+\item Reti reali più grandi (SNAP).
+\end{itemize}
+\end{panel}
+\end{columns}
 \end{frame}
 
 \end{document}
