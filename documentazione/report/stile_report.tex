@@ -76,16 +76,17 @@
   \hypersetup{pdftitle={#1},pdfauthor={#4}}%
   \begin{titlepage}
   \begin{tikzpicture}[remember picture,overlay]
-    \fill[blucopertina] ([xshift=-2mm,yshift=2mm]current page.north west) rectangle ([xshift=2mm,yshift=-8.2cm]current page.north east);
-    \fill[blucopertina] ([xshift=-2mm,yshift=-2mm]current page.south west) rectangle ([xshift=2mm,yshift=3.6cm]current page.south east);
+    % tutti i testi stanno nella fascia in alto; sotto c'è solo il grafo
+    \fill[blucopertina] ([xshift=-2mm,yshift=2mm]current page.north west) rectangle ([xshift=2mm,yshift=-11.2cm]current page.north east);
     \node[text=white,align=center,text width=17cm,font=\sffamily\bfseries\fontsize{27}{33}\selectfont]
-      at ([yshift=-3.4cm]current page.north) {#1};
+      at ([yshift=-3cm]current page.north) {#1};
     \node[text=white,align=center,text width=16cm,font=\sffamily\Large]
-      at ([yshift=-6.4cm]current page.north) {#2};
-    \node at ([yshift=-1.5cm]current page.center) {\grafotraccia};
-    \node[text=black!65,align=center,text width=14cm,font=\sffamily\small]
-      at ([yshift=4.6cm]current page.south) {#3};
+      at ([yshift=-5.8cm]current page.north) {#2};
+    \draw[white,line width=0.8pt] ([xshift=-2cm,yshift=-7.3cm]current page.north) -- ++(4cm,0);
     \node[text=white,align=center,text width=17cm,font=\sffamily]
-      at ([yshift=1.8cm]current page.south) {{\Large\bfseries #4}\\[2mm]#5\\[1mm]#6};
+      at ([yshift=-9.1cm]current page.north) {{\Large\bfseries #4}\\[2mm]#5\\[1mm]#6};
+    \node at ([yshift=9.8cm]current page.south) {\grafotraccia};
+    \node[text=black!65,align=center,text width=14cm,font=\sffamily\small]
+      at ([yshift=3.2cm]current page.south) {#3};
   \end{tikzpicture}
   \end{titlepage}}

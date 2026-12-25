@@ -316,3 +316,4 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Richiesta (25/12, sera):** aggiungere l'indice e una copertina curata.
 - **Fatto** in entrambe le versioni: copertina con le fasce nel blu delle slide e il grafo della traccia disegnato in TikZ (minimal set in rosso, dati di `src/grafi.py`); poi l'abstract da solo, l'indice su una pagina e la sezione 1 su una pagina nuova. La copertina è il comando `\copertina` di [stile_report.tex](documentazione/report/stile_report.tex), con i testi nelle due lingue.
 - `compila.sh` del report fa ora tre passate invece di due, perché l'indice si assesti. Il report è di **12 pagine** (copertina compresa), 0 overfull, pagine controllate a vista. Cartella di consegna rigenerata.
+- **Corretto su richiesta dell'utente:** niente fascia in fondo alla copertina. Titolo, nome, corso e data stanno tutti nella fascia blu in alto; sotto c'è solo il grafo con la didascalia.
