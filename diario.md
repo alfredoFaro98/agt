@@ -307,3 +307,7 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Fatto:** [prepara_consegna.sh](prepara_consegna.sh) crea `consegna/Alfredo_Faro_AGT_Project/` (44 file, 6.3 MB): report e slide in inglese (`Report.pdf`, `Slides.pdf`) e in italiano (`_IT`), README, requirements, `src/`, `esperimenti.py`, `tests/`, `results/`, `figure/`, `app/`. La cartella è fuori dal repository perché si rigenera: **va rilanciato lo script dopo ogni modifica** a report, slide o codice.
 - **Pulizia per la consegna:** tolti dal README i rimandi a file che nello zip non ci sono e la colonna "Stato"; tolti `ipykernel` dai requirements (il notebook non c'è) e il riferimento al Gantt in `esperimenti.py`.
 - **Collaudo da zero** su una copia: ambiente nuovo dai requirements, 254 test verdi, `esperimenti.py` rigenera gli stessi risultati (cambiano solo i tempi di esecuzione).
+
+### 24. Abstract su una pagina a parte
+- **Richiesta (25/12, sera):** nel report l'abstract deve stare da solo; il resto comincia su una pagina nuova.
+- **Fatto** in entrambe le versioni: titolo e abstract sulla prima pagina, la sezione 1 parte dalla seconda. Il report passa da 9 a **10 pagine**, 0 overfull, pagine controllate a vista. Cartella di consegna rigenerata.

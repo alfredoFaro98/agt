@@ -1,6 +1,6 @@
 # Stato dei compiti: progetto d'esame AGT 2026/27
 
-Ultimo aggiornamento: 26 dicembre 2026. Punti 1, 2 e 3 completi (codice, 254 test, esperimenti, slide EN+IT). Interfaccia Streamlit completa. Report scritto in inglese e italiano (9 pagine). Restano la revisione di report e slide, la prova cronometrata e lo zip.
+Ultimo aggiornamento: 26 dicembre 2026. Punti 1, 2 e 3 completi (codice, 254 test, esperimenti, slide EN+IT). Interfaccia Streamlit completa. Report scritto in inglese e italiano (10 pagine). Restano la revisione di report e slide, la prova cronometrata e lo zip.
 Legenda: ✅ fatto · 🟡 in parte · ⬜ da fare.
 
 **Scadenza: consegna il 3 gennaio 2027.** Piano: report scritto il 26/12, 27-28/12 di margine, revisione del report 29/12, revisione delle slide e prova 30-31/12, zip 1/1, margine 2/1 (`pianificazione.gan`).
@@ -48,7 +48,7 @@ Nota (non è una consegna): nei casi M4-M5 la traccia ammette agenti unmatched, 
 |---|---|---|---|---|
 | R1 | Codice che funziona su *qualsiasi* grafo NetworkX | Tutti e tre i punti prendono un nx.Graph qualsiasi; 254 test | `progetto/src/`, `progetto/tests/` | ✅ |
 | R2 | *Provare su diverse classi di reti*: regolari, Erdős-Rényi, Barabási-Albert | Punti 1, 2 e 3 su traccia, regolare, ER e BA (20 seed) | `esperimenti.py`, `results/` | ✅ |
-| R3 | *Preparare un report* con scelte di design e modellazione e soluzione implementata | Scritto in inglese e italiano, stesso contenuto (9 pagine, 0 overfull): problema, i tre punti con scelte di design, dimostrazioni, algoritmi ed esperimenti, riproducibilità, conclusioni ed estensioni. Manca la revisione (29/12) | `documentazione/report/`, `documentazione/pdf/[CONSEGNA] Report_AGT*.pdf` | 🟡 |
+| R3 | *Preparare un report* con scelte di design e modellazione e soluzione implementata | Scritto in inglese e italiano, stesso contenuto (10 pagine, 0 overfull): problema, i tre punti con scelte di design, dimostrazioni, algoritmi ed esperimenti, riproducibilità, conclusioni ed estensioni. Manca la revisione (29/12) | `documentazione/report/`, `documentazione/pdf/[CONSEGNA] Report_AGT*.pdf` | 🟡 |
 | R4 | *Presentazione di 10 minuti*: problema, modellazione, soluzioni con esperimenti, estensioni | Deck beamer Madrid completo in inglese e italiano (14 slide, 0 overfull): problema, tre punti, conclusioni ed estensioni. Mancano revisione (30/12) e prova cronometrata (31/12) | `documentazione/slide/`, `documentazione/pdf/[CONSEGNA] Slide_AGT*.pdf` | 🟡 |
 
 ## Fuori dalla traccia: consegna ed extra
