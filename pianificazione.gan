@@ -97,7 +97,7 @@ Dettagli in diario.md.]]></notes>
                 <notes><![CDATA[Fatto il 24/12. Hart e Mas-Colell (2000), con mu = 2(alfa*grado_max + c). Arresto esatto: profilo PNE e nessun rimpianto positivo.]]></notes>
             </task>
             <task id="12" name="Confronto dei tre algoritmi" color="#0b3a91" meeting="false" start="2026-12-24" duration="1" complete="100" expand="true">
-                <notes><![CDATA[Fatto il 24/12: results/strategico_confronto.md e figure/strategico_*.png. 240/240 convergenze. BRD circa 2 iterazioni; FP 16-30; RM 100-700, ma FP e RM trovano insiemi più piccoli (su Barabási-Albert circa 45 nodi contro 50). Da completare: discussione nel report.]]></notes>
+                <notes><![CDATA[Fatto il 24/12: results/strategico_confronto.md e figure/strategico_*.png. 240/240 convergenze. BRD circa 2 iterazioni; FP 16-30; RM 100-700, ma FP e RM trovano insiemi più piccoli (su Barabási-Albert circa 45 nodi contro 50). Discussione scritta nel report il 26/12.]]></notes>
             </task>
         </task>
 
@@ -115,7 +115,7 @@ Dettagli in diario.md.]]></notes>
                 <notes><![CDATA[Fatto il 25/12: costruzione per phi decrescente + potatura per phi crescente: sempre un minimal NSS, quindi anche un PNE del punto 1.]]></notes>
             </task>
             <task id="18" name="Confronto approccio strategico vs coalizionale" color="#1e7b34" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
-                <notes><![CDATA[Fatto il 25/12: results/coalizionale_confronto.md, figure/coalizionale_confronto.png. Su ER e BA lo Shapley value dà insiemi come il FP (55 e 45) e molto più piccoli di BRD e ordine casuale; sui grafi regolari non porta informazione. Da completare: discussione nel report.]]></notes>
+                <notes><![CDATA[Fatto il 25/12: results/coalizionale_confronto.md, figure/coalizionale_confronto.png. Su ER e BA lo Shapley value dà insiemi come il FP (55 e 45) e molto più piccoli di BRD e ordine casuale; sui grafi regolari non porta informazione. Discussione scritta nel report il 26/12.]]></notes>
             </task>
         </task>
 
@@ -148,9 +148,9 @@ Dettagli in diario.md.]]></notes>
             <notes><![CDATA[Extra, non richiesto dalla traccia: si fa solo se c'è tempo e non sposta le altre attività (nessuna dipendenza). progetto/app/app.py: scelta del grafo, animazione degli algoritmi del punto 1, classifica Shapley, matching con parametri regolabili. Logica solo in src/. Per la presentazione tenere anche una GIF di riserva. 10/12: scelta del grafo e verifica di un insieme. 24/12: sezione del punto 1 (algoritmo, seed, partenza, slider sulle iterazioni).]]></notes>
         </task>
 
-        <task id="28" name="6. Report" color="#8cb6ce" meeting="false" start="2026-12-26" duration="4" complete="0" expand="true">
-            <task id="29" name="Stesura: scelte di design e modellazione, soluzioni" color="#8cb6ce" meeting="false" start="2026-12-26" duration="3" complete="0" expand="true">
-                <notes><![CDATA[26-28/12. Report: problema, scelte di design e modellazione, soluzione implementata, esperimenti dei tre punti (materiale già pronto in docstring, diario e results/). Lingua da decidere.]]></notes>
+        <task id="28" name="6. Report" color="#8cb6ce" meeting="false" start="2026-12-26" duration="4" complete="75" expand="true">
+            <task id="29" name="Stesura: scelte di design e modellazione, soluzioni" color="#8cb6ce" meeting="false" start="2026-12-26" duration="1" complete="100" expand="true">
+                <notes><![CDATA[Fatto il 26/12 (anticipato alla sera del 25/12): documentazione/report/Report_AGT.tex (inglese) e Report_AGT_IT.tex (italiano), stesso contenuto, 9 pagine, 0 overfull; PDF in documentazione/pdf/[CONSEGNA] Report_AGT*.pdf. Problema, i tre punti con scelte di design, dimostrazioni, algoritmi ed esperimenti, riproducibilità, conclusioni ed estensioni. 27-28/12 restano di margine.]]></notes>
                 <depend id="30" type="2" difference="0" hardness="Strong"/>
             </task>
             <task id="30" name="Revisione del report" color="#8cb6ce" meeting="false" start="2026-12-29" duration="1" complete="0" expand="true">

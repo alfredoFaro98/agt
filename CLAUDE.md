@@ -12,6 +12,7 @@ La tabella completa è in `STATO_COMPITI.md`, importata qui sotto: una riga per 
 
 ## Regole
 - **Slide** in `documentazione/slide/` (beamer Madrid come i progetti NAI): `Slide_AGT.tex` (inglese) e `Slide_AGT_IT.tex` (italiano), stesse slide. **Ogni modifica va fatta in entrambe nello stesso momento**, poi `sh compila.sh` (le compila insieme in `documentazione/pdf/[CONSEGNA] Slide_AGT*.pdf`) e si controllano le pagine e gli overfull. I testi delle figure restano in inglese anche nella versione italiana.
+- **Report** in `documentazione/report/`: `Report_AGT.tex` (inglese) e `Report_AGT_IT.tex` (italiano), stesso contenuto e preambolo comune `stile_report.tex`. Stessa regola delle slide: ogni modifica in entrambe, poi `sh compila.sh` (→ `documentazione/pdf/[CONSEGNA] Report_AGT*.pdf`), controllo delle pagine e degli overfull. Ogni numero viene da `progetto/results/`.
 - **Solo l'obbligatorio della traccia**: niente lavoro facoltativo (reti SNAP, notebook, GIF, vertex cover minimo). Unico extra tenuto: l'interfaccia Streamlit, solo a fine progetto se c'è tempo.
 - Codice in `progetto/` (ambiente `progetto/.venv`, fuori dal repository); tutto quello che si fa va commentato nel codice e annotato in `diario.md`.
 - Il repository è pubblico: il PDF originale della traccia (`AGT_Project_2026.pdf`) non si carica.

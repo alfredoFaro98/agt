@@ -1,0 +1,39 @@
+% ============================================================
+%  Stile comune del report - Progetto AGT 2026/27
+%  Usato da Report_AGT.tex (inglese) e Report_AGT_IT.tex (italiano):
+%  la lingua si sceglie nel file della versione, prima di \input{stile_report}:
+%     \def\lingua{english}  oppure  \def\lingua{italian}
+%  Impostazione ripresa dal report dei progetti NAI (article, A4, margini 2 cm).
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[\lingua]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em   % i nomi lunghi del codice (\code{...}) non vanno a capo da soli
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\captionsetup{font=small,labelfont=bf}
+
+% Le figure vengono dal codice del progetto (python esperimenti.py)
+\graphicspath{{../../progetto/figure/}}
+
+% ---------- Comandi comuni (gli stessi delle slide) ----------
+\newcommand{\NSS}{{\normalfont\textsc{nss}}}                 % network security set
+\newcommand{\PNE}{{\normalfont\textsc{pne}}}                 % pure Nash equilibrium
+\newcommand{\BRD}{{\normalfont\textsc{brd}}}                 % best response dynamics
+\newcommand{\N}{\mathcal{N}}                    % vicini: \N(i)
+\newcommand{\vcov}{v_{\mathrm{cov}}}
+\newcommand{\vedges}{v_{\mathrm{edges}}}
+\newcommand{\vprot}{v_{\mathrm{prot}}}
+\newcommand{\code}[1]{\texttt{#1}}

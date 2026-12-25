@@ -262,3 +262,24 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
   - 3/1 **consegna** (milestone).
 - Date sulle slide: "3 January 2027" / "3 gennaio 2027". Scadenza scritta anche in CLAUDE.md e in STATO_COMPITI.md.
 - **Ancora da decidere:** la lingua del report.
+
+---
+
+## 2026-12-26
+
+### 20. Report (inglese e italiano)
+- **Richiesta:** scrivere il report e considerarlo come lavoro del 26/12. In realtà è stato scritto la sera del 25/12 ed è registrato qui al 26/12, come richiesto dall'utente. Prima, una spiegazione di Streamlit: una libreria Python che trasforma uno script in una pagina web interattiva locale (`streamlit run app.py`). Per noi serve solo come demo dei tre punti con slider e grafi colorati; resta l'unico extra, da fare solo se avanza tempo.
+- **Lingua:** era ancora da decidere. Ho scritto il report **in inglese e in italiano** con lo stesso contenuto, come le slide; **la scelta è da confermare con l'utente**, che deciderà quale versione mettere nello zip.
+- **Fatto:** cartella [documentazione/report/](documentazione/report/), con la stessa organizzazione delle slide:
+  - [stile_report.tex](documentazione/report/stile_report.tex): preambolo comune (article A4 11pt come il report NAI `Report_BBH.tex`, macro `\NSS`, `\PNE`, `\BRD` come nelle slide; figure prese da `progetto/figure/`);
+  - [Report_AGT.tex](documentazione/report/Report_AGT.tex) (inglese) e [Report_AGT_IT.tex](documentazione/report/Report_AGT_IT.tex) (italiano): **9 pagine** ciascuno, 0 overfull, pagine controllate a vista;
+  - `compila.sh` compila entrambe in `documentazione/pdf/[CONSEGNA] Report_AGT.pdf` e `[CONSEGNA] Report_AGT_IT.pdf`.
+- **Contenuto** (la traccia chiede "scelte di design e di modellazione e la soluzione implementata"):
+  1. *Problema*: NSS = vertex cover, lemma del nodo superfluo (con dimostrazione), minimale ≠ minimo, struttura del codice e grafi usati;
+  2. *Punto 1*: gioco e payoff, **perché servono entrambe le disuguaglianze 0 < c < α** (controesempi per c ≥ α e c = 0), teorema PNE ⇔ minimal NSS con dimostrazione, potenziale esatto con il limite sul numero di mosse della BRD ((cn + α|E|)/min(c, α−c), cioè n + 2|E| con i default), i tre algoritmi (perché il FP con inerzia), criteri d'arresto esatti, tabella e due figure, discussione (perché FP e RM trovano insiemi più piccoli: prima riempiono, poi sfoltiscono e tengono gli hub);
+  3. *Punto 2*: le tre characteristic function, derivazione delle formule chiuse per additività, calcolo esatto e Monte Carlo (limite di Popoviciu), procedura Shapley → minimal set con la dimostrazione che basta una potatura, risultati sulla traccia (triangoli), tabella di confronto con il punto 1 e discussione;
+  4. *Punto 3*: modello, motivazione di ogni scelta della utility, caso 1 e riduzione del caso 2 all'assegnamento, greedy di riferimento, risultati (traccia, medie, scarsità) e discussione su efficienza ed equità;
+  5. *Riproducibilità* (requirements, `esperimenti.py`, 250 test); 6. *Conclusioni ed estensioni*; bibliografia (Monderer-Shapley, Hart-Mas-Colell, Marden-Arslan-Shamma, Shapley, Castro et al., Kuhn, NetworkX).
+- **Verifiche:** i 250 test passano (17 s); ogni numero del report è stato preso da `progetto/results/`. Due correzioni mie durante la rilettura: v(∅) = 0 non vale per `v_protetti` se il grafo ha nodi isolati (tolta l'affermazione); il limite di Popoviciu riguarda l'intervallo dei contributi marginali, non quello di v.
+- **Da notare per la revisione:** nella figura `coalizionale_traccia.png` i titoli usano ancora i nomi italiani del codice (`v_copertura`, …); nel report sono spiegati tra parentesi accanto ai nomi inglesi `v_cov`, `v_edges`, `v_prot`.
+- **Gantt:** "Stesura del report" al 100% il 26/12, fase 6 al 75% (manca la revisione del 29/12); le discussioni dei confronti dei punti 1 e 2 risultano scritte. I giorni 27-28/12 restano di margine.

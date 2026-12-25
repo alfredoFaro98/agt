@@ -1,0 +1,511 @@
+% ============================================================
+%  Report - progetto AGT 2026/27: minimal network security set
+%  Contenuto richiesto (traccia, "Osservazioni"): scelte di design e di
+%  modellazione, e la soluzione implementata.
+%  Versione inglese: Report_AGT.tex. Ogni modifica va fatta in entrambe.
+%  Ogni numero viene da ../../progetto/results/ (python esperimenti.py).
+%  Compilazione: sh compila.sh   (entrambe -> ../pdf/[CONSEGNA] Report_AGT*.pdf)
+% ============================================================
+\def\lingua{italian}
+\input{stile_report}
+\newtheorem{theorem}{Teorema}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Osservazione}
+
+\title{\vspace{-1.4cm}Minimal Network Security Set con la teoria dei giochi\\[1mm]
+\large Giochi strategici, giochi coalizionali e matching con i vendor}
+\author{Alfredo Farò}
+\date{Algorithmic Game Theory -- Università della Calabria -- Progetto 2026/2027}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\begin{abstract}
+\noindent
+Cerchiamo minimal network security set con tre strumenti della teoria dei giochi. (1)~Un gioco
+strategico con un payoff locale i cui pure Nash equilibria sono \emph{esattamente} i minimal
+security set; è un exact potential game, e Best Response Dynamics, Fictitious Play (con inerzia)
+e Regret Matching raggiungono tutti un equilibrio. (2)~Un gioco coalizionale con tre
+characteristic function; l'additività dello Shapley value dà formule chiuse su qualsiasi grafo,
+e la classifica di Shapley guida una procedura che restituisce sempre un minimal set. (3)~Un
+planner assegna i nodi di un minimal set ai vendor di servizi di sicurezza, massimizzando in modo
+esatto il social welfare con articoli infiniti e limitati. Tutto il codice funziona su qualsiasi
+grafo NetworkX; ogni affermazione è verificata da 250 test automatici, e gli esperimenti coprono
+grafi regolari, Erd\H{o}s--R\'enyi e Barab\'asi--Albert.
+\end{abstract}
+
+% ============================================================
+\section{Il problema}
+
+Sia $G=(V,E)$ un grafo non orientato e $\N(i)$ l'insieme dei vicini del nodo $i$, con grado
+$d_i=|\N(i)|$. Come nella traccia, un insieme $S\subseteq V$ è un \textbf{network security set}
+(\NSS) se ogni nodo è in $S$ oppure ha tutti i vicini in $S$. È come chiedere che \emph{ogni arco
+abbia almeno un estremo in $S$}: se un arco $\{i,j\}$ avesse entrambi gli estremi fuori da $S$, né
+$i$ né $j$ sarebbero protetti. Un \NSS{} è quindi un \emph{vertex cover}. $S$ è \textbf{minimale}
+se nessun suo sottoinsieme proprio è un \NSS. Useremo spesso questo fatto:
+
+\begin{lemma}\label{lem:superfluous}
+Sia $S$ un \NSS{} e $i\in S$. Allora $S\setminus\{i\}$ è un \NSS{} se e solo se tutti i vicini di
+$i$ sono in $S$ (diciamo che $i$ è \textbf{superfluo}). Quindi $S$ è minimale se e solo se ogni
+$i\in S$ ha almeno un vicino fuori da $S$.
+\end{lemma}
+\begin{proof}
+Togliendo $i$ possono restare scoperti solo gli archi incidenti a $i$, che restano coperti
+esattamente quando l'altro estremo è in $S$. Dato che un sottoinsieme di un insieme che non è un
+\NSS{} non è un \NSS{} (togliere nodi non copre archi nuovi), basta controllare le rimozioni di un
+solo nodo.
+\end{proof}
+
+\begin{remark}
+\emph{Minimale} (nessun nodo si può togliere) non vuol dire \emph{minimo} (di dimensione più
+piccola, il problema NP-hard del vertex cover). La traccia chiede insiemi minimali, che si trovano
+in tempo polinomiale; negli esperimenti riportiamo comunque la dimensione $|S|$, perché tra tanti
+minimal set quelli più piccoli costano meno.
+\end{remark}
+
+\textbf{Implementazione.} Una libreria Python in \code{progetto/src/} (NetworkX, NumPy, SciPy):
+\code{grafi.py} (generatori, il grafo 3-regolare di 20 nodi della traccia, i controlli
+\code{is\_security\_set} e \code{is\_minimal}), \code{strategico.py}, \code{coalizionale.py} e
+\code{matching.py}, un modulo per punto. Ogni funzione accetta un \code{nx.Graph} qualsiasi.
+\code{esperimenti.py} rigenera tutte le tabelle e le figure con seed fissati in circa un minuto.
+Gli esperimenti usano il grafo della traccia e un grafo per ogni classe richiesta, con $n=100$ e
+grado medio simile (3--4), così le differenze dipendono dalla struttura e non dalla densità: un
+grafo 3-regolare casuale, un Erd\H{o}s--R\'enyi con $p=0.04$ e un Barab\'asi--Albert con $m=2$.
+
+% ============================================================
+\section{Punto 1: un gioco strategico}
+
+\subsection{Il gioco e i payoff}
+
+I \textbf{giocatori} sono i nodi; le \textbf{azioni} sono $s_i=1$ (entro nel security set) o
+$s_i=0$ (resto fuori); $S(s)=\{i:s_i=1\}$. Il payoff ha due parametri $0<c<\alpha$
+(di default $c=0.5$, $\alpha=1$):
+\[
+u_i(s)=\begin{cases}
+-c & \text{se } s_i=1,\\[1mm]
+-\alpha\cdot k_i(s) & \text{se } s_i=0,
+\end{cases}
+\qquad k_i(s)=\bigl|\{j\in\N(i): s_j=0\}\bigr|.
+\]
+Entrare costa $c$, il prezzo di una guardia. Chi resta fuori paga $\alpha$ per ogni arco che lascia
+scoperto, cioè per ogni vicino rimasto fuori anche lui. Il payoff è \emph{locale}: ogni nodo deve
+osservare solo i suoi vicini, ed è questo che rende decentralizzata l'auto-organizzazione.
+
+\textbf{Best response.} Un nodo confronta $-c$ con $-\alpha k$. Se $k\ge1$, allora
+$-\alpha k\le-\alpha<-c$ ed entra; se $k=0$, allora $0>-c$ e resta fuori. In parole: \emph{entro
+se almeno un vicino è fuori, esco se sono tutti dentro}. La best response è sempre unica, perché
+$0<c<\alpha$ esclude i pareggi.
+
+\textbf{Perché $0<c<\alpha$.} Servono entrambe le disuguaglianze. Con $c\ge\alpha$ un nodo con un
+solo vicino fuori preferisce (debolmente) restare fuori, quindi su un singolo arco ``entrambi
+fuori'' è un equilibrio e l'equilibrio non copre l'arco. Con $c=0$ un nodo con tutti i vicini
+dentro è indifferente, quindi i nodi superflui possono restare e l'equilibrio non è minimale. Il
+codice rifiuta i parametri fuori da questo intervallo, e i test verificano che ogni coppia
+$0<c<\alpha$ dia gli stessi equilibri.
+
+\subsection{Gli equilibri sono esattamente i minimal security set}
+
+\begin{theorem}\label{thm:pne}
+Un profilo $s$ è un pure Nash equilibrium se e solo se $S(s)$ è un minimal \NSS.
+\end{theorem}
+\begin{proof}
+($\Rightarrow$) In un \PNE{} ogni nodo fuori da $S$ ha tutti i vicini in $S$ (altrimenti la sua
+best response sarebbe entrare), quindi nessun arco ha entrambi gli estremi fuori e $S$ è un \NSS.
+Ogni nodo in $S$ ha un vicino fuori (altrimenti uscirebbe), quindi per il
+Lemma~\ref{lem:superfluous} nessun nodo è superfluo e $S$ è minimale.
+($\Leftarrow$) Se $S$ è un minimal \NSS, un nodo fuori da $S$ ha tutti i vicini in $S$ (i suoi
+archi sono coperti), quindi la sua best response è $0$; un nodo in $S$ non è superfluo, quindi ha
+un vicino fuori e la sua best response è $1$. Nessuno vuole deviare.
+\end{proof}
+
+\textbf{Esistenza: un exact potential game.} Sia
+\[
+\Phi(s)=-c\,|S(s)|-\alpha\cdot\bigl|\{\{i,j\}\in E: s_i=s_j=0\}\bigr|.
+\]
+Se il nodo $i$ passa da $0$ a $1$, il suo payoff cambia di $\alpha k_i-c$, e $\Phi$ cambia della
+stessa quantità ($-c$ per la nuova guardia, $+\alpha k_i$ per i $k_i$ archi ora coperti). Il gioco
+è quindi un exact potential game (Monderer e Shapley, 1996): il massimo di $\Phi$ sull'insieme
+finito dei profili è un \PNE, quindi un \PNE{} (cioè un minimal \NSS) esiste sempre. Inoltre ogni
+mossa di best response fa crescere $\Phi$ di almeno $\min(c,\alpha-c)>0$, e $\Phi$ sta in
+$[-cn-\alpha|E|,0]$, quindi la best response dynamics si ferma dopo al più
+$(cn+\alpha|E|)/\min(c,\alpha-c)$ mosse ($n+2|E|$ con i valori di default).
+
+\textbf{Verifica.} I test enumerano tutti i $2^n$ profili di nove grafi piccoli (cammino, ciclo,
+stella, completo, Petersen, un grafo senza archi, e piccoli grafi ER, BA e regolari) e controllano
+che i \PNE{} siano esattamente i minimal \NSS, per diverse coppie $(c,\alpha)$. Controllano anche
+la proprietà del potenziale mossa per mossa.
+
+\subsection{Tre algoritmi per trovare un equilibrio}
+
+La traccia nomina Best Response Dynamics, Fictitious Play e Regret Matching. Tutti e tre partono,
+come nella figura della traccia, dal profilo in cui nessuno è dentro, e restituiscono il profilo
+finale e l'insieme dopo ogni iterazione.
+
+\begin{itemize}
+\item \textbf{Best Response Dynamics (\BRD).} Asincrona: un'iterazione è un giro sui nodi in ordine
+casuale (rimescolato a ogni giro), e ogni nodo passa alla sua best response. Si ferma dopo un giro
+senza cambiamenti, che per definizione è un \PNE. Partendo da nessuno dentro, il primo giro produce
+già un \NSS{} (durante il giro nessuno esce, e ogni nodo o entra o trova tutti i vicini già
+dentro), e il secondo toglie i nodi superflui.
+
+\item \textbf{Fictitious Play (FP), con inerzia.} Ogni nodo crede che il vicino $j$ giochi $1$ con
+la frequenza empirica $q_j$ delle sue azioni passate. Dato che il payoff è lineare nelle azioni dei
+vicini, il costo atteso di restare fuori è $\alpha\sum_{j\in\N(i)}(1-q_j)$ e la best response alle
+credenze è entrare se e solo se questo costo supera $c$. \emph{Scelta di design:} nel FP
+simultaneo classico tutti i nodi si muovono insieme e su molti grafi entrano tutti ed escono tutti
+nello stesso momento, all'infinito; nelle nostre prove solo 10 esecuzioni su 70 sono convergenti.
+Usiamo quindi il FP con inerzia (Marden, Arslan e Shamma, 2009): a ogni turno ogni nodo ripete
+l'azione precedente con probabilità $0.5$. La casualità rompe la simmetria, e la convergenza a un
+equilibrio puro è dimostrata per i potential game.
+
+\item \textbf{Regret Matching (RM)} (Hart e Mas-Colell, 2000). $D_i[k]$ accumula, sui turni in cui
+$i$ ha giocato $k$, quanto avrebbe guadagnato giocando l'altra azione. Al turno $t$ un nodo che
+gioca $k$ cambia con probabilità $\max(D_i[k],0)/(\mu t)$, con $\mu=2(\alpha d_{\max}+c)$, più
+grande di qualsiasi differenza di payoff, così la probabilità non supera mai $1/2$.
+\end{itemize}
+
+\textbf{Criteri d'arresto esatti.} Non ci fermiamo dopo ``$N$ turni senza cambiamenti''. Il FP si
+ferma quando il profilo è un \PNE{} e ogni nodo preferisce \emph{strettamente} la sua azione
+attuale date le credenze: da lì in poi tutti continuano a giocarla, e le credenze aggiornate si
+spostano solo verso il profilo attuale, il che mantiene le preferenze strette. Il RM si ferma quando
+il profilo è un \PNE{} e nessun nodo ha rimpianto positivo per la sua azione: in un \PNE{} stretto
+ogni turno aggiunge una quantità negativa a $D_i[s_i]$, quindi nessuno cambierà più. In entrambi i
+casi l'algoritmo si ferma in uno stato da cui non può più uscire, e quello stato è un \PNE, cioè un
+minimal \NSS{} per il Teorema~\ref{thm:pne}.
+
+\subsection{Esperimenti}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.95\linewidth]{brd_traccia.png}
+\caption{\BRD{} sul grafo della traccia (seed 0), disegnata come nella figura della traccia: il
+primo giro copre tutti gli archi con 15 nodi, il secondo toglie i superflui e lascia un minimal set
+di 13 nodi.}
+\label{fig:brd}
+\end{figure}
+
+\begin{table}[!htb]
+\centering
+\caption{I tre algoritmi del punto 1: numero medio di iterazioni e dimensione media del minimal
+set su 20 seed per cella (\code{results/strategico\_confronto.md}).}
+\label{tab:strategic}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\BRD} & \multicolumn{2}{c}{Fictitious Play} & \multicolumn{2}{c}{Regret Matching}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Grafo & iter. & $|S|$ & iter. & $|S|$ & iter. & $|S|$\\
+\midrule
+Traccia ($n=20$, 3-regolare) & 1.9 & 12.9 & 16.0 & 12.8 & 103 & 12.8\\
+Regolare ($d=3$, $n=100$) & 2.0 & 63.0 & 23.1 & 61.9 & 241 & 62.3\\
+Erd\H{o}s--R\'enyi ($p=0.04$) & 2.0 & 59.0 & 29.7 & 55.4 & 591 & 56.2\\
+Barab\'asi--Albert ($m=2$) & 2.0 & 50.5 & 23.9 & \textbf{44.8} & 719 & 45.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Figura~\ref{fig:brd} riproduce l'esecuzione della figura della traccia, e la
+Tabella~\ref{tab:strategic} confronta i tre algoritmi (20 seed per ogni grafo e algoritmo, 240
+esecuzioni).
+\begin{itemize}
+\item \textbf{Tutte le 240 esecuzioni convergono}, sempre a un minimal \NSS, come prevede la teoria.
+\item \textbf{La \BRD{} è di gran lunga la più veloce}: due giri su ogni grafo (molto sotto il
+limite visto sopra), contro decine di turni per il FP e centinaia per il RM, la cui probabilità di
+cambiare decresce come $1/t$.
+\item \textbf{FP e RM trovano insiemi più piccoli}, soprattutto sui grafi irregolari: $-6\%$ su
+Erd\H{o}s--R\'enyi e $-11\%$ su Barab\'asi--Albert. La Figura~\ref{fig:conv} spiega perché. FP e
+RM prima riempiono la rete (il FP arriva a 90--97 nodi su 100) e poi la sfoltiscono, e lo
+sfoltimento tiene gli hub, che coprono molti archi, mentre le foglie escono. La \BRD{} invece fa
+entrare i nodi in ordine casuale, quindi molti nodi di grado basso entrano al primo giro e restano.
+\item \textbf{Gli equilibri sono tanti}: con 20 seed ogni algoritmo trova 19--20 minimal set
+diversi su ogni grafo. Non è il gioco a scegliere l'equilibrio, ma la dinamica.
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.7\linewidth]{strategico_convergenza.png}
+\caption{Un'esecuzione di ogni algoritmo (seed 0): archi scoperti (a sinistra) e $|S|$ (a destra)
+in funzione dell'iterazione, asse logaritmico. FP e RM prima riempiono, poi sfoltiscono.}
+\label{fig:conv}
+\end{figure}
+
+% ============================================================
+\section{Punto 2: un gioco coalizionale}
+
+\subsection{Il gioco e tre characteristic function}
+
+I \textbf{giocatori} sono i nodi e una \textbf{coalizione} $C\subseteq V$ è un candidato security
+set. La traccia chiede una characteristic function che dica se $C$ è un \NSS{} o quanto è lontana
+dall'esserlo; ne esploriamo tre (tra parentesi i nomi nel codice):
+\begin{itemize}
+\item $\vcov(C)=1$ se $C$ è un \NSS, altrimenti $0$ (\code{v\_copertura}): un simple game che
+risponde a ``è un \NSS?''. $\varphi_i$ è la probabilità che $i$ sia il nodo che completa la
+copertura quando i nodi arrivano in ordine casuale.
+\item $\vedges(C)$ = numero di archi con un estremo in $C$ (\code{v\_archi}); $|E|-\vedges(C)$ è il
+numero di archi scoperti, una misura di ``quanto manca''.
+\item $\vprot(C)$ = numero di nodi protetti nel senso della traccia, cioè in $C$ o con tutti i vicini
+in $C$ (\code{v\_protetti}); $|V|-\vprot(C)$ conta i nodi non protetti.
+\end{itemize}
+Tutte e tre sono monotone e raggiungono il massimo ($1$, $|E|$, $|V|$) \emph{esattamente} sui
+security set; i test lo verificano su ogni coalizione di sei grafi piccoli. Le due funzioni
+graduate danno un merito parziale alle coalizioni vicine a una copertura, ed è questo che rende
+informativo lo Shapley value sui grafi grandi.
+
+\subsection{L'additività dà formule chiuse su qualsiasi grafo}
+
+Come suggerisce la traccia, sfruttiamo l'additività: $\varphi(v+w)=\varphi(v)+\varphi(w)$.
+\begin{itemize}
+\item $\vedges=\sum_{e\in E}v_e$, dove $v_e(C)=1$ se $C$ contiene un estremo di $e$. Nel gioco
+$v_e$ i due estremi sono simmetrici e gli altri nodi sono null player, quindi ogni estremo riceve
+$1/2$. Sommando sugli archi incidenti a $i$:
+\[\varphi_i(\vedges)=\frac{d_i}{2}.\]
+\item $\vprot=\sum_{j\in V}v_j$, dove $v_j(C)=1$ se $j\in C$ oppure $\N(j)\subseteq C$. In un ordine
+casuale, $j$ è pivotale a meno che tutti i suoi vicini siano arrivati prima di lui, cioè con
+probabilità $d_j/(d_j+1)$. Un vicino $i$ di $j$ è pivotale quando completa $\N(j)$ prima che arrivi
+$j$: tra i $d_j+1$ nodi di $\{j\}\cup\N(j)$, $j$ deve essere ultimo e $i$ penultimo, il che ha
+probabilità $1/(d_j(d_j+1))$. Sommando sui giochi in cui compare $i$:
+\[\varphi_i(\vprot)=\frac{d_i}{d_i+1}+\sum_{j\in\N(i)}\frac{1}{d_j(d_j+1)}.\]
+\item $\vcov$ non ha una formula chiusa: se $i$ completa la copertura dipende da tutto il grafo.
+\end{itemize}
+Le due formule sono \emph{locali} (servono solo i gradi di $i$ e dei suoi vicini) e costano
+$O(n+|E|)$. La funzione \code{somma} costruisce qualsiasi combinazione lineare di characteristic
+function, e i test controllano che il suo Shapley value sia la somma degli Shapley value.
+
+\subsection{Calcolo dello Shapley value}
+
+\begin{itemize}
+\item \textbf{Esatto}, dalla definizione
+\[\varphi_i=\sum_{C\subseteq V\setminus\{i\}}\frac{|C|!\,(n-|C|-1)!}{n!}\bigl(v(C\cup\{i\})-v(C)\bigr).\]
+Calcoliamo $v$ una sola volta su tutte le $2^n$ coalizioni, codificate come maschere di bit ed
+elaborate in blocco con NumPy, e poi accumuliamo i contributi marginali pesati. Sul grafo della
+traccia ($2^{20}\approx10^6$ coalizioni) servono circa 1\,s; il limite è 22 nodi.
+\item \textbf{Monte Carlo}: la media dei contributi marginali su $N$ ordini casuali. È non distorta,
+e per la disuguaglianza di Popoviciu la sua deviazione standard è al più $R_i/(2\sqrt N)$, dove $R_i$
+è l'ampiezza dell'intervallo dei contributi marginali di $i$ (per $\vcov$, $R_i=1$). Ogni campione
+costa $O(n+|E|)$, perché i contributi marginali delle tre funzioni si aggiornano in modo
+incrementale man mano che i nodi arrivano.
+\end{itemize}
+I test confrontano il calcolo esatto con la definizione su tutte le permutazioni, le formule chiuse
+con i valori esatti, controllano l'efficienza ($\sum_i\varphi_i=v(V)$), e che le stime Monte Carlo
+cadano entro $4\sigma$ con un errore che scende al crescere di $N$. Come previsto, l'errore del
+Monte Carlo scende come $1/\sqrt N$ per tutte e tre le funzioni
+(\code{figure/coalizionale\_monte\_carlo.png}).
+
+\subsection{Dallo Shapley value a un minimal security set}
+
+La traccia chiede di usare lo Shapley value per ottenere un minimal \NSS. La nostra procedura
+(\code{minimal\_set\_da\_shapley}) ha due fasi:
+\begin{enumerate}
+\item \textbf{Costruzione}: si scorrono i nodi per $\varphi$ decrescente e si aggiunge un nodo se
+copre almeno un arco ancora scoperto; ci si ferma quando tutti gli archi sono coperti. Il risultato
+è un \NSS, perché un arco scoperto verrebbe coperto dal primo dei suoi estremi nella scansione.
+\item \textbf{Potatura}: si scorrono i nodi scelti per $\varphi$ crescente e si toglie ogni nodo
+superfluo (Lemma~\ref{lem:superfluous}).
+\end{enumerate}
+Basta una passata di potatura. Togliendo solo nodi superflui l'insieme resta un \NSS, e un nodo che
+è stato tenuto ha un vicino fuori dall'insieme, che resta fuori, quindi il nodo resta necessario.
+Il risultato è quindi \textbf{sempre un minimal \NSS{} e, per il Teorema~\ref{thm:pne}, anche un
+\PNE{} del punto 1}: l'approccio coalizionale sceglie uno degli equilibri strategici, quello
+favorito dalla classifica. A parità di $\varphi$ vale l'ordine dei nodi, quindi il risultato è
+ripetibile.
+
+\subsection{Esperimenti}
+
+\textbf{Il grafo della traccia} (Figura~\ref{fig:shapley}) è 3-regolare, quindi entrambe le formule
+chiuse sono costanti: $d/2=1.5$ e $d/(d+1)+d\cdot\frac{1}{d(d+1)}=1$ per ogni nodo. Anche i valori
+esatti di $\vcov$ differiscono pochissimo (da 0.0487 a 0.0511). I più alti sono quelli dei nodi dei
+tre triangoli 7--14--2, 0--12--19 e 10--13--15, perché un \NSS{} deve contenere almeno due vertici
+di ogni triangolo, e questo li rende pivotali più spesso. Con differenze così piccole nemmeno $10^4$
+campioni Monte Carlo (errore 0.0018) riescono a ordinare i nodi in modo affidabile. Tutte e tre le
+funzioni portano a un minimal set di 13 nodi.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\linewidth]{coalizionale_traccia.png}
+\caption{Shapley value esatti sul grafo della traccia (in alto) e minimal set che ne derivano (in
+basso), per $\vcov$, $\vedges$ e $\vprot$ (da sinistra a destra).}
+\label{fig:shapley}
+\end{figure}
+
+\begin{table}[!htb]
+\centering
+\caption{Dimensione media del minimal set: approccio coalizionale e strategico. Le formule chiuse
+sono deterministiche (una esecuzione); $\vcov$ usa Monte Carlo con 1000 campioni, e il riferimento
+in ordine casuale applica la stessa procedura con $\varphi$ casuali (20 seed dove c'è casualità;
+\code{results/coalizionale\_confronto.md}).}
+\label{tab:coal}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Shapley} & & \multicolumn{3}{c}{Punto 1}\\
+\cmidrule(lr){2-3}\cmidrule(l){5-7}
+Grafo & formule & $\vcov$ (MC) & ordine casuale & \BRD & FP & RM\\
+\midrule
+Traccia ($n=20$) & 13.0 & 13.2 & 12.8 & 12.9 & 12.8 & 12.8\\
+Regolare ($d=3$) & 62.0 & 62.4 & 63.6 & 63.0 & 61.9 & 62.3\\
+Erd\H{o}s--R\'enyi & 55.0 & \textbf{54.7} & 59.5 & 59.0 & 55.4 & 56.2\\
+Barab\'asi--Albert & 45.0 & \textbf{44.5} & 50.5 & 50.5 & 44.8 & 45.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Strategico e coalizionale a confronto} (Tabella~\ref{tab:coal}).
+\begin{itemize}
+\item Sui \textbf{grafi irregolari lo Shapley value aiuta davvero}: su Erd\H{o}s--R\'enyi e
+Barab\'asi--Albert gli insiemi guidati dallo Shapley value (55 e 45 con le formule chiuse, 54.7 e
+44.5 con $\vcov$) sono piccoli come quelli del miglior algoritmo strategico (FP) e molto più piccoli
+del riferimento in ordine casuale (59.5 e 50.5). La classifica mette per primi i nodi di grado alto,
+che coprono molti archi e lasciano fuori le foglie.
+\item La \BRD{} partendo da ``nessuno dentro'' si comporta proprio come il riferimento in ordine
+casuale (50.5 contro 50.5 su Barab\'asi--Albert): il suo primo giro è di fatto una costruzione in
+ordine casuale.
+\item Sui \textbf{grafi regolari lo Shapley value non porta informazione}: tutti i nodi sembrano
+uguali e il risultato non è migliore di un ordine casuale.
+\item \textbf{Costo}: le formule chiuse richiedono 0.3\,ms su 100 nodi e sono deterministiche;
+$\vcov$ con Monte Carlo richiede circa 130\,ms per una qualità quasi identica. $\vedges$ e $\vprot$
+scelgono lo stesso insieme su tre grafi su quattro (similarità di Jaccard 0.96 su
+Erd\H{o}s--R\'enyi).
+\item \textbf{Concettualmente}, l'approccio strategico è decentralizzato e ha tanti equilibri (19--20
+insiemi diversi su 20 seed), mentre quello coalizionale è una classifica centrale che sceglie un
+solo equilibrio, ripetibile.
+\end{itemize}
+
+% ============================================================
+\section{Punto 3: assegnare i nodi ai vendor di sicurezza}
+
+\subsection{Modello e utility}
+
+\textbf{Giocatori.} I nodi di un minimal \NSS{} trovato nel punto~1 (\BRD, seed 0), dato che la
+traccia parte da ``ora che avete trovato almeno un minimal \NSS''. \textbf{Dati}, casuali come
+richiesto e generati con un seed: ogni giocatore $i$ ha un budget $b_i\in\{1,\dots,100\}$; ogni
+vendor $k$ vende un servizio con prezzo $p_k\in\{1,\dots,100\}$ e security level
+$\ell_k\in\{1,\dots,10\}$. La traccia non fissa né il numero di vendor né le loro scorte: usiamo 5
+vendor e, nel caso limitato, capacità casuali $c_k\in[1,\lceil|S|/5\rceil]$ oppure uguali per tutti.
+Un vendor con $p_k>b_i$ è \textbf{incompatibile} con $i$.
+
+\textbf{Utility} di una coppia compatibile, con $\lambda=0.5$:
+\[
+u_{ik}=\lambda\,\frac{\ell_k}{10}+(1-\lambda)\Bigl(1-\frac{p_k}{b_i}\Bigr)\qquad(p_k\le b_i),
+\]
+e $0$ per un giocatore unmatched. Le scelte di design sono queste.
+\begin{itemize}
+\item \textbf{Entrambi i termini stanno in $[0,1]$}: $\ell_k/10$ misura la sicurezza, e
+$1-p_k/b_i$ è la frazione di budget che resta dopo l'acquisto. $\lambda$ ne fissa il peso
+relativo; con $0.5$ contano allo stesso modo.
+\item \textbf{Il prezzo è relativo al budget}: lo stesso prezzo pesa di più su un budget piccolo,
+che è la lettura naturale di ``considerare il prezzo rispetto al budget''.
+\item \textbf{Ogni coppia compatibile ha $u_{ik}\ge\lambda/10>0$}: essere abbinati è sempre meglio
+che restare fuori, quindi un giocatore resta unmatched solo se non può permettersi nessun vendor o
+se le scorte sono finite.
+\end{itemize}
+
+\subsection{Massimizzare il social welfare}
+
+Il planner massimizza $W=\sum_i u_{i,a(i)}$ sulle assegnazioni ammissibili $a$.
+
+\textbf{Caso 1, articoli infiniti.} I giocatori non si fanno concorrenza, quindi $W$ è una somma di
+termini indipendenti e l'ottimo dà a ogni giocatore il suo vendor compatibile migliore
+($O(|S|\cdot K)$). Un giocatore resta unmatched solo se $b_i<\min_k p_k$.
+
+\textbf{Caso 2, articoli limitati.} Il vendor $k$ ha $c_k$ articoli, e il problema è un
+$b$-matching bipartito di peso massimo. Lo riduciamo in modo esatto a un problema di assegnamento:
+il vendor $k$ diventa $c_k$ caselle identiche, ogni giocatore ha una sua casella ``unmatched'' con
+utility 0, e le coppie incompatibili ricevono un valore negativo proibitivo (non vengono mai
+scelte, perché la casella unmatched è sempre disponibile).
+\code{scipy.optimize.linear\_sum\_assignment} (algoritmo ungherese) risolve in modo esatto il
+problema risultante, di dimensione $|S|\times(\sum_k c_k+|S|)$. Ora un giocatore può restare
+unmatched per due motivi, \emph{budget} o \emph{capacità}, e il codice indica quale.
+
+\textbf{Riferimento.} Un greedy in cui i giocatori, in ordine casuale, prendono il vendor migliore
+ancora disponibile misura quanto aggiunge il planner centrale. I test confrontano entrambi i casi
+con la forza bruta su otto istanze piccole, e controllano le relazioni tra loro: limitato $\le$
+infinito, greedy $\le$ ottimo, capacità abbondante $=$ caso 1.
+
+\subsection{Esperimenti}
+
+\textbf{Grafo della traccia} (13 giocatori, 5 vendor; \code{figure/matching\_traccia.png}). Con
+articoli infiniti 12 giocatori su 13 scelgono lo stesso vendor (prezzo 18, livello 10) e il welfare
+è 9.83; un giocatore resta unmatched per il budget (6, sotto ogni prezzo). Con 2 articoli per vendor
+(10 articoli) il welfare scende a 4.87 e i giocatori unmatched sono 4: quello con budget 6, e tre
+con budget 28, 34 e 39 che non possono permettersi i vendor ancora disponibili. Un articolo resta
+invenduto, perché solo un giocatore può permettersi il vendor con prezzo 97.
+
+\textbf{Medie su 20 istanze per classe di grafo} (\code{results/matching\_confronto.md}): l'ordine
+greedy raggiunge l'88--91\% del welfare ottimo. I giocatori esclusi per capacità hanno un budget
+medio di 28--36, contro 71--76 di quelli abbinati.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth]{matching_capacita.png}
+\caption{Welfare (in percentuale del caso 1) e giocatori unmatched quando ogni vendor ha lo stesso
+numero di articoli, in funzione degli articoli totali per giocatore; media su 20 istanze e sulle
+quattro classi di grafi.}
+\label{fig:capacity}
+\end{figure}
+
+\textbf{Welfare e scarsità} (Figura~\ref{fig:capacity}). Con articoli pari al 10\% dei giocatori il
+welfare è il 19\% del caso 1; con tanti articoli quanti giocatori è il 70\%. Anche con il 150\%
+resta all'81\%. Con articoli infiniti la maggior parte dei giocatori compra lo \emph{stesso} vendor
+economico e sicuro; quando le sue scorte finiscono, i giocatori con poco budget non possono
+permettersi gli altri. Circa il 16\% dei giocatori resta unmatched per il budget, qualunque sia la
+capacità.
+
+\textbf{Discussione.} Massimizzare la \emph{somma} di queste utility favorisce i giocatori con molto
+budget: guadagnano di più da ogni vendor e possono permettersene di più, quindi quando le scorte
+sono scarse il planner serve prima loro. È il classico compromesso tra efficienza ed equità, e
+suggerisce le estensioni qui sotto. Il grafo entra nel punto~3 solo attraverso il numero di
+giocatori $|S|$.
+
+% ============================================================
+\section{Riproducibilità}
+
+\begin{itemize}
+\item \code{pip install -r requirements.txt} (versioni fissate; provato con Python 3.13), poi
+\code{python esperimenti.py} rigenera \code{results/} e \code{figure/} con seed fissati (circa un
+minuto).
+\item \code{pytest}: 250 test. Oltre ai controlli già citati, coprono le definizioni di \NSS{} e di
+minimalità su tutti i sottoinsiemi di grafi piccoli, la convergenza dei tre algoritmi su 11 grafi
+$\times$ 5 seed, la ripetibilità con il seed, e i casi limite (grafi senza archi, nodi isolati,
+partenza da un equilibrio).
+\item Tutto il codice è commentato in italiano; ogni scelta di design di questo report è spiegata
+anche nella docstring della funzione corrispondente.
+\end{itemize}
+
+% ============================================================
+\section{Conclusioni ed estensioni}
+
+\textbf{Gioco strategico}: un payoff locale con $0<c<\alpha$ rende i minimal security set
+\emph{esattamente} i pure Nash equilibria. Essendo un potential game, ha sempre un equilibrio e
+tutte e tre le dinamiche ne raggiungono uno. La \BRD{} è la più veloce, FP e RM trovano gli insiemi
+più piccoli. \textbf{Gioco coalizionale}: l'additività trasforma lo Shapley value di due
+characteristic function naturali in formule chiuse locali. La classifica di Shapley porta a un
+minimal set, quindi a un equilibrio, buono come quello della dinamica migliore sui grafi
+irregolari, ma non è informativa sui grafi regolari. \textbf{Matching}: l'assegnazione che
+massimizza il welfare si calcola in modo esatto in entrambi i casi, e la scarsità colpisce
+soprattutto i giocatori con poco budget.
+
+\textbf{Possibili estensioni.} Costi diversi per nodo $c_i$ (un security set pesato; l'argomento del
+potenziale vale ancora); obiettivi orientati all'equità, come l'utility minima o il Nash welfare al
+posto della somma; vendor con preferenze proprie, confrontando gli stable matching (Gale--Shapley)
+con l'ottimo del welfare; vendor strategici che fissano i prezzi (aste, VCG); reti reali più grandi.
+
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}
+\bibitem{ms96} D.~Monderer, L.~S.~Shapley. Potential games. \emph{Games and Economic Behavior}
+14:124--143, 1996.
+\bibitem{hm00} S.~Hart, A.~Mas-Colell. A simple adaptive procedure leading to correlated
+equilibrium. \emph{Econometrica} 68(5):1127--1150, 2000.
+\bibitem{mas09} J.~R.~Marden, G.~Arslan, J.~S.~Shamma. Joint strategy fictitious play with inertia
+for potential games. \emph{IEEE Transactions on Automatic Control} 54(2):208--220, 2009.
+\bibitem{sh53} L.~S.~Shapley. A value for $n$-person games. In \emph{Contributions to the Theory
+of Games II}, 307--317, 1953.
+\bibitem{cgt09} J.~Castro, D.~G\'omez, J.~Tejada. Polynomial calculation of the Shapley value
+based on sampling. \emph{Computers \& Operations Research} 36(5):1726--1730, 2009.
+\bibitem{ku55} H.~W.~Kuhn. The Hungarian method for the assignment problem. \emph{Naval Research
+Logistics Quarterly} 2:83--97, 1955.
+\bibitem{nx08} A.~Hagberg, D.~Schult, P.~Swart. Exploring network structure, dynamics, and
+function using NetworkX. \emph{Proc.\ SciPy}, 11--15, 2008.
+\end{thebibliography}
+
+\end{document}

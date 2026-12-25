@@ -1,0 +1,505 @@
+% ============================================================
+%  Report - AGT project 2026/27: minimal network security sets
+%  Required content (assignment, "Remarks"): design and modeling choices,
+%  and the implemented solution.
+%  Italian version: Report_AGT_IT.tex. Every change here must be made there too.
+%  Every number comes from ../../progetto/results/ (python esperimenti.py).
+%  Build: sh compila.sh   (both versions -> ../pdf/[CONSEGNA] Report_AGT*.pdf)
+% ============================================================
+\def\lingua{english}
+\input{stile_report}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{\vspace{-1.4cm}Minimal Network Security Sets via Game Theory\\[1mm]
+\large Strategic games, coalitional games and matching with vendors}
+\author{Alfredo Farò}
+\date{Algorithmic Game Theory -- University of Calabria -- Project 2026/2027}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\begin{abstract}
+\noindent
+We look for minimal network security sets with three game-theoretic tools. (1)~A strategic
+game with a local payoff whose pure Nash equilibria are \emph{exactly} the minimal security
+sets; it is an exact potential game, and Best Response Dynamics, Fictitious Play (with inertia)
+and Regret Matching all reach an equilibrium. (2)~A coalitional game with three characteristic
+functions; additivity of the Shapley value gives closed forms on any graph, and the Shapley
+ranking guides a procedure that always returns a minimal set. (3)~A planner assigns the nodes of
+a minimal set to security vendors, maximising the social welfare exactly with unlimited and with
+limited items. All the code works on any NetworkX graph; every claim is checked by 250 automatic
+tests, and the experiments cover regular, Erd\H{o}s--R\'enyi and Barab\'asi--Albert graphs.
+\end{abstract}
+
+% ============================================================
+\section{The problem}
+
+Let $G=(V,E)$ be an undirected graph and $\N(i)$ the neighbours of node $i$, with degree
+$d_i=|\N(i)|$. Following the assignment, a set $S\subseteq V$ is a \textbf{network security set}
+(\NSS) if every node is in $S$ or has all its neighbours in $S$. This is the same as asking that
+\emph{every edge has at least one endpoint in $S$}: if an edge $\{i,j\}$ had both endpoints
+outside $S$, neither $i$ nor $j$ would be protected. A \NSS{} is therefore a \emph{vertex cover}.
+$S$ is \textbf{minimal} if no proper subset of it is a \NSS. One fact is used throughout:
+
+\begin{lemma}\label{lem:superfluous}
+Let $S$ be a \NSS{} and $i\in S$. Then $S\setminus\{i\}$ is a \NSS{} if and only if all
+neighbours of $i$ are in $S$ (we call such an $i$ \textbf{superfluous}). Hence $S$ is minimal
+if and only if every $i\in S$ has at least one neighbour outside $S$.
+\end{lemma}
+\begin{proof}
+Removing $i$ can only uncover the edges incident to $i$, and they stay covered exactly when
+the other endpoint is in $S$. Since a subset of a non-\NSS{} is not a \NSS{} either
+(removing nodes never covers new edges), it is enough to check single removals.
+\end{proof}
+
+\begin{remark}
+\emph{Minimal} (no node can be removed) is not \emph{minimum} (smallest size, the NP-hard
+vertex cover problem). The assignment asks for minimal sets, which can be found in polynomial
+time; the experiments still report the size $|S|$, because among many minimal sets the smaller
+ones are cheaper.
+\end{remark}
+
+\textbf{Implementation.} A Python library in \code{progetto/src/} (NetworkX, NumPy, SciPy):
+\code{grafi.py} (generators, the 20-node 3-regular graph of the assignment, the checks
+\code{is\_security\_set} and \code{is\_minimal}), \code{strategico.py}, \code{coalizionale.py}
+and \code{matching.py}, one module per point. Every function takes any \code{nx.Graph}.
+\code{esperimenti.py} regenerates all tables and figures with fixed seeds in about one minute.
+The experiments use the graph of the assignment and one graph per requested class, with
+$n=100$ and similar mean degree (3--4), so that differences come from the structure and not
+from the density: a random 3-regular graph, an Erd\H{o}s--R\'enyi graph with $p=0.04$ and a
+Barab\'asi--Albert graph with $m=2$.
+
+% ============================================================
+\section{Point 1: a strategic game}
+
+\subsection{The game and its payoffs}
+
+\textbf{Players} are the nodes; \textbf{actions} are $s_i=1$ (join the security set) or
+$s_i=0$ (stay out); $S(s)=\{i:s_i=1\}$. The payoff has two parameters $0<c<\alpha$
+(defaults $c=0.5$, $\alpha=1$):
+\[
+u_i(s)=\begin{cases}
+-c & \text{if } s_i=1,\\[1mm]
+-\alpha\cdot k_i(s) & \text{if } s_i=0,
+\end{cases}
+\qquad k_i(s)=\bigl|\{j\in\N(i): s_j=0\}\bigr|.
+\]
+Joining costs $c$, the price of a guard. A node that stays out pays $\alpha$ for every edge it
+leaves uncovered, that is, for every neighbour that is also out. The payoff is \emph{local}:
+each node only needs to observe its neighbours, which is what makes the self-organisation
+decentralised.
+
+\textbf{Best response.} A node compares $-c$ with $-\alpha k$. If $k\ge1$, then
+$-\alpha k\le-\alpha<-c$ and it joins; if $k=0$, then $0>-c$ and it stays out. In words:
+\emph{join if some neighbour is out, leave if all of them are in}. The best response is always
+unique, because $0<c<\alpha$ excludes ties.
+
+\textbf{Why $0<c<\alpha$.} Both inequalities are needed. With $c\ge\alpha$ a node with a
+single neighbour out weakly prefers to stay out, so on a single edge ``both out'' is an
+equilibrium and the equilibrium does not cover the edge. With $c=0$ a node whose neighbours are
+all in is indifferent, so superfluous nodes can stay and the equilibrium is not minimal. The
+code rejects parameters outside this range, and the tests check that every pair $0<c<\alpha$
+gives the same equilibria.
+
+\subsection{Equilibria are exactly the minimal security sets}
+
+\begin{theorem}\label{thm:pne}
+A profile $s$ is a pure Nash equilibrium if and only if $S(s)$ is a minimal \NSS.
+\end{theorem}
+\begin{proof}
+($\Rightarrow$) In a \PNE{} every node out of $S$ has all its neighbours in $S$ (otherwise
+its best response would be to join), so no edge has both endpoints out and $S$ is a \NSS.
+Every node in $S$ has a neighbour out (otherwise it would leave), so by
+Lemma~\ref{lem:superfluous} no node is superfluous and $S$ is minimal.
+($\Leftarrow$) If $S$ is a minimal \NSS, a node out of $S$ has all neighbours in $S$ (its edges
+are covered), so its best response is $0$; a node in $S$ is not superfluous, so it has a
+neighbour out and its best response is $1$. Nobody wants to deviate.
+\end{proof}
+
+\textbf{Existence: an exact potential game.} Let
+\[
+\Phi(s)=-c\,|S(s)|-\alpha\cdot\bigl|\{\{i,j\}\in E: s_i=s_j=0\}\bigr|.
+\]
+If node $i$ switches from $0$ to $1$, its payoff changes by $\alpha k_i-c$, and $\Phi$ changes
+by the same amount ($-c$ for the new guard, $+\alpha k_i$ for the $k_i$ edges now covered). The
+game is therefore an exact potential game (Monderer and Shapley, 1996): the maximum of $\Phi$
+over the finite set of profiles is a \PNE, so a \PNE{} (hence a minimal \NSS) always exists.
+Moreover, every best-response move raises $\Phi$ by at least $\min(c,\alpha-c)>0$, and $\Phi$
+lies in $[-cn-\alpha|E|,0]$, so best response dynamics stops after at most
+$(cn+\alpha|E|)/\min(c,\alpha-c)$ moves ($n+2|E|$ with the defaults).
+
+\textbf{Verification.} The tests enumerate all $2^n$ profiles of nine small graphs (path, cycle,
+star, complete, Petersen, a graph without edges, and small ER, BA and regular graphs) and check
+that the \PNE{} are exactly the minimal \NSS, for several pairs $(c,\alpha)$. They also check the
+potential property move by move.
+
+\subsection{Three algorithms to find an equilibrium}
+
+The assignment names Best Response Dynamics, Fictitious Play and Regret Matching. All three start,
+as in the assignment figure, from the profile where nobody is in, and return the final profile
+and the set after each iteration.
+
+\begin{itemize}
+\item \textbf{Best Response Dynamics (\BRD).} Asynchronous: one iteration is a pass over the nodes
+in a random order (reshuffled at every pass), and each node switches to its best response. It
+stops after a pass with no change, which is by definition a \PNE. Starting from nobody in, the
+first pass already produces a \NSS{} (nobody leaves during it, and a node either joins or finds
+all its neighbours already in), and the second removes the superfluous nodes.
+
+\item \textbf{Fictitious Play (FP), with inertia.} Each node believes that neighbour $j$ plays $1$
+with the empirical frequency $q_j$ of its past actions. Since the payoff is linear in the
+neighbours' actions, the expected cost of staying out is $\alpha\sum_{j\in\N(i)}(1-q_j)$ and the
+best response to the beliefs is to join if and only if this exceeds $c$. \emph{Design choice:}
+in plain simultaneous FP all nodes move together and on many graphs they all join and all leave
+at the same time forever; in our trials only 10 runs out of 70 converged. We therefore use FP
+with inertia (Marden, Arslan and Shamma, 2009): at each round every node keeps its previous
+action with probability $0.5$. The randomness breaks the symmetry, and convergence to a pure
+equilibrium is proven for potential games.
+
+\item \textbf{Regret Matching (RM)} (Hart and Mas-Colell, 2000). $D_i[k]$ accumulates, over the
+rounds in which $i$ played $k$, the gain it would have had by playing the other action. At round
+$t$ a node playing $k$ switches with probability $\max(D_i[k],0)/(\mu t)$, with
+$\mu=2(\alpha d_{\max}+c)$, larger than any payoff difference, so that the probability never
+exceeds $1/2$.
+\end{itemize}
+
+\textbf{Exact stopping rules.} We do not stop after ``$N$ rounds without changes''. FP stops when
+the profile is a \PNE{} and every node \emph{strictly} prefers its current action given its
+beliefs: from then on everybody keeps playing it, and the updated beliefs only move towards the
+current profile, which keeps the strict preferences. RM stops when the profile is a \PNE{} and no
+node has a positive regret for its action: in a strict \PNE{} every round adds a negative amount
+to $D_i[s_i]$, so nobody will ever switch again. In both cases the algorithm stops in a state it
+can no longer leave, and that state is a \PNE, i.e.\ a minimal \NSS{} by Theorem~\ref{thm:pne}.
+
+\subsection{Experiments}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.95\linewidth]{brd_traccia.png}
+\caption{\BRD{} on the graph of the assignment (seed 0), drawn as in the assignment figure: the
+first pass covers every edge with 15 nodes, the second removes the superfluous ones and leaves a
+minimal set of 13 nodes.}
+\label{fig:brd}
+\end{figure}
+
+\begin{table}[!htb]
+\centering
+\caption{The three algorithms of point 1: mean number of iterations and mean size of the
+minimal set over 20 seeds per cell (\code{results/strategico\_confronto.md}).}
+\label{tab:strategic}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\BRD} & \multicolumn{2}{c}{Fictitious Play} & \multicolumn{2}{c}{Regret Matching}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Graph & iter. & $|S|$ & iter. & $|S|$ & iter. & $|S|$\\
+\midrule
+Assignment ($n=20$, 3-regular) & 1.9 & 12.9 & 16.0 & 12.8 & 103 & 12.8\\
+Regular ($d=3$, $n=100$) & 2.0 & 63.0 & 23.1 & 61.9 & 241 & 62.3\\
+Erd\H{o}s--R\'enyi ($p=0.04$) & 2.0 & 59.0 & 29.7 & 55.4 & 591 & 56.2\\
+Barab\'asi--Albert ($m=2$) & 2.0 & 50.5 & 23.9 & \textbf{44.8} & 719 & 45.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:brd} reproduces the run of the assignment figure, and Table~\ref{tab:strategic}
+compares the three algorithms (20 seeds for each graph and algorithm, 240 runs).
+\begin{itemize}
+\item \textbf{All 240 runs converge}, always to a minimal \NSS, as the theory predicts.
+\item \textbf{\BRD{} is by far the fastest}: two passes on every graph (well below the bound
+above), against tens of rounds for FP and hundreds for RM, whose switching probability decays
+as $1/t$.
+\item \textbf{FP and RM find smaller sets}, especially on irregular graphs: $-6\%$ on
+Erd\H{o}s--R\'enyi and $-11\%$ on Barab\'asi--Albert. Figure~\ref{fig:conv} explains why. FP and
+RM first fill the network (FP reaches 90--97 nodes out of 100) and then prune it, and the
+pruning keeps the hubs, which cover many edges, while the leaves leave. \BRD{} instead lets the
+nodes join in random order, so many low-degree nodes enter in the first pass and stay.
+\item \textbf{There are many equilibria}: with 20 seeds each algorithm finds 19--20 different
+minimal sets on every graph. The game does not select an equilibrium; the dynamics do.
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.7\linewidth]{strategico_convergenza.png}
+\caption{One run of each algorithm (seed 0): uncovered edges (left) and $|S|$ (right) against
+the iteration, logarithmic axis. FP and RM first fill, then prune.}
+\label{fig:conv}
+\end{figure}
+
+% ============================================================
+\section{Point 2: a coalitional game}
+
+\subsection{The game and three characteristic functions}
+
+\textbf{Players} are the nodes and a \textbf{coalition} $C\subseteq V$ is a candidate security
+set. The assignment asks for a characteristic function that says whether $C$ is a \NSS{} or how
+far it is from being one; we explore three (code names in brackets):
+\begin{itemize}
+\item $\vcov(C)=1$ if $C$ is a \NSS, else $0$ (\code{v\_copertura}): a simple game that answers
+``is it a \NSS?''. $\varphi_i$ is the probability that $i$ is the node that completes the cover
+when the nodes arrive in random order.
+\item $\vedges(C)$ = number of edges with an endpoint in $C$ (\code{v\_archi}); $|E|-\vedges(C)$
+is the number of uncovered edges, a measure of ``how far''.
+\item $\vprot(C)$ = number of nodes protected in the sense of the assignment, i.e.\ in $C$ or with
+all neighbours in $C$ (\code{v\_protetti}); $|V|-\vprot(C)$ counts the unprotected nodes.
+\end{itemize}
+All three are monotone and reach their maximum ($1$, $|E|$, $|V|$) \emph{exactly} on the
+security sets; the tests check this on every coalition of six small graphs. The two graded
+functions give partial credit to coalitions that are close to a cover, which is what makes the
+Shapley value informative on large graphs.
+
+\subsection{Additivity gives closed forms on any graph}
+
+As the assignment suggests, we exploit additivity: $\varphi(v+w)=\varphi(v)+\varphi(w)$.
+\begin{itemize}
+\item $\vedges=\sum_{e\in E}v_e$, where $v_e(C)=1$ if $C$ contains an endpoint of $e$. In the
+game $v_e$ the two endpoints are symmetric and the other nodes are null players, so each endpoint
+gets $1/2$. Summing over the edges incident to $i$:
+\[\varphi_i(\vedges)=\frac{d_i}{2}.\]
+\item $\vprot=\sum_{j\in V}v_j$, where $v_j(C)=1$ if $j\in C$ or $\N(j)\subseteq C$. In a random
+order, $j$ is pivotal unless all its neighbours arrived before it, i.e.\ with probability
+$d_j/(d_j+1)$. A neighbour $i$ of $j$ is pivotal when it completes $\N(j)$ before $j$ arrives:
+$j$ must be last and $i$ second to last among the $d_j+1$ nodes of $\{j\}\cup\N(j)$, which has
+probability $1/(d_j(d_j+1))$. Summing over the games in which $i$ appears:
+\[\varphi_i(\vprot)=\frac{d_i}{d_i+1}+\sum_{j\in\N(i)}\frac{1}{d_j(d_j+1)}.\]
+\item $\vcov$ has no closed form: whether $i$ completes the cover depends on the whole graph.
+\end{itemize}
+The two formulas are \emph{local} (they only need the degrees of $i$ and of its neighbours) and
+cost $O(n+|E|)$. The function \code{somma} builds any linear combination of characteristic
+functions, and the tests check that its Shapley value is the sum of the Shapley values.
+
+\subsection{Computing the Shapley value}
+
+\begin{itemize}
+\item \textbf{Exact}, from the definition
+\[\varphi_i=\sum_{C\subseteq V\setminus\{i\}}\frac{|C|!\,(n-|C|-1)!}{n!}\bigl(v(C\cup\{i\})-v(C)\bigr).\]
+We evaluate $v$ once on all $2^n$
+coalitions, encoded as bit masks and processed in bulk with NumPy, and then accumulate the
+weighted marginal contributions. On the graph of the assignment ($2^{20}\approx10^6$
+coalitions) this takes about 1\,s; we allow up to 22 nodes.
+\item \textbf{Monte Carlo}: the mean marginal contribution over $N$ random orders. It is
+unbiased, and by Popoviciu's inequality its standard deviation is at most $R_i/(2\sqrt N)$,
+where $R_i$ is the range of the marginal contributions of $i$ (for $\vcov$, $R_i=1$). Each sample costs $O(n+|E|)$, because the marginal contributions of the three
+functions are updated incrementally as nodes arrive.
+\end{itemize}
+The tests check the exact computation against the definition on all permutations, the closed
+forms against the exact values, efficiency ($\sum_i\varphi_i=v(V)$), and that the Monte Carlo
+estimates fall within $4\sigma$ and their error decreases with $N$. As expected, the error of
+Monte Carlo decreases as $1/\sqrt N$ for all three functions
+(\code{figure/coalizionale\_monte\_carlo.png}).
+
+\subsection{From the Shapley value to a minimal security set}
+
+The assignment asks to use the Shapley value to obtain a minimal \NSS. Our procedure
+(\code{minimal\_set\_da\_shapley}) has two phases:
+\begin{enumerate}
+\item \textbf{Construction}: scan the nodes by decreasing $\varphi$ and add a node if it covers at
+least one edge that is still uncovered; stop when all edges are covered. The result is a \NSS,
+because any uncovered edge would be covered by its first endpoint in the scan.
+\item \textbf{Pruning}: scan the chosen nodes by increasing $\varphi$ and remove every
+superfluous node (Lemma~\ref{lem:superfluous}).
+\end{enumerate}
+One pruning pass is enough. Removing only superfluous nodes keeps the set a \NSS, and a node
+that was kept has a neighbour outside the set, which stays outside, so the node stays necessary.
+The output is therefore \textbf{always a minimal \NSS{} and, by Theorem~\ref{thm:pne}, also a
+\PNE{} of point 1}: the coalitional approach selects one of the strategic equilibria, the one
+favoured by the ranking. Ties in $\varphi$ are broken by the order of the nodes, so the result is
+reproducible.
+
+\subsection{Experiments}
+
+\textbf{The graph of the assignment} (Figure~\ref{fig:shapley}) is 3-regular, so both closed
+forms are constant: $d/2=1.5$ and $d/(d+1)+d\cdot\frac{1}{d(d+1)}=1$ for every node. The exact
+$\vcov$ values also differ very little (from 0.0487 to 0.0511). The highest belong to the nodes
+of the three triangles 7--14--2, 0--12--19 and 10--13--15, because a \NSS{} must contain at
+least two vertices of every triangle, which makes them more often pivotal. With differences of
+this size even $10^4$ Monte Carlo samples (error 0.0018) cannot rank the nodes reliably. All
+three functions lead to a minimal set of 13 nodes.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\linewidth]{coalizionale_traccia.png}
+\caption{Exact Shapley values on the graph of the assignment (top) and the minimal sets they
+produce (bottom), for $\vcov$, $\vedges$ and $\vprot$ (from left to right).}
+\label{fig:shapley}
+\end{figure}
+
+\begin{table}[!htb]
+\centering
+\caption{Mean size of the minimal set: coalitional against strategic approach. Closed forms are
+deterministic (one run); $\vcov$ uses Monte Carlo with 1000 samples, and the random-order
+reference runs the same procedure with random $\varphi$ (20 seeds where there is randomness;
+\code{results/coalizionale\_confronto.md}).}
+\label{tab:coal}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Shapley} & & \multicolumn{3}{c}{Point 1}\\
+\cmidrule(lr){2-3}\cmidrule(l){5-7}
+Graph & formulas & $\vcov$ (MC) & random order & \BRD & FP & RM\\
+\midrule
+Assignment ($n=20$) & 13.0 & 13.2 & 12.8 & 12.9 & 12.8 & 12.8\\
+Regular ($d=3$) & 62.0 & 62.4 & 63.6 & 63.0 & 61.9 & 62.3\\
+Erd\H{o}s--R\'enyi & 55.0 & \textbf{54.7} & 59.5 & 59.0 & 55.4 & 56.2\\
+Barab\'asi--Albert & 45.0 & \textbf{44.5} & 50.5 & 50.5 & 44.8 & 45.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Strategic against coalitional} (Table~\ref{tab:coal}).
+\begin{itemize}
+\item On \textbf{irregular graphs the Shapley value really helps}: on Erd\H{o}s--R\'enyi and
+Barab\'asi--Albert the Shapley-guided sets (55 and 45 with the closed forms, 54.7 and 44.5 with
+$\vcov$) are as small as those of the best strategic algorithm (FP) and much smaller than the
+random-order reference (59.5 and 50.5). The ranking puts the high-degree nodes first, which cover
+many edges and leave the leaves outside.
+\item \BRD{} from ``nobody in'' behaves exactly like the random-order reference (50.5 against
+50.5 on Barab\'asi--Albert): its first pass is in fact a construction in random order.
+\item On \textbf{regular graphs the Shapley value carries no information}: all nodes look alike and
+the result is no better than a random order.
+\item \textbf{Cost}: the closed forms take 0.3\,ms on 100 nodes and are deterministic; $\vcov$ by
+Monte Carlo takes about 130\,ms for almost the same quality. $\vedges$ and $\vprot$ select the
+same set on three graphs out of four (Jaccard similarity 0.96 on Erd\H{o}s--R\'enyi).
+\item \textbf{Conceptually}, the strategic approach is decentralised and has many equilibria
+(19--20 different sets over 20 seeds), while the coalitional one is a central ranking that
+selects a single, reproducible equilibrium.
+\end{itemize}
+
+% ============================================================
+\section{Point 3: assigning the nodes to security vendors}
+
+\subsection{Model and utility}
+
+\textbf{Players.} The nodes of a minimal \NSS{} found in point~1 (\BRD, seed 0), since the
+assignment starts from ``now that you found at least one minimal \NSS''. \textbf{Data}, random
+as required and generated with a seed: every player $i$ has a budget $b_i\in\{1,\dots,100\}$;
+every vendor $k$ sells one service with price $p_k\in\{1,\dots,100\}$ and security level
+$\ell_k\in\{1,\dots,10\}$. The assignment fixes neither the number of vendors nor their stock: we
+use 5 vendors, and in the limited case either random capacities $c_k\in[1,\lceil|S|/5\rceil]$ or
+equal capacities. A vendor with $p_k>b_i$ is \textbf{incompatible} with $i$.
+
+\textbf{Utility} of a compatible pair, with $\lambda=0.5$:
+\[
+u_{ik}=\lambda\,\frac{\ell_k}{10}+(1-\lambda)\Bigl(1-\frac{p_k}{b_i}\Bigr)\qquad(p_k\le b_i),
+\]
+and $0$ for an unmatched player. The design choices are the following.
+\begin{itemize}
+\item \textbf{Both terms lie in $[0,1]$}: $\ell_k/10$ measures security, and $1-p_k/b_i$ is the
+fraction of budget left after buying. $\lambda$ sets their relative weight; with $0.5$ they count
+the same.
+\item \textbf{The price is relative to the budget}: the same price weighs more on a small budget,
+which is the natural reading of ``consider the price with respect to the budget''.
+\item \textbf{Every compatible pair has $u_{ik}\ge\lambda/10>0$}: being matched is always better
+than staying out, so a player stays unmatched only when it cannot afford any vendor or when the
+stock is exhausted.
+\end{itemize}
+
+\subsection{Maximising the social welfare}
+
+The planner maximises $W=\sum_i u_{i,a(i)}$ over the feasible assignments $a$.
+
+\textbf{Case 1, unlimited items.} Players do not compete, so $W$ is a sum of independent terms
+and the optimum gives each player its best compatible vendor ($O(|S|\cdot K)$). A player is
+unmatched only if $b_i<\min_k p_k$.
+
+\textbf{Case 2, limited items.} Vendor $k$ has $c_k$ items, and the problem is a maximum-weight
+bipartite $b$-matching. We reduce it exactly to an assignment problem: vendor $k$ becomes $c_k$
+identical slots, every player gets a private ``unmatched'' slot with utility 0, and incompatible
+pairs get a prohibitive negative value (never chosen, since the unmatched slot is always
+available). \code{scipy.optimize.linear\_sum\_assignment} (Hungarian algorithm) solves the
+resulting $|S|\times(\sum_k c_k+|S|)$ problem exactly. A player can now be unmatched for two
+reasons, \emph{budget} or \emph{capacity}, and the code reports which one.
+
+\textbf{Reference.} A greedy baseline in which players, in random order, take the best vendor
+still available measures what the central planner adds. The tests compare both cases with brute
+force on eight small instances, and check the relations between them: limited $\le$ unlimited,
+greedy $\le$ optimum, abundant capacity $=$ case 1.
+
+\subsection{Experiments}
+
+\textbf{Graph of the assignment} (13 players, 5 vendors; \code{figure/matching\_traccia.png}).
+With unlimited items 12 players out of 13 choose the same vendor (price 18, level 10) and the
+welfare is 9.83; one player is unmatched because of its budget (6, below every price). With 2
+items per vendor (10 items) the welfare drops to 4.87 and 4 players are unmatched: the one with
+budget 6, and three with budgets 28, 34 and 39 who cannot afford the vendors still in stock. One
+item stays unsold, because only one player can afford the vendor priced 97.
+
+\textbf{Averages over 20 instances per graph class} (\code{results/matching\_confronto.md}):
+the greedy order reaches 88--91\% of the optimal welfare. The players excluded for capacity have
+a mean budget of 28--36, against 71--76 for the matched ones.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth]{matching_capacita.png}
+\caption{Welfare (as a percentage of case 1) and unmatched players when every vendor has the
+same number of items, as a function of the total items per player; mean over 20 instances and
+the four graph classes.}
+\label{fig:capacity}
+\end{figure}
+
+\textbf{Welfare and scarcity} (Figure~\ref{fig:capacity}). With as many items as 10\% of the
+players the welfare is 19\% of case 1; with as many items as players it is 70\%. Even with
+150\% it stays at 81\%. With unlimited items most players buy the \emph{same} cheap and secure
+vendor; when its stock runs out, the players with a small budget cannot afford the others. About
+16\% of the players are unmatched because of their budget, whatever the capacity.
+
+\textbf{Discussion.} Maximising the \emph{sum} of these utilities favours the players with a large
+budget: they gain more from every vendor and can afford more vendors, so when the stock is scarce
+the planner serves them first. This is the classic efficiency--equity trade-off, and it suggests
+the extensions below. The graph itself enters point~3 only through the number of players $|S|$.
+
+% ============================================================
+\section{Reproducibility}
+
+\begin{itemize}
+\item \code{pip install -r requirements.txt} (pinned versions; tested with Python 3.13), then
+\code{python esperimenti.py} regenerates \code{results/} and \code{figure/} with fixed seeds
+(about one minute).
+\item \code{pytest}: 250 tests. Besides the checks already mentioned, they cover the definitions
+of \NSS{} and minimality on all subsets of small graphs, the convergence of the three algorithms
+on 11 graphs $\times$ 5 seeds, reproducibility with a seed, and edge cases (graphs without edges,
+isolated nodes, a start from an equilibrium).
+\item All the code is commented in Italian; every design choice in this report is explained
+again in the docstring of the corresponding function.
+\end{itemize}
+
+% ============================================================
+\section{Conclusions and extensions}
+
+\textbf{Strategic game}: a local payoff with $0<c<\alpha$ makes the minimal security sets
+\emph{exactly} the pure Nash equilibria. Being a potential game, it always has an equilibrium
+and all three dynamics reach one. \BRD{} is the fastest, FP and RM find the smallest sets.
+\textbf{Coalitional game}: additivity turns the Shapley value of two natural characteristic
+functions into local closed forms. The Shapley ranking yields a minimal set, hence an
+equilibrium, as good as the best dynamics on irregular graphs, but it is uninformative on
+regular graphs. \textbf{Matching}: the welfare-optimal assignment is computed exactly in both
+cases, and scarcity mostly hurts the players with a small budget.
+
+\textbf{Possible extensions.} Node-dependent costs $c_i$ (a weighted security set; the potential
+argument still works); fairness-oriented objectives such as the minimum utility or the Nash
+welfare instead of the sum; vendors with their own preferences, comparing stable matchings
+(Gale--Shapley) with the welfare optimum; strategic vendors setting their prices (auctions,
+VCG); larger real-world networks.
+
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}
+\bibitem{ms96} D.~Monderer, L.~S.~Shapley. Potential games. \emph{Games and Economic Behavior}
+14:124--143, 1996.
+\bibitem{hm00} S.~Hart, A.~Mas-Colell. A simple adaptive procedure leading to correlated
+equilibrium. \emph{Econometrica} 68(5):1127--1150, 2000.
+\bibitem{mas09} J.~R.~Marden, G.~Arslan, J.~S.~Shamma. Joint strategy fictitious play with inertia
+for potential games. \emph{IEEE Transactions on Automatic Control} 54(2):208--220, 2009.
+\bibitem{sh53} L.~S.~Shapley. A value for $n$-person games. In \emph{Contributions to the Theory
+of Games II}, 307--317, 1953.
+\bibitem{cgt09} J.~Castro, D.~G\'omez, J.~Tejada. Polynomial calculation of the Shapley value
+based on sampling. \emph{Computers \& Operations Research} 36(5):1726--1730, 2009.
+\bibitem{ku55} H.~W.~Kuhn. The Hungarian method for the assignment problem. \emph{Naval Research
+Logistics Quarterly} 2:83--97, 1955.
+\bibitem{nx08} A.~Hagberg, D.~Schult, P.~Swart. Exploring network structure, dynamics, and
+function using NetworkX. \emph{Proc.\ SciPy}, 11--15, 2008.
+\end{thebibliography}
+
+\end{document}

@@ -1,9 +1,9 @@
 # Stato dei compiti: progetto d'esame AGT 2026/27
 
-Ultimo aggiornamento: 25 dicembre 2026. Punti 1, 2 e 3 completi (codice, 250 test, esperimenti, slide EN+IT). Restano report, revisione delle slide e zip.
+Ultimo aggiornamento: 26 dicembre 2026. Punti 1, 2 e 3 completi (codice, 250 test, esperimenti, slide EN+IT). Report scritto in inglese e italiano (9 pagine). Restano la revisione di report e slide, la prova cronometrata e lo zip.
 Legenda: ✅ fatto · 🟡 in parte · ⬜ da fare.
 
-**Scadenza: consegna il 3 gennaio 2027.** Piano: report 26-29/12, revisione slide e prova 30-31/12, zip 1/1, margine 2/1 (`pianificazione.gan`).
+**Scadenza: consegna il 3 gennaio 2027.** Piano: report scritto il 26/12, 27-28/12 di margine, revisione del report 29/12, revisione delle slide e prova 30-31/12, zip 1/1, margine 2/1 (`pianificazione.gan`).
 **Traccia:** `documentazione/pdf/traccia-progetto.pdf` (traduzione evidenziata), `documentazione/pdf/traccia-metafora.pdf` (spiegata con una metafora).
 **Regola:** a fine di ogni lavoro si aggiorna questo file, si mostra la tabella all'utente e si fa il push.
 
@@ -17,7 +17,7 @@ Una riga per ogni consegna della traccia (le frasi con lo sfondo giallo nella tr
 | S1 | *Definire un gioco* in cui i nodi sono i giocatori e i PNE sono i minimal NSS | Azioni 0/1. Dimostrato PNE ⇔ minimal NSS e verificato per forza bruta su 9 grafi | `src/strategico.py` (docstring), `tests/test_strategico.py` | ✅ |
 | S2 | *Definire una struttura dei payoff* che porti ad auto-organizzarsi | Entrare costa c, restare fuori costa α per ogni vicino fuori, con 0 < c < α. È un exact potential game | `src/strategico.py` | ✅ |
 | S3 | *Trovare un Pure Nash Equilibrium* | Esiste sempre (massimo del potenziale). Lo trovano BRD, Fictitious Play e Regret Matching, gli algoritmi nominati dalla traccia: 240 convergenze su 240. Il FP classico oscilla, quindi si usa il FP con inerzia | `src/strategico.py`, `figure/brd_traccia.png` | ✅ |
-| S4 | *Valutate di confrontare* i tre algoritmi e i loro output (suggerito dalla traccia) | Tabella con 20 seed su 4 classi di grafi. La BRD è la più veloce; FP e RM trovano insiemi più piccoli (−11% su BA) | `results/strategico_confronto.md`, `figure/strategico_*.png` | ✅ (discussione da scrivere nel report) |
+| S4 | *Valutate di confrontare* i tre algoritmi e i loro output (suggerito dalla traccia) | Tabella con 20 seed su 4 classi di grafi. La BRD è la più veloce; FP e RM trovano insiemi più piccoli (−11% su BA) | `results/strategico_confronto.md`, `figure/strategico_*.png`, report §2.4 | ✅ |
 
 ## Punto 2: gioco coalizionale (`progetto/src/coalizionale.py`)
 
@@ -28,7 +28,7 @@ Una riga per ogni consegna della traccia (le frasi con lo sfondo giallo nella tr
 | C3 | *Esplorare diverse characteristic function*, ricordando che lo Shapley value è additivo | Tre funzioni; per additività formule chiuse esatte per `v_archi` (d/2) e `v_protetti`; `somma()` per le combinazioni, additività testata | `src/coalizionale.py` (docstring), `tests/test_coalizionale.py` | ✅ |
 | C4 | *Calcolare lo Shapley value* o una sua approssimazione con Monte Carlo sampling | Esatto su 2^n coalizioni (traccia: 2^20 in ~1 s), formule chiuse, Monte Carlo con errore ∝ 1/√N; tutto verificato contro la definizione | `results/coalizionale_traccia.md`, `figure/coalizionale_monte_carlo.png` | ✅ |
 | C5 | *Usare lo Shapley value per ottenere un minimal NSS* | Costruzione per φ decrescente + potatura per φ crescente: sempre minimale, quindi anche un PNE del punto 1 | `minimal_set_da_shapley`, `figure/coalizionale_traccia.png` | ✅ |
-| C6 | *Confrontare approcci e soluzioni* strategici e coalizionali | 4 classi di grafi: su ER e BA lo Shapley value dà insiemi come il FP (55, 45), molto più piccoli di BRD e ordine casuale; sui grafi regolari non porta informazione | `results/coalizionale_confronto.md`, `figure/coalizionale_confronto.png` | ✅ (discussione da scrivere nel report) |
+| C6 | *Confrontare approcci e soluzioni* strategici e coalizionali | 4 classi di grafi: su ER e BA lo Shapley value dà insiemi come il FP (55, 45), molto più piccoli di BRD e ordine casuale; sui grafi regolari non porta informazione | `results/coalizionale_confronto.md`, `figure/coalizionale_confronto.png`, report §3.5 | ✅ |
 
 ## Punto 3: assegnazione ai vendor (`progetto/src/matching.py`)
 
@@ -48,7 +48,7 @@ Nota (non è una consegna): nei casi M4-M5 la traccia ammette agenti unmatched, 
 |---|---|---|---|---|
 | R1 | Codice che funziona su *qualsiasi* grafo NetworkX | Tutti e tre i punti prendono un nx.Graph qualsiasi; 250 test | `progetto/src/`, `progetto/tests/` | ✅ |
 | R2 | *Provare su diverse classi di reti*: regolari, Erdős-Rényi, Barabási-Albert | Punti 1, 2 e 3 su traccia, regolare, ER e BA (20 seed) | `esperimenti.py`, `results/` | ✅ |
-| R3 | *Preparare un report* con scelte di design e modellazione e soluzione implementata | Materiale pronto (dimostrazioni nelle docstring, risultati e osservazioni nel diario, step 13, 17, 18). Stesura 26-28/12, revisione 29/12 | `Report.pdf` (da creare) | ⬜ |
+| R3 | *Preparare un report* con scelte di design e modellazione e soluzione implementata | Scritto in inglese e italiano, stesso contenuto (9 pagine, 0 overfull): problema, i tre punti con scelte di design, dimostrazioni, algoritmi ed esperimenti, riproducibilità, conclusioni ed estensioni. Manca la revisione (29/12) | `documentazione/report/`, `documentazione/pdf/[CONSEGNA] Report_AGT*.pdf` | 🟡 |
 | R4 | *Presentazione di 10 minuti*: problema, modellazione, soluzioni con esperimenti, estensioni | Deck beamer Madrid completo in inglese e italiano (14 slide, 0 overfull): problema, tre punti, conclusioni ed estensioni. Mancano revisione (30/12) e prova cronometrata (31/12) | `documentazione/slide/`, `documentazione/pdf/[CONSEGNA] Slide_AGT*.pdf` | 🟡 |
 
 ## Fuori dalla traccia: consegna ed extra
@@ -57,5 +57,5 @@ Nota (non è una consegna): nei casi M4-M5 la traccia ammette agenti unmatched, 
 |---|---|---|---|
 | X1 | Data di consegna e Gantt | **3 gennaio 2027** (comunicata il 25/12); Gantt ripianificato: report 26-29/12, slide 30-31/12, zip 1/1, margine 2/1 | ✅ |
 | X2 | Interfaccia Streamlit (extra scelto dall'utente; solo a fine progetto) | Scelta del grafo, verifica di un insieme, punto 1 con slider | 🟡 |
-| X3 | Lingua delle slide | Deciso il 25/12: inglese e italiano, stesse slide, aggiornate sempre insieme (come CCN+). Lingua del report ancora da decidere | 🟡 |
+| X3 | Lingua di slide e report | Slide: inglese e italiano (deciso il 25/12). Report: scritto anch'esso in inglese e italiano, come le slide (26/12, scelta di Claude da confermare). Quale consegnare si decide con lo zip | 🟡 |
 | X4 | Zip di consegna `Alfredo_Faro_AGT_Project.zip` | Struttura proposta nel diario (step 7) | ⬜ |
