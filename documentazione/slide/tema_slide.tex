@@ -1,0 +1,25 @@
+% ============================================================
+%  Tema beamer - Progetto AGT 2026/27
+%  Stesso stile delle slide dei progetti NAI: Beamer Madrid, colori di default.
+%  Va caricato DOPO stile_comune.tex: ridefinisce i riquadri come blocchi.
+% ============================================================
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize/enumerate body begin}{\setlength{\itemsep}{0.25ex}}
+\setbeamertemplate{itemize/enumerate subbody begin}{\setlength{\itemsep}{0pt}}
+
+% ---------- Riquadri come blocchi di beamer ----------
+% defbox/panel -> block (blu), exbox -> exampleblock (verde),
+% warnbox/todo -> alertblock (rosso). I titoli dipendono dalla lingua.
+\RenewDocumentEnvironment{defbox}{O{}}
+  {\begin{block}{\titolodef\ifx&#1&\else: #1\fi}\small}{\end{block}}
+\RenewDocumentEnvironment{exbox}{O{}}
+  {\begin{exampleblock}{\titoloes\ifx&#1&\else: #1\fi}\small}{\end{exampleblock}}
+\RenewDocumentEnvironment{warnbox}{O{}}
+  {\begin{alertblock}{\titoloatt\ifx&#1&\else: #1\fi}\small}{\end{alertblock}}
+\RenewDocumentEnvironment{panel}{m}
+  {\begin{block}{#1}\small}{\end{block}}
+% Segnaposto delle parti non ancora fatte (punti 2-3): si tolgono prima della consegna
+\RenewDocumentEnvironment{todo}{O{\titolotodo}}
+  {\begin{alertblock}{#1}\small}{\end{alertblock}}

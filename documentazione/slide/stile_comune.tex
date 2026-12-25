@@ -1,0 +1,34 @@
+% ============================================================
+%  Stile comune delle slide - Progetto AGT 2026/27
+%  Ripreso dalle slide dei progetti NAI (Desktop\Neuro\Project2_CCN+).
+%  La lingua (babel) e i titoli dei riquadri si scelgono nel file della
+%  singola versione, prima di \input{stile_comune}:
+%     \def\lingua{english}  oppure  \def\lingua{italian}
+%     \def\titolodef{...} \def\titoloes{...} \def\titoloatt{...} \def\titolotodo{...}
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[\lingua]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+
+% Le figure vengono dal codice del progetto (python esperimenti.py)
+\graphicspath{{../../progetto/figure/}}
+
+% ---------- Box (ridefiniti come blocchi beamer in tema_slide.tex) ----------
+\newtcolorbox{defbox}[1][]{}
+\newtcolorbox{exbox}[1][]{}
+\newtcolorbox{warnbox}[1][]{}
+\newtcolorbox{panel}[1]{}
+\newtcolorbox{todo}[1][]{}
+
+% ---------- Comandi utili ----------
+\newcommand{\NSS}{\textsc{nss}}                 % network security set
+\newcommand{\PNE}{\textsc{pne}}                 % pure Nash equilibrium
+\newcommand{\BRD}{\textsc{brd}}
+\newcommand{\N}{\mathcal{N}}                    % vicini: \N(i)
+\newcommand{\source}[1]{\par\vfill{\tiny\color{gray}#1}}

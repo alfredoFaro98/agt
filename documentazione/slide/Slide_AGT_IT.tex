@@ -1,0 +1,238 @@
+% ============================================================
+%  Slide - Progetto AGT 2026/27: minimal network security set
+%  Versione italiana di Slide_AGT.tex: traduzione fedele, stesse slide,
+%  stesse figure (con testi in inglese). Ogni modifica a una versione va
+%  fatta anche nell'altra, nello stesso momento.
+%  Compilazione: sh compila.sh   (entrambe -> ../pdf/[CONSEGNA] Slide_AGT*.pdf)
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\def\lingua{italian}
+\def\titolodef{Definizione}
+\def\titoloes{Esempio}
+\def\titoloatt{Attenzione}
+\def\titolotodo{Da fare}
+\input{stile_comune}
+\input{tema_slide}
+
+\title[Minimal network security set]{Minimal Network Security Set\\con la teoria dei giochi}
+\subtitle{Giochi strategici, giochi coalizionali e matching con i vendor}
+\author{Alfredo Farò}
+\institute[Unical]{Algorithmic Game Theory -- Università della Calabria -- Progetto 2026/2027}
+\date{Gennaio 2027}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{Indice}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{enumerate}
+\item Il problema
+\item Gioco strategico: i nodi si auto-organizzano
+\item Gioco coalizionale: lo Shapley value
+\item Assegnare i nodi ai vendor di sicurezza
+\item Conclusioni ed estensioni
+\end{enumerate}
+\column{0.48\textwidth}
+\begin{panel}{Lavoro svolto}
+\begin{itemize}
+\item Libreria Python su \textbf{qualsiasi grafo NetworkX}
+\item Provata su grafi regolari, di Erd\H{o}s--R\'enyi e di Barab\'asi--Albert
+\item Ogni affermazione controllata da test automatici (forza bruta sui grafi piccoli)
+\end{itemize}
+\end{panel}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Il problema}
+\begin{frame}{1. Network security set}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{defbox}[network security set (\NSS)]
+$S\subseteq V$ tale che ogni nodo è in $S$ oppure \emph{tutti} i suoi vicini sono in $S$.\\[1mm]
+Equivalente: ogni arco ha almeno un estremo in $S$ (un \textbf{vertex cover}).
+\end{defbox}
+\begin{defbox}[\NSS{} minimale]
+$S$ è un \NSS{} e $S\setminus\{i\}$ non è un \NSS{}, per ogni $i\in S$.\\[1mm]
+Fatto utile: $i\in S$ è \textbf{superfluo} $\iff$ tutti i vicini di $i$ sono in $S$.
+\end{defbox}
+\begin{warnbox}[minimale $\neq$ minimo]
+\emph{Minimale}: non si può togliere nessun nodo. \emph{Minimo}: il più piccolo (NP-hard).
+La traccia chiede insiemi minimali.
+\end{warnbox}
+\column{0.41\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth]{traccia.png}\\
+{\small Il grafo 3-regolare della traccia (20 nodi, 30 archi): l'insieme rosso è minimale.}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Gioco strategico}
+\begin{frame}{2. Il gioco strategico}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+\item \textbf{Giocatori}: i nodi. \textbf{Azioni}: $s_i=1$ (entro in $S$) oppure $s_i=0$.
+\item \textbf{Payoff}, con due parametri $0<c<\alpha$:
+\[
+u_i(s)=\begin{cases}
+-c & s_i=1\\[1mm]
+-\alpha\cdot\bigl|\{j\in\N(i): s_j=0\}\bigr| & s_i=0
+\end{cases}
+\]
+\item Entrare costa $c$ (la guardia); restare fuori costa $\alpha$ per ogni arco lasciato scoperto.
+\item Puramente \textbf{locale}: un nodo guarda solo i suoi vicini.
+\end{itemize}
+\column{0.44\textwidth}
+\begin{panel}{Best response (sempre unica)}
+Sia $k$ il numero di vicini che giocano $0$:
+\begin{itemize}
+\item $k\ge1$: $-\alpha k\le-\alpha<-c$ $\Rightarrow$ \textbf{entro}
+\item $k=0$: $0>-c$ $\Rightarrow$ \textbf{resto fuori}
+\end{itemize}
+``Entro se un vicino è fuori, esco se sono tutti dentro.''
+\end{panel}
+\begin{exbox}[valori predefiniti]
+$c=0.5$, $\alpha=1$. Ogni scelta con $0<c<\alpha$ dà gli stessi equilibri (testato).
+\end{exbox}
+\end{columns}
+\end{frame}
+
+\begin{frame}{2. I Pure Nash Equilibria sono esattamente i \NSS{} minimali}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{block}{Teorema}
+$s$ è un \PNE{} $\iff$ $S=\{i: s_i=1\}$ è un \NSS{} minimale.
+\end{block}
+\textbf{($\Rightarrow$)} Un nodo fuori da $S$ ha tutti i vicini in $S$ (altrimenti entrerebbe): nessun arco è scoperto.
+Un nodo in $S$ ha un vicino fuori (altrimenti uscirebbe): non è superfluo.\\[1mm]
+\textbf{($\Leftarrow$)} In un \NSS{} minimale un nodo fuori ha tutti i vicini in $S$ (best response $0$);
+un nodo dentro non è superfluo, quindi ha un vicino fuori (best response $1$).
+\column{0.44\textwidth}
+\begin{panel}{Exact potential game}
+\[
+\Phi(s)=-c\,|S|-\alpha\cdot\#\{\text{archi scoperti}\}
+\]
+Se $i$ cambia azione da solo, $u_i$ e $\Phi$ cambiano della stessa quantità.
+\begin{itemize}
+\item Un \PNE{} esiste sempre (il massimo di $\Phi$).
+\item Ogni mossa di best response alza $\Phi$ di almeno $\min(c,\alpha-c)$: la best response dynamics si ferma sempre.
+\end{itemize}
+\end{panel}
+\small Verificato per forza bruta su tutti i $2^n$ profili di 9 grafi piccoli.
+\end{columns}
+\end{frame}
+
+\begin{frame}{2. Tre algoritmi iterativi}
+\begin{columns}[T]
+\column{0.32\textwidth}
+\begin{panel}{Best Response Dynamics}
+Un'iterazione = un giro sui nodi in ordine casuale; ogni nodo passa alla sua best response.\\[1mm]
+\textbf{Si ferma} dopo un giro senza cambiamenti, cioè in un \PNE.
+\end{panel}
+\column{0.32\textwidth}
+\begin{panel}{Fictitious Play}
+$q_j$ = frequenza empirica di $s_j=1$.
+Entro se e solo se $\alpha\sum_{j\in\N(i)}(1-q_j)>c$.\\[1mm]
+Con \textbf{inerzia} 0.5: il FP simultaneo semplice oscilla
+(tutti i nodi entrano ed escono insieme; 10 convergenze su 70 nelle nostre prove).
+\end{panel}
+\column{0.32\textwidth}
+\begin{panel}{Regret Matching}
+Hart e Mas-Colell (2000): si cambia con probabilità
+$\max(D_i,0)/(\mu t)$, con $D_i$ il rimpianto cumulato e $\mu=2(\alpha\,d_{\max}+c)$.
+\end{panel}
+\end{columns}
+\vspace{2mm}
+\begin{exbox}[regola d'arresto esatta]
+FP e RM si fermano solo in un \PNE{} da cui non possono più uscire: ogni nodo preferisce strettamente la sua azione date le credenze (FP),
+oppure nessun nodo ha rimpianto positivo (RM).
+\end{exbox}
+\source{Inerzia: Marden, Arslan, Shamma (2009), \textit{Joint strategy fictitious play with inertia for potential games}.}
+\end{frame}
+
+\begin{frame}{2. Best Response Dynamics sul grafo della traccia}
+\centering
+\includegraphics[width=0.95\linewidth]{brd_traccia.png}
+\begin{itemize}
+\item Come nella figura della traccia: si parte con tutti fuori, un insieme minimale dopo 2 iterazioni.
+\item L'iterazione 1 copre già tutti gli archi; l'iterazione 2 toglie i nodi superflui ($15\to13$).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{2. Confronto dei tre algoritmi}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{BRD} & \multicolumn{2}{c}{FP} & \multicolumn{2}{c}{RM}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Grafo & iter. & $|S|$ & iter. & $|S|$ & iter. & $|S|$\\
+\midrule
+Traccia ($n=20$) & 1.9 & 12.9 & 16.0 & 12.8 & 103 & 12.8\\
+Regolare $d=3$ & 2.0 & 63.0 & 23.1 & 61.9 & 241 & 62.3\\
+Erd\H{o}s--R\'enyi $p=0.04$ & 2.0 & 59.0 & 29.7 & 55.4 & 591 & 56.2\\
+Barab\'asi--Albert $m=2$ & 2.0 & 50.5 & 23.9 & \textbf{44.8} & 719 & 45.5\\
+\bottomrule
+\end{tabular}\\[1mm]
+{\footnotesize Medie su 20 seed; $n=100$ tranne il grafo della traccia.}
+\column{0.36\textwidth}
+\begin{itemize}
+\item \textbf{240/240} esecuzioni finiscono in un \NSS{} minimale.
+\item La \BRD{} è la più veloce (2 giri) ma trova insiemi più grandi.
+\item FP e RM prima riempiono, poi sfoltiscono: insiemi più piccoli, fino a $-11\%$ su Barab\'asi--Albert (si sorvegliano gli hub, si lasciano fuori le foglie).
+\item 20 seed danno (quasi) 20 equilibri diversi.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Gioco coalizionale}
+\begin{frame}{3. Gioco coalizionale: characteristic function}
+\begin{todo}
+Punto 2 della traccia: gioco coalizionale e diverse characteristic function $v(C)$
+($C$ è un \NSS? quanto ne è lontana?), usando l'additività dello Shapley value.
+\end{todo}
+\end{frame}
+
+\begin{frame}{3. Dallo Shapley value a un \NSS{} minimale}
+\begin{todo}
+Shapley value esatto (grafi piccoli) e approssimazione Monte Carlo; procedura che trasforma
+la classifica di Shapley in un \NSS{} minimale; risultati sulle classi di grafi.
+\end{todo}
+\end{frame}
+
+\begin{frame}{3. Approccio strategico e coalizionale a confronto}
+\begin{todo}
+Confronto delle soluzioni date dai due approcci (dimensione dell'insieme, costo, sovrapposizione).
+\end{todo}
+\end{frame}
+
+% ============================================================
+\section{Vendor}
+\begin{frame}{4. Assegnare i nodi ai vendor di sicurezza}
+\begin{todo}
+Punto 3: budget in $[1,100]$, prezzi in $[1,100]$, security level in $[1,10]$;
+utility (prezzo $>$ budget = incompatibile); massimizzare il social welfare.
+\end{todo}
+\end{frame}
+
+\begin{frame}{4. Articoli illimitati e limitati}
+\begin{todo}
+Caso 1: vendor con articoli illimitati. Caso 2: articoli limitati.
+Social welfare e nodi unmatched nei due casi.
+\end{todo}
+\end{frame}
+
+% ============================================================
+\section{Conclusioni}
+\begin{frame}{5. Conclusioni ed estensioni}
+\begin{todo}
+Sintesi dei tre approcci e discussione su come estendere il lavoro.
+\end{todo}
+\end{frame}
+
+\end{document}

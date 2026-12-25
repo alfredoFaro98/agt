@@ -162,4 +162,33 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
   - output: [results/strategico_confronto.md](progetto/results/strategico_confronto.md) (+ CSV), [figure/brd_traccia.png](progetto/figure/brd_traccia.png) (stile della figura del docente: 15 → 13 nodi in 2 iterazioni), [figure/strategico_convergenza.png](progetto/figure/strategico_convergenza.png), [figure/strategico_soluzioni_traccia.png](progetto/figure/strategico_soluzioni_traccia.png).
 - **Interfaccia** ([app/app.py](progetto/app/app.py)): sezione del punto 1 con scelta dell'algoritmo, del seed e della partenza (tutti fuori, tutti dentro, insieme scelto), e uno slider per scorrere le iterazioni.
 - **Gantt:** fase 2 al 95% (manca solo la discussione nel report); task "Studio del problema" al 100%; interfaccia al 25%. Date non spostate in attesa della data di consegna.
-- **Prossimi passi:** fissare la data di consegna e ripianificare; punto 2 (characteristic function, Shapley esatto e Monte Carlo, dallo Shapley a un minimal set, confronto con il punto 1). Idea da verificare: calcolare per forza bruta il **minimo** vertex cover del grafo della traccia, per vedere quanto sono lontani i minimal set trovati.
+- **Prossimi passi:** fissare la data di consegna e ripianificare; punto 2 (characteristic function, Shapley esatto e Monte Carlo, dallo Shapley a un minimal set, confronto con il punto 1).
+
+---
+
+## 2026-12-25
+
+### 14. Tabella dello stato dei compiti
+- **Richiesta:** a ogni fine lavoro, una tabella con cosa è fatto e cosa manca rispetto a tutto il progetto, come per i progetti NAI (`Desktop\Neuro\STATO_COMPITI.md`).
+- **Fatto:** [STATO_COMPITI.md](STATO_COMPITI.md), una riga per ogni consegna della traccia (S = punto 1, C = punto 2, M = punto 3, R = osservazioni, X = fuori traccia), con le colonne *Cosa abbiamo fatto · Dove · Fatto* (✅ 🟡 ⬜). È importata da un nuovo [CLAUDE.md](CLAUDE.md), che contiene la regola: a fine lavoro si aggiorna la tabella, si mostra all'utente, poi commit e push.
+
+### 15. Solo l'obbligatorio
+- **Domanda dell'utente:** nella tabella ci sono punti facoltativi? È costruita solo sulla traccia, senza aggiunte che complicano il progetto?
+- **Verifica riga per riga** sulla traduzione evidenziata:
+  - "trovare un PNE" è l'unico obbligo del punto 1 sugli algoritmi. "Valutate di confrontare" i tre algoritmi è un suggerimento. Ora la riga S4 è segnata così; la vecchia riga "i tre algoritmi convergono" è diventata una nota di S3. È comunque già fatto;
+  - "va bene se alcuni agenti restano unmatched" è un permesso, non una consegna: da riga M6 a nota;
+  - reti reali SNAP: la traccia dice "potete", quindi è **facoltativo** e va **tolto** dalla tabella e dal Gantt (fase 5 accorciata da 5 a 3 giorni). `leggi_edgelist` resta nel codice, che non costa nulla;
+  - tolte anche le aggiunte mie che non servono alla traccia: notebook `demo.ipynb`, animazioni GIF e cartella `data/` dalla proposta di zip (step 7), e l'idea del vertex cover *minimo* dai prossimi passi dello step 13;
+  - resta il Fictitious Play con inerzia: senza inerzia non converge, quindi serve per S3.
+- **Decisioni dell'utente:** Streamlit **resta** come unico extra, da fare solo a fine progetto se c'è tempo; slide in **inglese e italiano**.
+- **Struttura dello zip aggiornata** (sostituisce lo step 7): `Report.pdf`, `Slides.pdf`, `README.md`, `requirements.txt`, `src/`, `esperimenti.py`, `tests/`, `results/`, `figure/`, `app/` (extra).
+
+### 16. Slide beamer (inglese e italiano)
+- **Richiesta:** preparare le slide beamer Madrid come nei due progetti NAI.
+- **Fatto:** cartella [documentazione/slide/](documentazione/slide/), stessa struttura di `Project2_CCN+`:
+  - `stile_comune.tex` + `tema_slide.tex`: tema Madrid con i colori di default, 16:9; riquadri come blocchi beamer (blu = definizione o pannello, verde = esempio, rosso = attenzione o "To do"). La lingua di babel e i titoli dei riquadri si scelgono nella singola versione;
+  - [Slide_AGT.tex](documentazione/slide/Slide_AGT.tex) (inglese) e [Slide_AGT_IT.tex](documentazione/slide/Slide_AGT_IT.tex) (italiano, traduzione fedele): stesse **14 slide**, sulla scaletta delle Osservazioni della traccia (problema, modellazione, soluzioni con esperimenti, estensioni);
+  - `compila.sh` le compila insieme in `documentazione/pdf/[CONSEGNA] Slide_AGT.pdf` e `[CONSEGNA] Slide_AGT_IT.pdf`; entrambe con 0 overfull, pagine controllate a vista.
+- **Contenuto:** titolo, indice, *1. Network security set* (definizioni, minimale ≠ minimo, figura della traccia); punto 1 completo: il gioco, il teorema PNE = minimal NSS con la dimostrazione e il potenziale, i tre algoritmi, la BRD sul grafo della traccia, la tabella del confronto. Punti 2 e 3 e conclusioni hanno un riquadro "To do" con quello che andrà inserito, da togliere prima della consegna.
+- **Figure in inglese:** titoli ed etichette dei grafici di `esperimenti.py` tradotti in inglese, perché le stesse figure vanno in entrambe le versioni, come in NAI. I risultati rigenerati sono identici.
+- **Regola (in CLAUDE.md):** ogni modifica alle slide si fa in entrambe le versioni nello stesso momento, poi si compila e si controlla.

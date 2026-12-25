@@ -80,7 +80,7 @@ Dettagli in diario.md.]]></notes>
                 <depend id="6" type="2" difference="0" hardness="Strong"/>
             </task>
             <task id="6" name="Struttura del codice e generatori di grafi (NetworkX)" color="#b00000" meeting="false" start="2026-12-13" duration="2" complete="85" expand="true">
-                <notes><![CDATA[src/grafi.py fatto il 10/12 (grafo della traccia, generatori, lettura SNAP, verifiche, disegno). Il 24/12 esperimenti.py ha le utility per gli esperimenti (tabelle CSV e Markdown, figure). Manca: scaricare e provare le reti SNAP (fase 5).]]></notes>
+                <notes><![CDATA[src/grafi.py fatto il 10/12 (grafo della traccia, generatori, lettura SNAP, verifiche, disegno). Il 24/12 esperimenti.py ha le utility per gli esperimenti (tabelle CSV e Markdown, figure). Le reti SNAP (facoltative) sono state tolte dal piano il 25/12.]]></notes>
                 <depend id="8" type="2" difference="0" hardness="Strong"/>
             </task>
         </task>
@@ -147,12 +147,8 @@ Dettagli in diario.md.]]></notes>
             </task>
         </task>
 
-        <task id="25" name="5. Esperimenti su classi di grafi" color="#6a1b9a" meeting="false" start="2027-01-09" duration="5" complete="0" expand="true">
+        <task id="25" name="5. Esperimenti su classi di grafi" color="#6a1b9a" meeting="false" start="2027-01-09" duration="3" complete="0" expand="true">
             <task id="26" name="Grafi regolari, Erdős-Rényi, Barabási-Albert" color="#6a1b9a" meeting="false" start="2027-01-09" duration="3" complete="0" expand="true">
-                <depend id="27" type="2" difference="0" hardness="Strong"/>
-            </task>
-            <task id="27" name="Reti reali (SNAP)" color="#6a1b9a" meeting="false" start="2027-01-12" duration="2" complete="0" expand="true">
-                <notes><![CDATA[https://snap.stanford.edu/data/]]></notes>
                 <depend id="29" type="2" difference="0" hardness="Strong"/>
             </task>
         </task>
@@ -171,7 +167,8 @@ Dettagli in diario.md.]]></notes>
         </task>
 
         <task id="31" name="7. Presentazione (10 minuti)" color="#8cb6ce" meeting="false" start="2027-01-21" duration="4" complete="0" expand="true">
-            <task id="32" name="Slide beamer (Madrid, blu/bianco): problema, modellazione, esperimenti, estensioni" color="#8cb6ce" meeting="false" start="2027-01-21" duration="3" complete="0" expand="true">
+            <task id="32" name="Slide beamer (Madrid, blu/bianco): problema, modellazione, esperimenti, estensioni" color="#8cb6ce" meeting="false" start="2027-01-21" duration="3" complete="20" expand="true">
+                <notes><![CDATA[25/12: preparati i deck in documentazione/slide/ (Slide_AGT.tex in inglese, Slide_AGT_IT.tex in italiano, stesse 14 slide, beamer Madrid come NAI). Fatte le slide del problema e del punto 1; punti 2-3 e conclusioni con riquadri "To do".]]></notes>
                 <depend id="33" type="2" difference="0" hardness="Strong"/>
             </task>
             <task id="33" name="Prova cronometrata" color="#8cb6ce" meeting="false" start="2027-01-24" duration="1" complete="0" expand="true">

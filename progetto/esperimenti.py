@@ -42,8 +42,8 @@ def grafi_di_prova():
     densità.
     """
     return {
-        "Traccia (3-regolare, 20 nodi)": grafo_traccia(),
-        "Regolare (d=3, n=100)": grafo_regolare(3, 100, seed=1),
+        "Assignment (3-regular, 20 nodes)": grafo_traccia(),
+        "Regular (d=3, n=100)": grafo_regolare(3, 100, seed=1),
         "Erdős-Rényi (n=100, p=0.04)": grafo_erdos_renyi(100, 0.04, seed=2),
         "Barabási-Albert (n=100, m=2)": grafo_barabasi_albert(100, 2, seed=3),
     }
@@ -57,7 +57,7 @@ def grafo_della_traccia():
     G = grafo_traccia()
     print(f"Grafo della traccia: {G.number_of_nodes()} nodi, {G.number_of_edges()} archi")
     print(f"Insieme rosso della figura minimale: {is_minimal(G, S_TRACCIA)}")
-    disegna(G, S_TRACCIA, titolo="Minimal network security set della traccia")
+    disegna(G, S_TRACCIA, titolo="Minimal network security set of the assignment")
     plt.savefig(FIGURE / "traccia.png", dpi=150, bbox_inches="tight")
     plt.close()
 
@@ -74,8 +74,8 @@ def brd_sulla_traccia(seed: int = 0):
     fig, assi = plt.subplots(1, n, figsize=(5 * n, 5))
     for k, (S, ax) in enumerate(zip(r.storia, assi)):
         disegna(G, S, pos=POS_TRACCIA, ax=ax, titolo=f"Iteration {k}  (|S| = {len(S)})")
-    fig.suptitle("Best Response Dynamics sul grafo della traccia "
-                 f"(seed {seed}, partenza: tutti fuori)")
+    # Testi delle figure in inglese: le stesse figure vanno nelle slide inglesi e italiane.
+    fig.suptitle(f"Best Response Dynamics on the assignment graph (seed {seed}, start: nobody in)")
     plt.savefig(FIGURE / "brd_traccia.png", dpi=150, bbox_inches="tight")
     plt.close()
     print(f"BRD sulla traccia: {r.iterazioni} iterazioni, |S| = {len(r.insieme)}, "
@@ -148,11 +148,11 @@ def convergenza_algoritmi(seed: int = 0):
             dimensioni = [len(S) for S in r.storia]
             riga[0].plot(scoperti, label=nome_alg, marker=".")
             riga[1].plot(dimensioni, label=nome_alg, marker=".")
-        riga[0].set_title(f"{nome_grafo}: archi scoperti")
+        riga[0].set_title(f"{nome_grafo}: uncovered edges")
         riga[1].set_title(f"{nome_grafo}: |S|")
         for ax in riga:
             ax.set_xscale("symlog")  # le prime iterazioni sono le più interessanti
-            ax.set_xlabel("iterazione")
+            ax.set_xlabel("iteration")
             ax.grid(alpha=0.3)
         riga[0].legend()
     fig.tight_layout()
@@ -167,7 +167,7 @@ def soluzioni_sulla_traccia(seed: int = 0):
     for ax, (nome_alg, alg) in zip(assi, ALGORITMI.items()):
         r = alg(G, seed=seed)
         disegna(G, r.insieme, pos=POS_TRACCIA, ax=ax,
-                titolo=f"{nome_alg}: |S| = {len(r.insieme)}, {r.iterazioni} iterazioni")
+                titolo=f"{nome_alg}: |S| = {len(r.insieme)}, {r.iterazioni} iterations")
     plt.savefig(FIGURE / "strategico_soluzioni_traccia.png", dpi=150, bbox_inches="tight")
     plt.close()
 

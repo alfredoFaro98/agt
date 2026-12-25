@@ -1,0 +1,238 @@
+% ============================================================
+%  Slides - AGT project 2026/27: minimal network security sets
+%  Outline = "Remarks" of the assignment: problem, modeling choices,
+%  solutions with experiments, discussion of extensions (10 minutes).
+%  Italian version: Slide_AGT_IT.tex. Every change here must be made there too.
+%  Build: sh compila.sh   (both versions -> ../pdf/[CONSEGNA] Slide_AGT*.pdf)
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\def\lingua{english}
+\def\titolodef{Definition}
+\def\titoloes{Example}
+\def\titoloatt{Warning}
+\def\titolotodo{To do}
+\input{stile_comune}
+\input{tema_slide}
+
+\title[Minimal network security sets]{Minimal Network Security Sets\\via Game Theory}
+\subtitle{Strategic games, coalitional games and matching with vendors}
+\author{Alfredo Farò}
+\institute[Unical]{Algorithmic Game Theory -- University of Calabria -- Project 2026/2027}
+\date{January 2027}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{Outline}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{enumerate}
+\item The problem
+\item Strategic game: nodes self-organize
+\item Coalitional game: Shapley value
+\item Assigning nodes to security vendors
+\item Conclusions and extensions
+\end{enumerate}
+\column{0.48\textwidth}
+\begin{panel}{Work carried out}
+\begin{itemize}
+\item Python library on \textbf{any NetworkX graph}
+\item Tested on regular, Erd\H{o}s--R\'enyi and Barab\'asi--Albert graphs
+\item Every claim checked by automatic tests (brute force on small graphs)
+\end{itemize}
+\end{panel}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{The problem}
+\begin{frame}{1. Network security set}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{defbox}[network security set (\NSS)]
+$S\subseteq V$ such that every node is in $S$ or \emph{all} its neighbours are in $S$.\\[1mm]
+Equivalently: every edge has at least one endpoint in $S$ (a \textbf{vertex cover}).
+\end{defbox}
+\begin{defbox}[minimal \NSS]
+$S$ is a \NSS{} and $S\setminus\{i\}$ is not a \NSS{}, for every $i\in S$.\\[1mm]
+Useful fact: $i\in S$ is \textbf{superfluous} $\iff$ all neighbours of $i$ are in $S$.
+\end{defbox}
+\begin{warnbox}[minimal $\neq$ minimum]
+\emph{Minimal}: no node can be removed. \emph{Minimum}: smallest size (NP-hard).
+The assignment asks for minimal sets.
+\end{warnbox}
+\column{0.41\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth]{traccia.png}\\
+{\small The 3-regular graph of the assignment (20 nodes, 30 edges): the red set is minimal.}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Strategic game}
+\begin{frame}{2. The strategic game}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+\item \textbf{Players}: the nodes. \textbf{Actions}: $s_i=1$ (join $S$) or $s_i=0$.
+\item \textbf{Payoff}, with two parameters $0<c<\alpha$:
+\[
+u_i(s)=\begin{cases}
+-c & s_i=1\\[1mm]
+-\alpha\cdot\bigl|\{j\in\N(i): s_j=0\}\bigr| & s_i=0
+\end{cases}
+\]
+\item Joining costs $c$ (the guard); staying out costs $\alpha$ for every edge left uncovered.
+\item Purely \textbf{local}: a node only looks at its neighbours.
+\end{itemize}
+\column{0.44\textwidth}
+\begin{panel}{Best response (always unique)}
+Let $k$ = number of neighbours playing $0$:
+\begin{itemize}
+\item $k\ge1$: $-\alpha k\le-\alpha<-c$ $\Rightarrow$ \textbf{join}
+\item $k=0$: $0>-c$ $\Rightarrow$ \textbf{stay out}
+\end{itemize}
+``Join if some neighbour is out, leave if all of them are in.''
+\end{panel}
+\begin{exbox}[defaults]
+$c=0.5$, $\alpha=1$. Any $0<c<\alpha$ gives the same equilibria (tested).
+\end{exbox}
+\end{columns}
+\end{frame}
+
+\begin{frame}{2. Pure Nash equilibria are exactly the minimal \NSS}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{block}{Theorem}
+$s$ is a \PNE{} $\iff$ $S=\{i: s_i=1\}$ is a minimal \NSS.
+\end{block}
+\textbf{($\Rightarrow$)} A node out of $S$ has all neighbours in $S$ (otherwise it would join): no edge is uncovered.
+A node in $S$ has a neighbour out (otherwise it would leave): it is not superfluous.\\[1mm]
+\textbf{($\Leftarrow$)} In a minimal \NSS{} an outside node has all neighbours in $S$ (best response $0$);
+an inside node is not superfluous, so it has a neighbour out (best response $1$).
+\column{0.44\textwidth}
+\begin{panel}{Exact potential game}
+\[
+\Phi(s)=-c\,|S|-\alpha\cdot\#\{\text{uncovered edges}\}
+\]
+A unilateral change of $i$ changes $u_i$ and $\Phi$ by the same amount.
+\begin{itemize}
+\item A \PNE{} always exists (maximum of $\Phi$).
+\item Every best-response move raises $\Phi$ by at least $\min(c,\alpha-c)$: best response dynamics always stops.
+\end{itemize}
+\end{panel}
+\small Checked by brute force on all $2^n$ profiles of 9 small graphs.
+\end{columns}
+\end{frame}
+
+\begin{frame}{2. Three iterative algorithms}
+\begin{columns}[T]
+\column{0.32\textwidth}
+\begin{panel}{Best Response Dynamics}
+One iteration = one pass over the nodes in random order; each node switches to its best response.\\[1mm]
+\textbf{Stops} after a pass with no change, which is a \PNE.
+\end{panel}
+\column{0.32\textwidth}
+\begin{panel}{Fictitious Play}
+$q_j$ = empirical frequency of $s_j=1$.
+Join iff $\alpha\sum_{j\in\N(i)}(1-q_j)>c$.\\[1mm]
+With \textbf{inertia} 0.5: plain simultaneous FP oscillates
+(all nodes join and leave together; 10/70 runs converged in our trials).
+\end{panel}
+\column{0.32\textwidth}
+\begin{panel}{Regret Matching}
+Hart \& Mas-Colell (2000): switch with probability
+$\max(D_i,0)/(\mu t)$, with $D_i$ the cumulative regret and $\mu=2(\alpha\,d_{\max}+c)$.
+\end{panel}
+\end{columns}
+\vspace{2mm}
+\begin{exbox}[exact stopping rule]
+FP and RM stop only in a \PNE{} they can no longer leave: every node strictly prefers its action given its beliefs (FP),
+or no node has positive regret (RM).
+\end{exbox}
+\source{Inertia: Marden, Arslan, Shamma (2009), \textit{Joint strategy fictitious play with inertia for potential games}.}
+\end{frame}
+
+\begin{frame}{2. Best Response Dynamics on the assignment graph}
+\centering
+\includegraphics[width=0.95\linewidth]{brd_traccia.png}
+\begin{itemize}
+\item As in the assignment figure: start with nobody in, a minimal set after 2 iterations.
+\item Iteration 1 already covers every edge; iteration 2 removes the superfluous nodes ($15\to13$).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{2. Comparing the three algorithms}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{BRD} & \multicolumn{2}{c}{FP} & \multicolumn{2}{c}{RM}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Graph & iter. & $|S|$ & iter. & $|S|$ & iter. & $|S|$\\
+\midrule
+Assignment ($n=20$) & 1.9 & 12.9 & 16.0 & 12.8 & 103 & 12.8\\
+Regular $d=3$ & 2.0 & 63.0 & 23.1 & 61.9 & 241 & 62.3\\
+Erd\H{o}s--R\'enyi $p=0.04$ & 2.0 & 59.0 & 29.7 & 55.4 & 591 & 56.2\\
+Barab\'asi--Albert $m=2$ & 2.0 & 50.5 & 23.9 & \textbf{44.8} & 719 & 45.5\\
+\bottomrule
+\end{tabular}\\[1mm]
+{\footnotesize Means over 20 seeds; $n=100$ except the assignment graph.}
+\column{0.36\textwidth}
+\begin{itemize}
+\item \textbf{240/240} runs end in a minimal \NSS.
+\item \BRD{} is the fastest (2 passes) but finds larger sets.
+\item FP and RM first fill, then prune: smaller sets, up to $-11\%$ on Barab\'asi--Albert (guard the hubs, leave the leaves out).
+\item 20 seeds give (almost) 20 different equilibria.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Coalitional game}
+\begin{frame}{3. Coalitional game: characteristic functions}
+\begin{todo}
+Point 2 of the assignment: coalitional game and several characteristic functions $v(C)$
+(is $C$ a \NSS? how far is it from one?), using the additivity of the Shapley value.
+\end{todo}
+\end{frame}
+
+\begin{frame}{3. From the Shapley value to a minimal \NSS}
+\begin{todo}
+Exact Shapley value (small graphs) and Monte Carlo approximation; procedure that turns
+the Shapley ranking into a minimal \NSS; results on the graph classes.
+\end{todo}
+\end{frame}
+
+\begin{frame}{3. Strategic vs coalitional approach}
+\begin{todo}
+Comparison of the solutions given by the two approaches (size of the set, cost, overlap).
+\end{todo}
+\end{frame}
+
+% ============================================================
+\section{Vendors}
+\begin{frame}{4. Assigning nodes to security vendors}
+\begin{todo}
+Point 3: budgets in $[1,100]$, prices in $[1,100]$, security levels in $[1,10]$;
+utility (price $>$ budget = incompatible); maximising the social welfare.
+\end{todo}
+\end{frame}
+
+\begin{frame}{4. Unlimited vs limited items}
+\begin{todo}
+Case 1: vendors with unlimited items. Case 2: limited items.
+Social welfare and unmatched nodes in the two cases.
+\end{todo}
+\end{frame}
+
+% ============================================================
+\section{Conclusions}
+\begin{frame}{5. Conclusions and extensions}
+\begin{todo}
+Summary of the three approaches and discussion of how to extend the work.
+\end{todo}
+\end{frame}
+
+\end{document}

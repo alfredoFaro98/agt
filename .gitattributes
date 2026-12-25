@@ -1,0 +1,2 @@
+# Script di shell sempre con fine riga LF (con CRLF non girano su Linux)
+*.sh text eol=lf
