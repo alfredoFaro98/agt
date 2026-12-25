@@ -57,5 +57,5 @@ Nota (non è una consegna): nei casi M4-M5 la traccia ammette agenti unmatched, 
 |---|---|---|---|
 | X1 | Data di consegna e Gantt | **3 gennaio 2027** (comunicata il 25/12); Gantt ripianificato: report 26-29/12, slide 30-31/12, zip 1/1, margine 2/1 | ✅ |
 | X2 | Interfaccia Streamlit (extra scelto dall'utente) | Completa: scelta del grafo e cinque schede (guida al progetto, verifica di un insieme, punto 1, punto 2, punto 3). Avvio da `progetto/`: `streamlit run app/app.py` | ✅ |
-| X3 | Lingua di slide e report | Slide: inglese e italiano (deciso il 25/12). Report: scritto anch'esso in inglese e italiano, come le slide (26/12, scelta di Claude da confermare). Quale consegnare si decide con lo zip | 🟡 |
-| X4 | Zip di consegna `Alfredo_Faro_AGT_Project.zip` | Struttura proposta nel diario (step 7) | ⬜ |
+| X3 | Lingua di slide e report | Slide: inglese e italiano (deciso il 25/12). Report: scritto anch'esso in inglese e italiano, come le slide (26/12, scelta di Claude da confermare). Per ora la cartella di consegna contiene entrambe; resta da decidere se tenerne una sola | 🟡 |
+| X4 | Zip di consegna `Alfredo_Faro_AGT_Project.zip` | Cartella pronta: `consegna/Alfredo_Faro_AGT_Project/` (fuori dal repository), creata con `sh prepara_consegna.sh` e collaudata da zero il 25/12. Manca: rilanciare lo script dopo le revisioni e creare lo zip | 🟡 |

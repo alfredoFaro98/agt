@@ -300,3 +300,10 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Fatto:** sezione "Guida" sotto la scelta del grafo, con sei voci che si aprono: il problema in breve, da dove comincio, punto 1, punto 2, punto 3, come leggere i colori. I testi stanno nel dizionario `GUIDA` di [progetto/app/app.py](progetto/app/app.py).
 - **Verifiche:** 1 test nuovo (la guida resta visibile anche con un grafo non valido), **254 in totale, tutti verdi**; pagina controllata a vista. Numero di test aggiornato in report (ricompilati), README e tabella.
 - **Corretto su richiesta dell'utente:** la guida non sta più nella barra laterale; è la prima scheda ("Guida") del pannello centrale, con il testo per esteso. Test adattato; ancora 254, tutti verdi.
+
+### 23. Cartella di consegna
+- **Richiesta (25/12, sera):** quante pagine può avere al massimo il documento, e una cartella con tutto ciò che va consegnato, da cui creare lo zip.
+- **Limite di pagine:** la traccia non ne fissa nessuno per il report; l'unico limite è la presentazione di 10 minuti. Non indica neanche un formato per lo zip. Il report è di 9 pagine, le slide sono 14.
+- **Fatto:** [prepara_consegna.sh](prepara_consegna.sh) crea `consegna/Alfredo_Faro_AGT_Project/` (44 file, 6.3 MB): report e slide in inglese (`Report.pdf`, `Slides.pdf`) e in italiano (`_IT`), README, requirements, `src/`, `esperimenti.py`, `tests/`, `results/`, `figure/`, `app/`. La cartella è fuori dal repository perché si rigenera: **va rilanciato lo script dopo ogni modifica** a report, slide o codice.
+- **Pulizia per la consegna:** tolti dal README i rimandi a file che nello zip non ci sono e la colonna "Stato"; tolti `ipykernel` dai requirements (il notebook non c'è) e il riferimento al Gantt in `esperimenti.py`.
+- **Collaudo da zero** su una copia: ambiente nuovo dai requirements, 254 test verdi, `esperimenti.py` rigenera gli stessi risultati (cambiano solo i tempi di esecuzione).

@@ -20,3 +20,6 @@ __pycache__/
 
 # Istanze generate dal collaudo del quiz
 quiz/test/istanze.json
+
+# Cartella di consegna: si rigenera con prepara_consegna.sh
+consegna/

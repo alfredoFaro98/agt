@@ -3,8 +3,7 @@
     python esperimenti.py
 
 Ogni funzione corrisponde a un esperimento. I risultati vanno in results/,
-le figure in figure/. A ogni fase del Gantt si aggiunge qui l'esperimento
-corrispondente.
+le figure in figure/.
 """
 import time
 from pathlib import Path

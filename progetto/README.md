@@ -1,7 +1,9 @@
 # Minimal Network Security Set con la teoria dei giochi
 
-Progetto d'esame di Algorithmic Game Theory 2026/27. Traccia tradotta e spiegata in
-`../documentazione/pdf/traccia-progetto.pdf` e `../documentazione/pdf/traccia-metafora.pdf`.
+Progetto d'esame di Algorithmic Game Theory 2026/27, Alfredo Farò (Università della Calabria).
+
+Nella cartella di consegna, accanto al codice, ci sono il report (`Report.pdf` in inglese,
+`Report_IT.pdf` in italiano) e la presentazione (`Slides.pdf` e `Slides_IT.pdf`).
 
 Un **network security set** è un insieme di nodi tale che ogni arco ha almeno un estremo
 nell'insieme (un *vertex cover*); è **minimale** se togliendo un qualsiasi nodo smette di
@@ -17,17 +19,16 @@ Il codice funziona su qualsiasi grafo NetworkX non orientato.
 
 ## Struttura
 
-| Percorso | Contenuto | Stato |
-|---|---|---|
-| `src/grafi.py` | grafo della traccia, generatori (regolare, Erdős-Rényi, Barabási-Albert), lettura SNAP, verifica di security set e minimalità, disegno | fatto |
-| `src/strategico.py` | punto 1: payoff, best response, potenziale, PNE per forza bruta, BRD, Fictitious Play (con inerzia), Regret Matching | fatto |
-| `src/coalizionale.py` | punto 2: tre characteristic function, Shapley esatto (2^n), formule chiuse per additività, Monte Carlo, minimal set dallo Shapley | fatto |
-| `src/matching.py` | punto 3: istanze casuali, utility, caso 1 (articoli infiniti), caso 2 (capacità limitate, assegnamento ottimo), greedy di riferimento | fatto |
-| `esperimenti.py` | rigenera risultati e figure (seed fissati), circa 1 minuto | fatto |
-| `app/app.py` | interfaccia grafica Streamlit (extra) | fatto: guida, verifica di un insieme, punti 1, 2 e 3 |
-| `tests/` | test automatici (`pytest`), 254 test | grafi, strategico, coalizionale, matching, app |
-| `results/`, `figure/` | output di `esperimenti.py` | |
-| `data/` | reti reali (SNAP) usate negli esperimenti | |
+| Percorso | Contenuto |
+|---|---|
+| `src/grafi.py` | grafo della traccia, generatori (regolare, Erdős-Rényi, Barabási-Albert), lettura SNAP, verifica di security set e minimalità, disegno |
+| `src/strategico.py` | punto 1: payoff, best response, potenziale, PNE per forza bruta, BRD, Fictitious Play (con inerzia), Regret Matching |
+| `src/coalizionale.py` | punto 2: tre characteristic function, Shapley esatto (2^n), formule chiuse per additività, Monte Carlo, minimal set dallo Shapley |
+| `src/matching.py` | punto 3: istanze casuali, utility, caso 1 (articoli infiniti), caso 2 (capacità limitate, assegnamento ottimo), greedy di riferimento |
+| `esperimenti.py` | rigenera risultati e figure (seed fissati), circa 1 minuto |
+| `app/app.py` | interfaccia grafica Streamlit (extra): guida, verifica di un insieme, punti 1, 2 e 3 |
+| `tests/` | 254 test automatici (`pytest`) |
+| `results/`, `figure/` | tabelle e figure prodotte da `esperimenti.py` |
 
 ## Punto 1 in breve
 
