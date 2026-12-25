@@ -36,6 +36,92 @@ from src.strategico import (  # noqa: E402
 st.set_page_config(page_title="Minimal Network Security Set", layout="wide")
 st.title("Minimal Network Security Set")
 
+# --- testi della guida (barra laterale) -----------------------------------------
+GUIDA = {
+    "Il problema in breve": """
+Il grafo è una rete: i **nodi** sono computer, gli **archi** i collegamenti.
+Vogliamo scegliere su quali nodi mettere una protezione.
+
+- **Security set**: ogni collegamento ha almeno un estremo protetto. Un arco con
+  entrambi gli estremi fuori è **scoperto**.
+- **Minimale**: non c'è nessun nodo di troppo. Se ne togli uno qualsiasi, qualche
+  arco resta scoperto.
+
+Minimale non vuol dire "il più piccolo possibile": uno stesso grafo può avere
+minimal set di dimensioni diverse.
+
+Il progetto trova questi insiemi in due modi (punti 1 e 2), poi assegna a ogni
+nodo scelto un fornitore di sicurezza (punto 3).
+""",
+    "Da dove comincio?": """
+1. Lascia il grafo della **Traccia** e apri **Verifica di un insieme**: togli un
+   nodo e guarda quali archi restano scoperti.
+2. In **Punto 1** sposta **Iterazione** da 0 in avanti: vedi i nodi
+   che si organizzano da soli.
+3. In **Punto 2** guarda quali nodi contano di più.
+4. In **Punto 3** attiva **Articoli limitati** e confronta il welfare.
+5. Cambia **Classe** di grafo qui sopra e ripeti. Con Barabási-Albert ci sono
+   pochi nodi molto collegati (hub).
+
+Il **seed** fissa il caso: stesso seed, stesso risultato.
+""",
+    "Punto 1: i nodi decidono da soli": """
+Ogni nodo è un giocatore egoista e sceglie se entrare nel set:
+
+- **entrare** costa c;
+- **restare fuori** costa α per ogni vicino rimasto fuori.
+
+Poiché c < α, a un nodo conviene entrare se almeno un vicino è fuori, e uscire se
+i vicini sono tutti dentro. Quando nessuno vuole più cambiare idea siamo in un
+**equilibrio di Nash**, e gli equilibri sono esattamente i minimal security set.
+
+Tre modi di arrivarci:
+
+- **Best Response Dynamics**: uno alla volta, ognuno fa la scelta migliore;
+- **Fictitious Play**: ognuno risponde a ciò che gli altri hanno fatto in media;
+- **Regret Matching**: ognuno cambia scelta tanto più spesso quanto più rimpiange
+  di non averlo fatto prima.
+""",
+    "Punto 2: quanto conta ogni nodo": """
+Qui i nodi collaborano. Una **characteristic function** dà un voto a ogni gruppo
+di nodi: per esempio, quanti archi copre.
+
+Lo **Shapley value** di un nodo è il suo contributo medio al voto, quando i nodi
+si uniscono al gruppo in ordine casuale.
+
+Per ottenere il set si aggiungono i nodi dal più importante finché tutti gli archi
+sono coperti, poi si tolgono quelli di troppo.
+
+Come si calcola:
+
+- **Formula chiusa**: esatta e immediata, ma non esiste per v_copertura;
+- **Esatto**: prova tutti i gruppi possibili, solo per grafi piccoli;
+- **Monte Carlo**: una stima su ordini casuali; più campioni, più precisione.
+""",
+    "Punto 3: chi compra da chi": """
+Ogni nodo del set ha un **budget** e deve comprare da un **vendor**, che ha un
+prezzo e un livello di sicurezza. Se il prezzo supera il budget, l'acquisto è
+impossibile.
+
+La **utility** premia un livello alto e un prezzo basso rispetto al budget; **λ**
+decide quanto pesa la sicurezza rispetto al risparmio. Si cerca l'assegnazione con
+la somma delle utility più alta, il **social welfare**.
+
+- **Articoli infiniti**: ognuno prende il vendor migliore che può permettersi.
+- **Articoli limitati**: i nodi si contendono i vendor migliori, e qualcuno può
+  restare senza.
+
+Il **greedy** è il termine di paragone: i nodi scelgono uno alla volta, in ordine
+casuale, senza coordinarsi.
+""",
+    "Come leggere i colori": """
+- **Verifica e punto 1**: rosso = nel set, bianco = fuori.
+- **Punto 2**: blu più scuro = Shapley value più alto; bordo rosso = nel set.
+- **Punto 3**: un colore per ogni vendor; bianco con bordo nero = nel set ma senza
+  vendor; bordo grigio = non è nel set.
+""",
+}
+
 # --- scelta del grafo ---------------------------------------------------------
 with st.sidebar:
     st.header("Grafo")
@@ -55,6 +141,11 @@ with st.sidebar:
         n = st.slider("Nodi", 3, 60, 20)
         m = st.slider("Archi per nodo nuovo m", 1, 5, 2)
         G = grafo_barabasi_albert(n, m, seed=int(seed))
+
+    st.header("Guida")
+    for titolo_guida, testo_guida in GUIDA.items():
+        with st.expander(titolo_guida):
+            st.markdown(testo_guida)
 
 if G is None:
     st.error("Con un grafo regolare nodi × grado deve essere pari e il grado minore del numero di nodi.")

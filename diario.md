@@ -294,3 +294,8 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Corretto:** un grafo regolare con grado ≥ numero di nodi faceva andare in errore l'app; ora mostra un messaggio.
 - **Verifiche:** 3 test nuovi, **253 in totale, tutti verdi**. Con i valori iniziali il punto 3 dà gli stessi numeri del report (9.83 e 4.87). Schede controllate a vista in Chrome.
 - Aggiornato a 253 il numero di test nel report (inglese e italiano, ricompilati), nel README e nella tabella; Gantt: fase 5b al 100%.
+
+### 22. Guida nella barra laterale dell'app
+- **Richiesta (25/12, sera):** una sezione che spieghi in pratica come funziona il progetto.
+- **Fatto:** sezione "Guida" sotto la scelta del grafo, con sei voci che si aprono: il problema in breve, da dove comincio, punto 1, punto 2, punto 3, come leggere i colori. I testi stanno nel dizionario `GUIDA` di [progetto/app/app.py](progetto/app/app.py).
+- **Verifiche:** 1 test nuovo (la guida resta visibile anche con un grafo non valido), **254 in totale, tutti verdi**; pagina controllata a vista. Numero di test aggiornato in report (ricompilati), README e tabella.

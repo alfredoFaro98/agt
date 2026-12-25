@@ -83,3 +83,13 @@ def test_app_casi_limite_dei_grafi():
     at.sidebar.selectbox[0].set_value("Erdős-Rényi").run()
     _widget(at.sidebar.slider, "Probabilità di arco p").set_value(0.0).run()
     assert not at.exception and at.info
+
+
+def test_app_guida_nella_barra_laterale():
+    """La guida c'è, e resta visibile anche quando il grafo scelto non è valido."""
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert len(at.sidebar.expander) == 6
+    at.sidebar.selectbox[0].set_value("Regolare").run()
+    _widget(at.sidebar.slider, "Nodi").set_value(4)
+    _widget(at.sidebar.slider, "Grado").set_value(6).run()
+    assert at.error and len(at.sidebar.expander) == 6
