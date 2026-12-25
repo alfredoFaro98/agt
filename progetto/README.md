@@ -20,18 +20,33 @@ Il codice funziona su qualsiasi grafo NetworkX non orientato.
 | Percorso | Contenuto | Stato |
 |---|---|---|
 | `src/grafi.py` | grafo della traccia, generatori (regolare, Erdős-Rényi, Barabási-Albert), lettura SNAP, verifica di security set e minimalità, disegno | fatto |
-| `src/strategico.py` | punto 1: payoff, best response, i tre algoritmi | da fare (fase 2) |
+| `src/strategico.py` | punto 1: payoff, best response, potenziale, PNE per forza bruta, BRD, Fictitious Play (con inerzia), Regret Matching | fatto |
 | `src/coalizionale.py` | punto 2: characteristic function, Shapley esatto e Monte Carlo | da fare (fase 3) |
 | `src/matching.py` | punto 3: utility, assegnazione ai vendor | da fare (fase 4) |
-| `esperimenti.py` | rigenera risultati e figure (seed fissati) | avviato |
-| `app/app.py` | interfaccia grafica Streamlit (extra) | avviato |
-| `tests/` | test automatici (`pytest`) | `test_grafi.py` |
+| `esperimenti.py` | rigenera risultati e figure (seed fissati) | punto 1 fatto |
+| `app/app.py` | interfaccia grafica Streamlit (extra) | verifica di un insieme + punto 1 |
+| `tests/` | test automatici (`pytest`) | grafi, strategico, app |
 | `results/`, `figure/` | output di `esperimenti.py` | |
 | `data/` | reti reali (SNAP) usate negli esperimenti | |
 
+## Punto 1 in breve
+
+Azioni: 1 = entro nel security set, 0 = resto fuori. Payoff con `0 < c < alfa`
+(default `c = 0.5`, `alfa = 1`):
+
+- chi entra paga `c`;
+- chi resta fuori paga `alfa` per ogni vicino rimasto fuori (arco scoperto).
+
+La best response è "entro se almeno un vicino è fuori, esco se sono tutti dentro":
+i Pure Nash Equilibria sono **esattamente** i minimal network security set
+(dimostrazione nella docstring di `src/strategico.py`, verifica per forza bruta in
+`tests/test_strategico.py`). È un *exact potential game*, quindi un PNE esiste sempre.
+I tre algoritmi si fermano solo in uno stato da cui non possono più uscire, che è un PNE.
+Risultati del confronto in `results/strategico_confronto.md`.
+
 ## Installazione
 
-Sviluppato e testato con Python 3.14. Dalla cartella `progetto`:
+Sviluppato e testato con Python 3.14 (su un secondo PC anche con Python 3.13). Dalla cartella `progetto`:
 
 ```bash
 python -m venv .venv
@@ -55,4 +70,12 @@ from src.grafi import grafo_traccia, S_TRACCIA, is_minimal
 
 G = grafo_traccia()               # 20 nodi, 30 archi, 3-regolare
 is_minimal(G, S_TRACCIA)          # True: l'insieme rosso della figura
+
+from src.strategico import best_response_dynamics, fictitious_play, regret_matching
+
+r = best_response_dynamics(G, seed=0)    # parte da tutti fuori, come la figura
+r.convergito, r.iterazioni, r.insieme    # True, 2, frozenset({...})
+r.storia                                 # insieme dopo ogni iterazione (storia[0] = partenza)
+fictitious_play(G, seed=0, inerzia=0.5)  # stessi campi; anche r.extra["credenze"]
+regret_matching(G, seed=0)               # stessi campi; anche r.extra["rimpianti"]
 ```

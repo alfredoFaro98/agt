@@ -18,6 +18,9 @@ from src.grafi import (  # noqa: E402
     S_TRACCIA, archi_scoperti, disegna, grafo_barabasi_albert, grafo_erdos_renyi,
     grafo_regolare, grafo_traccia, is_minimal, is_security_set, nodi_superflui,
 )
+from src.strategico import (  # noqa: E402
+    best_response_dynamics, fictitious_play, regret_matching,
+)
 
 st.set_page_config(page_title="Minimal Network Security Set", layout="wide")
 st.title("Minimal Network Security Set")
@@ -64,4 +67,34 @@ with colonna_verifica:
         st.warning(f"Security set, ma non minimale. Superflui: {sorted(nodi_superflui(G, S))}")
     else:
         st.error(f"Non è un security set. Archi scoperti: {archi_scoperti(G, S)}")
-    st.caption("Algoritmi dei punti 1-3: in arrivo con le fasi 2-4 del Gantt.")
+
+# --- punto 1: gioco strategico --------------------------------------------------
+st.header("Punto 1: gioco strategico")
+st.caption("Payoff: entrare costa c; restare fuori costa α per ogni vicino rimasto fuori "
+           "(0 < c < α). I Pure Nash Equilibria sono esattamente i minimal security set.")
+ALGORITMI = {
+    "Best Response Dynamics": best_response_dynamics,
+    "Fictitious Play (con inerzia)": fictitious_play,
+    "Regret Matching": regret_matching,
+}
+c1, c2, c3 = st.columns(3)
+nome_alg = c1.selectbox("Algoritmo", list(ALGORITMI))
+seed_alg = c2.number_input("Seed dell'algoritmo", value=0, step=1)
+partenza = c3.radio("Partenza", ["Tutti fuori", "Tutti dentro", "Insieme scelto sopra"])
+s0 = {"Tutti fuori": None, "Tutti dentro": set(G.nodes), "Insieme scelto sopra": S}[partenza]
+
+risultato = ALGORITMI[nome_alg](G, s0=s0, seed=int(seed_alg))
+if risultato.convergito:
+    st.success(f"Convergito in {risultato.iterazioni} iterazioni a un minimal security set "
+               f"di {len(risultato.insieme)} nodi: {sorted(risultato.insieme)}")
+else:
+    st.error(f"Nessuna convergenza in {risultato.iterazioni} iterazioni")
+
+# scorrere le iterazioni, come nella figura della traccia
+k = st.slider("Iterazione", 0, risultato.iterazioni, risultato.iterazioni) if risultato.iterazioni else 0
+S_k = risultato.storia[k]
+fig, ax = plt.subplots(figsize=(6, 6))
+disegna(G, S_k, ax=ax, titolo=f"Iteration {k}: |S| = {len(S_k)}, "
+                              f"archi scoperti = {len(archi_scoperti(G, S_k))}")
+st.pyplot(fig)
+st.caption("Punti 2-3 (Shapley value e matching con i vendor): in arrivo con le fasi 3-4 del Gantt.")

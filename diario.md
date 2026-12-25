@@ -125,3 +125,41 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
   - [esperimenti.py](progetto/esperimenti.py) (per ora: verifica e figura del grafo della traccia), [app/app.py](progetto/app/app.py) (scelta del grafo e verifica di un insieme), [README.md](progetto/README.md), `requirements.txt`, cartelle `results/`, `figure/`, `data/`.
 - **Ambiente:** `progetto/.venv` (Python 3.14, fuori dal repository grazie al `.gitignore`) con networkx, numpy, scipy, pandas, matplotlib, pytest, streamlit, ipykernel; versioni fissate in [progetto/requirements.txt](progetto/requirements.txt).
 - Gantt: task "Cartella del codice e ambiente Python" (100%) nella giornata del 10/12; "Struttura del codice e generatori di grafi" al 70%.
+
+---
+
+## 2026-12-24
+
+### 13. Punto 1: il gioco strategico
+- **Richiesta:** fare il pull, capire a che punto siamo e portarsi avanti in serata, commentando tutto quello che si fa; alla fine fare il push.
+- **Situazione al pull:** fatto tutto il lavoro di preparazione del 10/12; dal codice mancavano i punti 1-3. Sul Gantt eravamo indietro di circa due settimane (il punto 1 doveva chiudersi il 22/12). La data dell'appello nel Gantt è ancora un segnaposto: **da fissare con la data vera di consegna**, poi si ripianifica.
+- **Ambiente su questo PC:** `progetto/.venv` ricreato con **Python 3.13** (qui non c'è il 3.14); le versioni di `requirements.txt` si installano senza modifiche; i 19 test esistenti passano.
+- **Il gioco** ([src/strategico.py](progetto/src/strategico.py)):
+  - azioni: 1 = entro nel security set, 0 = resto fuori;
+  - payoff con `0 < c < alfa` (default 0.5 e 1): chi entra paga `c`; chi resta fuori paga `alfa` per ogni vicino rimasto fuori (ogni arco che lascia scoperto);
+  - best response unica: **entro se almeno un vicino è fuori, esco se sono tutti dentro**;
+  - **PNE = minimal network security set**. (⇒) In un PNE chi è fuori ha tutti i vicini dentro, quindi ogni arco è coperto; chi è dentro ha un vicino fuori, quindi non è superfluo. (⇐) In un minimal set chi è fuori ha tutti i vicini dentro (best response 0) e chi è dentro non è superfluo, quindi ha un vicino fuori (best response 1);
+  - **exact potential game**: `Phi(s) = -c·|S| - alfa·#archi scoperti`. Un PNE esiste sempre (il massimo di Phi) e la BRD termina, perché ogni mossa alza Phi di almeno `min(c, alfa-c)`;
+  - con `c >= alfa` la proprietà si rompe: le funzioni rifiutano questi parametri.
+- **I tre algoritmi** (tutti restituiscono un `Risultato` con profilo finale, storia degli insiemi, iterazioni e flag `convergito`):
+  - **Best Response Dynamics**: asincrona, ordine dei nodi rimescolato a ogni giro, partenza da tutti fuori come nella figura della traccia. Un'iterazione è un giro completo. Si ferma al primo giro senza cambiamenti (= PNE);
+  - **Fictitious Play con inerzia**: ogni nodo risponde alla frequenza con cui i vicini hanno giocato 1 e, con probabilità 0.5, ripete l'azione precedente. **Scelta motivata da una prova:** la versione classica simultanea oscilla (tutti entrano ed escono insieme, 10 convergenze su 70); con l'inerzia (Marden, Arslan e Shamma 2009) le convergenze sono 90 su 90;
+  - **Regret Matching** di Hart e Mas-Colell (2000): si cambia azione con probabilità `rimpianto+ / (mu·t)`, con `mu = 2(alfa·grado_max + c)`.
+  - **Criteri d'arresto esatti** (non "fermo da N turni"): FP si ferma quando il profilo è un PNE e ogni nodo lo sceglierebbe comunque in base alle credenze; RM quando il profilo è un PNE e nessuno ha rimpianto positivo. In entrambi i casi da lì non si esce più (dimostrazione nelle docstring).
+- **Test** ([tests/test_strategico.py](progetto/tests/test_strategico.py)): PNE = minimal set per forza bruta su 9 grafi piccoli (cammino, ciclo, stella, completo, Petersen, grafo senza archi, ER, BA, regolare) e per diverse coppie `(c, alfa)`; potenziale esatto; i tre algoritmi convergono a un minimal set su 11 grafi × 5 seed; ripetibilità con il seed; partenza da un equilibrio (0 iterazioni) e da tutti dentro; dopo ogni giro della BRD c'è già un security set. Nuovo test anche per la sezione dell'app. **Totale: 83 test, tutti verdi.**
+- **Esperimenti** ([esperimenti.py](progetto/esperimenti.py), 20 seed per ogni coppia grafo/algoritmo, grafi da circa 100 nodi con grado medio simile):
+
+  | Grafo | BRD iter. / \|S\| | FP iter. / \|S\| | RM iter. / \|S\| |
+  |---|---|---|---|
+  | Traccia (20 nodi) | 1.9 / 12.9 | 16.0 / 12.8 | 103 / 12.8 |
+  | Regolare d=3 | 2.0 / 63.0 | 23.1 / 61.9 | 241 / 62.3 |
+  | Erdős-Rényi p=0.04 | 2.0 / 59.0 | 29.7 / 55.4 | 591 / 56.2 |
+  | Barabási-Albert m=2 | 2.0 / 50.5 | 23.9 / 44.8 | 719 / 45.5 |
+
+  - convergenza in 240 esecuzioni su 240, sempre a un minimal set;
+  - **osservazione per il report:** la BRD è la più veloce (2 giri) ma trova insiemi più grandi. FP e RM esplorano di più (prima riempiono, poi sfoltiscono) e arrivano a insiemi più piccoli, soprattutto su Barabási-Albert (−11%), dove conviene sorvegliare gli hub e lasciare fuori le foglie;
+  - con 20 seed ogni algoritmo trova quasi sempre 20 insiemi diversi: gli equilibri sono tanti;
+  - output: [results/strategico_confronto.md](progetto/results/strategico_confronto.md) (+ CSV), [figure/brd_traccia.png](progetto/figure/brd_traccia.png) (stile della figura del docente: 15 → 13 nodi in 2 iterazioni), [figure/strategico_convergenza.png](progetto/figure/strategico_convergenza.png), [figure/strategico_soluzioni_traccia.png](progetto/figure/strategico_soluzioni_traccia.png).
+- **Interfaccia** ([app/app.py](progetto/app/app.py)): sezione del punto 1 con scelta dell'algoritmo, del seed e della partenza (tutti fuori, tutti dentro, insieme scelto), e uno slider per scorrere le iterazioni.
+- **Gantt:** fase 2 al 95% (manca solo la discussione nel report); task "Studio del problema" al 100%; interfaccia al 25%. Date non spostate in attesa della data di consegna.
+- **Prossimi passi:** fissare la data di consegna e ripianificare; punto 2 (characteristic function, Shapley esatto e Monte Carlo, dallo Shapley a un minimal set, confronto con il punto 1). Idea da verificare: calcolare per forza bruta il **minimo** vertex cover del grafo della traccia, per vedere quanto sono lontani i minimal set trovati.

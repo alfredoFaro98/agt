@@ -74,34 +74,36 @@ Dettagli in diario.md.]]></notes>
             </task>
         </task>
 
-        <task id="4" name="1. Analisi del problema e impianto del codice" color="#b00000" meeting="false" start="2026-12-11" duration="4" complete="0" expand="true">
-            <task id="5" name="Studio del problema (vertex cover minimale)" color="#b00000" meeting="false" start="2026-12-11" duration="2" complete="0" expand="true">
-                <notes><![CDATA[Network security set = vertex cover; la traccia chiede un vertex cover minimale per inclusione, non minimo. Proprietà utili, esempi, verifica della minimalità.]]></notes>
+        <task id="4" name="1. Analisi del problema e impianto del codice" color="#b00000" meeting="false" start="2026-12-11" duration="4" complete="95" expand="true">
+            <task id="5" name="Studio del problema (vertex cover minimale)" color="#b00000" meeting="false" start="2026-12-11" duration="2" complete="100" expand="true">
+                <notes><![CDATA[Fatto il 24/12 insieme alla definizione del gioco. Network security set = vertex cover; la traccia chiede un vertex cover minimale per inclusione, non minimo. Caratterizzazione usata ovunque: un nodo di S è superfluo se e solo se tutti i suoi vicini sono in S.]]></notes>
                 <depend id="6" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="6" name="Struttura del codice e generatori di grafi (NetworkX)" color="#b00000" meeting="false" start="2026-12-13" duration="2" complete="70" expand="true">
-                <notes><![CDATA[Avviato il 10/12 con la guida NetworkX. Il 10/12 creato progetto/src/grafi.py: grafo della traccia, generatori, lettura SNAP, is_security_set, is_minimal, nodi_superflui, archi_scoperti, disegno; test in progetto/tests/test_grafi.py. Manca: eventuali utility per gli esperimenti (tabelle, salvataggio risultati).
-Codice che funziona su qualsiasi grafo NetworkX: verifica di network security set e di minimalità, generatori (regolare, Erdős-Rényi, Barabási-Albert), disegno con i nodi scelti in rosso.]]></notes>
+            <task id="6" name="Struttura del codice e generatori di grafi (NetworkX)" color="#b00000" meeting="false" start="2026-12-13" duration="2" complete="85" expand="true">
+                <notes><![CDATA[src/grafi.py fatto il 10/12 (grafo della traccia, generatori, lettura SNAP, verifiche, disegno). Il 24/12 esperimenti.py ha le utility per gli esperimenti (tabelle CSV e Markdown, figure). Manca: scaricare e provare le reti SNAP (fase 5).]]></notes>
                 <depend id="8" type="2" difference="0" hardness="Strong"/>
             </task>
         </task>
 
-        <task id="7" name="2. Punto 1 — Gioco strategico" color="#0b3a91" meeting="false" start="2026-12-15" duration="8" complete="0" expand="true">
-            <task id="8" name="Definizione del gioco e dei payoff (PNE = minimal NSS)" color="#0b3a91" meeting="false" start="2026-12-15" duration="2" complete="0" expand="true">
-                <notes><![CDATA[Payoff structure che incentiva l'auto-organizzazione; dimostrare che i Pure Nash Equilibria sono esattamente i minimal network security set e che un PNE esiste sempre.]]></notes>
+        <task id="7" name="2. Punto 1 — Gioco strategico" color="#0b3a91" meeting="false" start="2026-12-15" duration="8" complete="95" expand="true">
+            <task id="8" name="Definizione del gioco e dei payoff (PNE = minimal NSS)" color="#0b3a91" meeting="false" start="2026-12-15" duration="2" complete="100" expand="true">
+                <notes><![CDATA[Fatto il 24/12 (src/strategico.py). Payoff: entrare costa c, restare fuori costa alfa per ogni vicino fuori, con 0 < c < alfa. Dimostrato che PNE = minimal NSS (docstring del modulo, diario step 13) e verificato per forza bruta su 9 grafi piccoli. È un exact potential game: un PNE esiste sempre e la BRD termina.]]></notes>
                 <depend id="9" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="9" name="Best Response Dynamics" color="#0b3a91" meeting="false" start="2026-12-17" duration="1" complete="0" expand="true">
+            <task id="9" name="Best Response Dynamics" color="#0b3a91" meeting="false" start="2026-12-17" duration="1" complete="100" expand="true">
+                <notes><![CDATA[Fatto il 24/12. Asincrona, ordine casuale a ogni giro, partenza da tutti fuori come nella figura della traccia. Sulla traccia: 2 iterazioni (figure/brd_traccia.png).]]></notes>
                 <depend id="10" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="10" name="Fictitious Play" color="#0b3a91" meeting="false" start="2026-12-18" duration="2" complete="0" expand="true">
+            <task id="10" name="Fictitious Play" color="#0b3a91" meeting="false" start="2026-12-18" duration="2" complete="100" expand="true">
+                <notes><![CDATA[Fatto il 24/12. Versione con inerzia (Marden, Arslan, Shamma 2009): senza inerzia oscilla (10/70 convergenze nelle prove). Arresto esatto: profilo PNE e best response stretta alle credenze.]]></notes>
                 <depend id="11" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="11" name="Regret Matching" color="#0b3a91" meeting="false" start="2026-12-20" duration="2" complete="0" expand="true">
+            <task id="11" name="Regret Matching" color="#0b3a91" meeting="false" start="2026-12-20" duration="2" complete="100" expand="true">
+                <notes><![CDATA[Fatto il 24/12. Hart e Mas-Colell (2000), con mu = 2(alfa*grado_max + c). Arresto esatto: profilo PNE e nessun rimpianto positivo.]]></notes>
                 <depend id="12" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="12" name="Confronto dei tre algoritmi" color="#0b3a91" meeting="false" start="2026-12-22" duration="1" complete="0" expand="true">
-                <notes><![CDATA[Convergenza, numero di iterazioni, dimensione del set trovato, output a confronto.]]></notes>
+            <task id="12" name="Confronto dei tre algoritmi" color="#0b3a91" meeting="false" start="2026-12-22" duration="1" complete="90" expand="true">
+                <notes><![CDATA[Fatto il 24/12: results/strategico_confronto.md e figure/strategico_*.png. 240/240 convergenze. BRD circa 2 iterazioni; FP 16-30; RM 100-700, ma FP e RM trovano insiemi più piccoli (su Barabási-Albert circa 45 nodi contro 50). Da completare: discussione nel report.]]></notes>
                 <depend id="14" type="2" difference="0" hardness="Strong"/>
             </task>
         </task>
@@ -155,8 +157,8 @@ Codice che funziona su qualsiasi grafo NetworkX: verifica di network security se
             </task>
         </task>
 
-        <task id="41" name="5b. Interfaccia grafica Streamlit (opzionale)" color="#6a1b9a" meeting="false" start="2027-01-14" duration="3" complete="5" expand="true">
-            <notes><![CDATA[Extra, non richiesto dalla traccia: si fa solo se c'è tempo e non sposta le altre attività (nessuna dipendenza). progetto/app/app.py: scelta del grafo, animazione degli algoritmi del punto 1, classifica Shapley, matching con parametri regolabili. Logica solo in src/. Per la presentazione tenere anche una GIF di riserva. Avviata il 10/12 con la sola scelta del grafo e verifica di un insieme.]]></notes>
+        <task id="41" name="5b. Interfaccia grafica Streamlit (opzionale)" color="#6a1b9a" meeting="false" start="2027-01-14" duration="3" complete="25" expand="true">
+            <notes><![CDATA[Extra, non richiesto dalla traccia: si fa solo se c'è tempo e non sposta le altre attività (nessuna dipendenza). progetto/app/app.py: scelta del grafo, animazione degli algoritmi del punto 1, classifica Shapley, matching con parametri regolabili. Logica solo in src/. Per la presentazione tenere anche una GIF di riserva. 10/12: scelta del grafo e verifica di un insieme. 24/12: sezione del punto 1 (algoritmo, seed, partenza, slider sulle iterazioni).]]></notes>
         </task>
 
         <task id="28" name="6. Report" color="#8cb6ce" meeting="false" start="2027-01-14" duration="7" complete="0" expand="true">

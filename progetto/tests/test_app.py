@@ -24,3 +24,23 @@ def test_app_altre_classi_di_grafi():
         at = AppTest.from_file(APP, default_timeout=60).run()
         at.sidebar.selectbox[0].set_value(classe).run()
         assert not at.exception, classe
+
+
+def test_app_algoritmi_del_punto_1():
+    """Ogni algoritmo, da ogni partenza, converge e lo dice.
+
+    I widget si cercano per etichetta: l'ordine degli indici di AppTest mette
+    l'area principale prima della barra laterale e non è affidabile.
+    """
+    at = AppTest.from_file(APP, default_timeout=60).run()
+
+    def widget(lista, etichetta):
+        return next(w for w in lista if w.label == etichetta)
+
+    for algoritmo in widget(at.selectbox, "Algoritmo").options:
+        for partenza in widget(at.radio, "Partenza").options:
+            widget(at.selectbox, "Algoritmo").set_value(algoritmo)
+            widget(at.radio, "Partenza").set_value(partenza)
+            at.run()
+            assert not at.exception, (algoritmo, partenza)
+            assert any(s.value.startswith("Convergito") for s in at.success), (algoritmo, partenza)
