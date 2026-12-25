@@ -1,6 +1,6 @@
 # Stato dei compiti: progetto d'esame AGT 2026/27
 
-Ultimo aggiornamento: 25 dicembre 2026. Punto 1 completo; tabella ridotta al solo obbligatorio; slide beamer preparate in inglese e italiano.
+Ultimo aggiornamento: 25 dicembre 2026. Punti 1 e 2 completi (codice, test, esperimenti, slide EN+IT). Prossimo: punto 3.
 Legenda: ✅ fatto · 🟡 in parte · ⬜ da fare.
 
 **Scadenza:** appello di gennaio 2027, **data esatta da fissare** (nel Gantt il 26/1 è solo un segnaposto).
@@ -23,12 +23,12 @@ Una riga per ogni consegna della traccia (le frasi con lo sfondo giallo nella tr
 
 | # | Consegna della traccia | Cosa abbiamo fatto | Dove | Fatto |
 |---|---|---|---|---|
-| C1 | *Definire un gioco coalizionale* che codifichi il problema del NSS | Solo lo scheletro del modulo | `src/coalizionale.py` | ⬜ |
-| C2 | *Definire una characteristic function* che dica se una coalizione è un NSS o quanto ne è lontana | | | ⬜ |
-| C3 | *Esplorare diverse characteristic function*, ricordando che lo Shapley value è additivo | | | ⬜ |
-| C4 | *Calcolare lo Shapley value* o una sua approssimazione con Monte Carlo sampling | | | ⬜ |
-| C5 | *Usare lo Shapley value per ottenere un minimal NSS* | | | ⬜ |
-| C6 | *Confrontare approcci e soluzioni* strategici e coalizionali | | | ⬜ |
+| C1 | *Definire un gioco coalizionale* che codifichi il problema del NSS | Giocatori = nodi, coalizione = insieme di nodi; tre characteristic function | `src/coalizionale.py` | ✅ |
+| C2 | *Definire una characteristic function* che dica se una coalizione è un NSS o quanto ne è lontana | `v_copertura` (1 se NSS), `v_archi` (archi coperti: \|E\| − v = archi scoperti), `v_protetti` (nodi protetti, definizione della traccia). Tutte massime solo sui NSS (testato) | `src/coalizionale.py` | ✅ |
+| C3 | *Esplorare diverse characteristic function*, ricordando che lo Shapley value è additivo | Tre funzioni; per additività formule chiuse esatte per `v_archi` (d/2) e `v_protetti`; `somma()` per le combinazioni, additività testata | `src/coalizionale.py` (docstring), `tests/test_coalizionale.py` | ✅ |
+| C4 | *Calcolare lo Shapley value* o una sua approssimazione con Monte Carlo sampling | Esatto su 2^n coalizioni (traccia: 2^20 in ~1 s), formule chiuse, Monte Carlo con errore ∝ 1/√N; tutto verificato contro la definizione | `results/coalizionale_traccia.md`, `figure/coalizionale_monte_carlo.png` | ✅ |
+| C5 | *Usare lo Shapley value per ottenere un minimal NSS* | Costruzione per φ decrescente + potatura per φ crescente: sempre minimale, quindi anche un PNE del punto 1 | `minimal_set_da_shapley`, `figure/coalizionale_traccia.png` | ✅ |
+| C6 | *Confrontare approcci e soluzioni* strategici e coalizionali | 4 classi di grafi: su ER e BA lo Shapley value dà insiemi come il FP (55, 45), molto più piccoli di BRD e ordine casuale; sui grafi regolari non porta informazione | `results/coalizionale_confronto.md`, `figure/coalizionale_confronto.png` | ✅ (discussione da scrivere nel report) |
 
 ## Punto 3: assegnazione ai vendor (`progetto/src/matching.py`)
 
@@ -46,10 +46,10 @@ Nota (non è una consegna): nei casi M4-M5 la traccia ammette agenti unmatched, 
 
 | # | Consegna della traccia | Cosa abbiamo fatto | Dove | Fatto |
 |---|---|---|---|---|
-| R1 | Codice che funziona su *qualsiasi* grafo NetworkX | Grafi e punto 1 sì; mancano i punti 2-3 | `progetto/src/` | 🟡 |
-| R2 | *Provare su diverse classi di reti*: regolari, Erdős-Rényi, Barabási-Albert | Generatori e confronto del punto 1 fatti; mancano i punti 2-3 | `src/grafi.py`, `esperimenti.py` | 🟡 |
+| R1 | Codice che funziona su *qualsiasi* grafo NetworkX | Grafi, punto 1 e punto 2 sì; manca il punto 3 | `progetto/src/` | 🟡 |
+| R2 | *Provare su diverse classi di reti*: regolari, Erdős-Rényi, Barabási-Albert | Punti 1 e 2 provati sulle 4 classi; manca il punto 3 | `esperimenti.py`, `results/` | 🟡 |
 | R3 | *Preparare un report* con scelte di design e modellazione e soluzione implementata | Materiale pronto per il punto 1: dimostrazione e risultati in docstring e diario | `Report.pdf` (da creare) | ⬜ |
-| R4 | *Presentazione di 10 minuti*: problema, modellazione, soluzioni con esperimenti, estensioni | Deck beamer Madrid come in NAI, in inglese e in italiano (14 slide, stessa struttura). Slide del problema e del punto 1 complete; punti 2-3 e conclusioni con riquadri "To do" | `documentazione/slide/`, `documentazione/pdf/[CONSEGNA] Slide_AGT*.pdf` | 🟡 |
+| R4 | *Presentazione di 10 minuti*: problema, modellazione, soluzioni con esperimenti, estensioni | Deck beamer Madrid in inglese e italiano (14 slide). Problema, punto 1 e punto 2 completi; punto 3 e conclusioni con riquadri "To do" | `documentazione/slide/`, `documentazione/pdf/[CONSEGNA] Slide_AGT*.pdf` | 🟡 |
 
 ## Fuori dalla traccia: consegna ed extra
 

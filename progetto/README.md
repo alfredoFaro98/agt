@@ -21,11 +21,11 @@ Il codice funziona su qualsiasi grafo NetworkX non orientato.
 |---|---|---|
 | `src/grafi.py` | grafo della traccia, generatori (regolare, Erdős-Rényi, Barabási-Albert), lettura SNAP, verifica di security set e minimalità, disegno | fatto |
 | `src/strategico.py` | punto 1: payoff, best response, potenziale, PNE per forza bruta, BRD, Fictitious Play (con inerzia), Regret Matching | fatto |
-| `src/coalizionale.py` | punto 2: characteristic function, Shapley esatto e Monte Carlo | da fare (fase 3) |
+| `src/coalizionale.py` | punto 2: tre characteristic function, Shapley esatto (2^n), formule chiuse per additività, Monte Carlo, minimal set dallo Shapley | fatto |
 | `src/matching.py` | punto 3: utility, assegnazione ai vendor | da fare (fase 4) |
-| `esperimenti.py` | rigenera risultati e figure (seed fissati) | punto 1 fatto |
+| `esperimenti.py` | rigenera risultati e figure (seed fissati) | punti 1 e 2 fatti |
 | `app/app.py` | interfaccia grafica Streamlit (extra) | verifica di un insieme + punto 1 |
-| `tests/` | test automatici (`pytest`) | grafi, strategico, app |
+| `tests/` | test automatici (`pytest`) | grafi, strategico, coalizionale, app |
 | `results/`, `figure/` | output di `esperimenti.py` | |
 | `data/` | reti reali (SNAP) usate negli esperimenti | |
 
@@ -43,6 +43,19 @@ i Pure Nash Equilibria sono **esattamente** i minimal network security set
 `tests/test_strategico.py`). È un *exact potential game*, quindi un PNE esiste sempre.
 I tre algoritmi si fermano solo in uno stato da cui non possono più uscire, che è un PNE.
 Risultati del confronto in `results/strategico_confronto.md`.
+
+## Punto 2 in breve
+
+Tre characteristic function (`src/coalizionale.py`), tutte massime esattamente sui security set:
+
+- `V_COPERTURA`: 1 se la coalizione è un security set (simple game), senza formula chiusa;
+- `V_ARCHI`: archi coperti; per additività (un gioco per arco) lo Shapley value è `grado / 2`;
+- `V_PROTETTI`: nodi protetti secondo la definizione della traccia; per additività
+  `phi_i = d_i/(d_i+1) + somma sui vicini j di 1/(d_j(d_j+1))`.
+
+Shapley value esatto su tutte le 2^n coalizioni (fino a 22 nodi), con formula chiusa o
+con Monte Carlo; `minimal_set_da_shapley` ne ricava sempre un minimal set, che è anche un
+PNE del punto 1. Confronto con il punto 1 in `results/coalizionale_confronto.md`.
 
 ## Installazione
 
@@ -78,4 +91,12 @@ r.convergito, r.iterazioni, r.insieme    # True, 2, frozenset({...})
 r.storia                                 # insieme dopo ogni iterazione (storia[0] = partenza)
 fictitious_play(G, seed=0, inerzia=0.5)  # stessi campi; anche r.extra["credenze"]
 regret_matching(G, seed=0)               # stessi campi; anche r.extra["rimpianti"]
+
+from src.coalizionale import (V_ARCHI, V_COPERTURA, minimal_set_da_shapley,
+                              shapley_esatto, shapley_formula, shapley_monte_carlo)
+
+phi = shapley_esatto(G, V_COPERTURA)               # 2^20 coalizioni, circa 1 s
+phi = shapley_monte_carlo(G, V_COPERTURA, 1000, seed=0)
+phi = shapley_formula(G, V_ARCHI)                  # grado / 2, su qualsiasi grafo
+minimal_set_da_shapley(G, phi)                     # un minimal set (e un PNE)
 ```

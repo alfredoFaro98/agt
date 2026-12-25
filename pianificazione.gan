@@ -108,21 +108,25 @@ Dettagli in diario.md.]]></notes>
             </task>
         </task>
 
-        <task id="13" name="3. Punto 2 — Gioco coalizionale" color="#1e7b34" meeting="false" start="2026-12-23" duration="9" complete="0" expand="true">
-            <task id="14" name="Esplorazione delle characteristic function" color="#1e7b34" meeting="false" start="2026-12-23" duration="2" complete="0" expand="true">
-                <notes><![CDATA[Funzioni che dicono se una coalizione è un network security set o quanto ne è lontana. Ricordare l'additività dello Shapley value.]]></notes>
+        <task id="13" name="3. Punto 2 — Gioco coalizionale" color="#1e7b34" meeting="false" start="2026-12-23" duration="9" complete="95" expand="true">
+            <task id="14" name="Esplorazione delle characteristic function" color="#1e7b34" meeting="false" start="2026-12-23" duration="2" complete="100" expand="true">
+                <notes><![CDATA[Fatto il 25/12 (src/coalizionale.py): v_copertura (simple game: 1 se NSS), v_archi (archi coperti), v_protetti (nodi protetti, definizione della traccia). Additività: formule chiuse phi = d/2 e phi = d/(d+1) + somma 1/(d_j(d_j+1)); funzione somma() per le combinazioni lineari.]]></notes>
                 <depend id="15" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="15" name="Shapley value esatto (grafi piccoli)" color="#1e7b34" meeting="false" start="2026-12-25" duration="1" complete="0" expand="true">
+            <task id="15" name="Shapley value esatto (grafi piccoli)" color="#1e7b34" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
+                <notes><![CDATA[Fatto il 25/12: formula sui sottoinsiemi con numpy su 2^n coalizioni; grafo della traccia (2^20) in circa 1 s. Verificato contro la definizione (tutte le permutazioni) e contro le formule chiuse.]]></notes>
                 <depend id="16" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="16" name="Shapley value con Monte Carlo sampling" color="#1e7b34" meeting="false" start="2026-12-26" duration="2" complete="0" expand="true">
+            <task id="16" name="Shapley value con Monte Carlo sampling" color="#1e7b34" meeting="false" start="2026-12-26" duration="2" complete="100" expand="true">
+                <notes><![CDATA[Fatto il 25/12: contributi marginali in O(n+m) per campione; errore proporzionale a 1/sqrt(N) (figure/coalizionale_monte_carlo.png).]]></notes>
                 <depend id="17" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="17" name="Dallo Shapley value a un minimal NSS" color="#1e7b34" meeting="false" start="2026-12-28" duration="2" complete="0" expand="true">
+            <task id="17" name="Dallo Shapley value a un minimal NSS" color="#1e7b34" meeting="false" start="2026-12-28" duration="2" complete="100" expand="true">
+                <notes><![CDATA[Fatto il 25/12: costruzione per phi decrescente + potatura per phi crescente: sempre un minimal NSS, quindi anche un PNE del punto 1.]]></notes>
                 <depend id="18" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="18" name="Confronto approccio strategico vs coalizionale" color="#1e7b34" meeting="false" start="2026-12-30" duration="2" complete="0" expand="true">
+            <task id="18" name="Confronto approccio strategico vs coalizionale" color="#1e7b34" meeting="false" start="2026-12-30" duration="2" complete="90" expand="true">
+                <notes><![CDATA[Fatto il 25/12: results/coalizionale_confronto.md, figure/coalizionale_confronto.png. Su ER e BA lo Shapley value dà insiemi come il FP (55 e 45) e molto più piccoli di BRD e ordine casuale; sui grafi regolari non porta informazione. Da completare: discussione nel report.]]></notes>
                 <depend id="20" type="2" difference="0" hardness="Strong"/>
             </task>
         </task>

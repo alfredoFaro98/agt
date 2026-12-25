@@ -191,24 +191,71 @@ Barab\'asi--Albert $m=2$ & 2.0 & 50.5 & 23.9 & \textbf{44.8} & 719 & 45.5\\
 
 % ============================================================
 \section{Gioco coalizionale}
-\begin{frame}{3. Gioco coalizionale: characteristic function}
-\begin{todo}
-Punto 2 della traccia: gioco coalizionale e diverse characteristic function $v(C)$
-($C$ è un \NSS? quanto ne è lontana?), usando l'additività dello Shapley value.
-\end{todo}
+\begin{frame}{3. Gioco coalizionale: tre characteristic function}
+\begin{columns}[T]
+\column{0.5\textwidth}
+Giocatori: i nodi; una coalizione $C$ è un insieme di nodi.
+\begin{defbox}[$C$ è un \NSS? quanto ne è lontana?]
+\begin{itemize}
+\item $v_{\mathrm{cov}}(C)=1$ se $C$ è un \NSS, altrimenti $0$ \hfill(simple game)
+\item $v_{\mathrm{edges}}(C)$ = archi con un estremo in $C$
+\item $v_{\mathrm{prot}}(C)$ = nodi in $C$ o con tutti i vicini in $C$
+\end{itemize}
+\end{defbox}
+Tutte e tre raggiungono il massimo esattamente sui \NSS{} (testato su ogni coalizione);
+$|E|-v_{\mathrm{edges}}(C)$ conta gli archi scoperti.
+\column{0.46\textwidth}
+\begin{panel}{Additività $\Rightarrow$ formule chiuse, su ogni grafo}
+\begin{itemize}
+\item $v_{\mathrm{edges}}=\sum_{e}v_e$: nel gioco a 2 di un arco ogni estremo riceve $\tfrac12$
+\[\varphi_i=\tfrac{d_i}{2}\]
+\item $v_{\mathrm{prot}}=\sum_j v_j$: $j$ è pivotale con prob.\ $\tfrac{d_j}{d_j+1}$, ogni vicino con $\tfrac{1}{d_j(d_j+1)}$
+\[\varphi_i=\tfrac{d_i}{d_i+1}+\textstyle\sum_{j\in\N(i)}\tfrac{1}{d_j(d_j+1)}\]
+\item $v_{\mathrm{cov}}$: nessuna formula chiusa $\Rightarrow$ esatto su $2^n$ coalizioni o Monte Carlo
+\end{itemize}
+\end{panel}
+\end{columns}
 \end{frame}
 
 \begin{frame}{3. Dallo Shapley value a un \NSS{} minimale}
-\begin{todo}
-Shapley value esatto (grafi piccoli) e approssimazione Monte Carlo; procedura che trasforma
-la classifica di Shapley in un \NSS{} minimale; risultati sulle classi di grafi.
-\end{todo}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\begin{panel}{Procedura}
+\begin{enumerate}
+\item Si aggiungono i nodi per $\varphi$ decrescente, se coprono un arco nuovo, finché $C$ è un \NSS.
+\item Si tolgono i nodi superflui per $\varphi$ crescente.
+\end{enumerate}
+Sempre un \NSS{} minimale, quindi anche un \PNE{} del punto 1: l'approccio coalizionale \emph{sceglie} un equilibrio.
+\end{panel}
+\begin{itemize}\small
+\item Valore esatto: $2^{20}\approx10^6$ coalizioni in $\sim$1\,s.
+\item Errore Monte Carlo $\propto 1/\sqrt{N}$.
+\end{itemize}
+\column{0.54\textwidth}
+\includegraphics[width=\linewidth]{coalizionale_monte_carlo.png}
+\begin{warnbox}[grafi regolari]
+Su un grafo $d$-regolare le due formule chiuse sono costanti ($d/2$ e $1$) e i valori esatti di $v_{\mathrm{cov}}$
+differiscono di meno del 5\% (i nodi nei triangoli sono pivotali più spesso): nemmeno $10^4$ campioni bastano a ordinarli.
+\end{warnbox}
+\end{columns}
 \end{frame}
 
 \begin{frame}{3. Approccio strategico e coalizionale a confronto}
-\begin{todo}
-Confronto delle soluzioni date dai due approcci (dimensione dell'insieme, costo, sovrapposizione).
-\end{todo}
+\centering
+\includegraphics[width=\linewidth]{coalizionale_confronto.png}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}\small
+\item Erd\H{o}s--R\'enyi e Barab\'asi--Albert: gli insiemi guidati dallo Shapley ($55$ e $45$) valgono quanto il miglior algoritmo strategico (FP)
+e sono molto più piccoli di \BRD{} e ordine casuale ($\approx 59$ e $50.5$).
+\item Grafi regolari: lo Shapley value non porta informazione.
+\end{itemize}
+\column{0.46\textwidth}
+\begin{itemize}\small
+\item Formule chiuse: deterministiche, locali ($d_i$, $d_j$), 0.3\,ms; $v_{\mathrm{cov}}$ con Monte Carlo: 130\,ms.
+\item Strategico: decentralizzato, tanti equilibri diversi; coalizionale: una sola classifica centrale.
+\end{itemize}
+\end{columns}
 \end{frame}
 
 % ============================================================

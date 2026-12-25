@@ -192,3 +192,42 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Contenuto:** titolo, indice, *1. Network security set* (definizioni, minimale ≠ minimo, figura della traccia); punto 1 completo: il gioco, il teorema PNE = minimal NSS con la dimostrazione e il potenziale, i tre algoritmi, la BRD sul grafo della traccia, la tabella del confronto. Punti 2 e 3 e conclusioni hanno un riquadro "To do" con quello che andrà inserito, da togliere prima della consegna.
 - **Figure in inglese:** titoli ed etichette dei grafici di `esperimenti.py` tradotti in inglese, perché le stesse figure vanno in entrambe le versioni, come in NAI. I risultati rigenerati sono identici.
 - **Regola (in CLAUDE.md):** ogni modifica alle slide si fa in entrambe le versioni nello stesso momento, poi si compila e si controlla.
+
+### 17. Punto 2: il gioco coalizionale
+- **Richiesta:** fare il punto 2 e, a ogni punto finito, fare il push.
+- **Il gioco** ([src/coalizionale.py](progetto/src/coalizionale.py)): giocatori = nodi, coalizione = insieme di nodi. **Tre characteristic function**, tutte massime esattamente sui security set (verificato su ogni coalizione di 6 grafi):
+  - `v_copertura(C)` = 1 se C è un NSS, altrimenti 0 (simple game). Lo Shapley value è la probabilità di essere il nodo che completa la copertura. Non ha una formula chiusa;
+  - `v_archi(C)` = numero di archi coperti; |E| − v è "quanto manca" (archi scoperti);
+  - `v_protetti(C)` = numero di nodi protetti secondo la definizione della traccia (in C, oppure con tutti i vicini in C).
+- **Additività** (il suggerimento della traccia), usata per ottenere **formule chiuse esatte su qualsiasi grafo**:
+  - `v_archi` = somma dei giochi dei singoli archi; nel gioco di un arco ognuno dei due estremi riceve 1/2 ⇒ **φᵢ = dᵢ/2**;
+  - `v_protetti` = somma dei giochi dei singoli nodi j; nel gioco di j, j è pivotale con probabilità d/(d+1) e ogni vicino con 1/(d(d+1)) ⇒ **φᵢ = dᵢ/(dᵢ+1) + Σ_{j∈N(i)} 1/(dⱼ(dⱼ+1))**;
+  - `somma(funzioni, pesi)` costruisce combinazioni lineari; il test controlla che lo Shapley della somma sia la somma degli Shapley.
+- **Calcolo dello Shapley value:**
+  - esatto con la formula sui sottoinsiemi: v calcolata una volta su tutte le 2^n coalizioni, in blocco con numpy (maschere di bit). Il grafo della traccia (2^20 ≈ 10^6 coalizioni) richiede circa 1 s; limite a 22 nodi;
+  - Monte Carlo: media dei contributi marginali su ordini casuali, O(n+m) per campione grazie ai contributi marginali incrementali di ogni funzione;
+  - per una characteristic function qualsiasi, definita solo con `valore`, ci sono ripieghi generici (più lenti), quindi il codice funziona con qualunque funzione.
+- **Dallo Shapley value a un minimal NSS** (`minimal_set_da_shapley`): si aggiungono i nodi per φ decrescente (solo se coprono un arco nuovo) finché tutto è coperto, poi si tolgono i superflui per φ crescente. Basta una passata. Il risultato è **sempre minimale, quindi anche un PNE del punto 1**: l'approccio coalizionale *sceglie* uno degli equilibri.
+- **Test** ([tests/test_coalizionale.py](progetto/tests/test_coalizionale.py), 121 nuovi):
+  - i tre modi di calcolare v coincidono (definizione, contributi marginali, maschere);
+  - Shapley esatto = definizione su tutte le permutazioni;
+  - formule chiuse = esatto, anche sul grafo della traccia;
+  - efficienza, additività, ripieghi generici;
+  - Monte Carlo entro 4σ (σ dalla disuguaglianza di Popoviciu) e con errore che scende all'aumentare dei campioni;
+  - minimal set e PNE su 8 grafi e anche con φ casuali.
+  - Due test erano sbagliati da parte mia: una tolleranza relativa troppo stretta per valori piccoli, e l'affermazione falsa che la stima Monte Carlo di un gioco *simmetrico* sia esatta (lo è per un gioco *additivo*). Li ho corretti. **Totale: 204 test, tutti verdi.**
+- **Risultati** (`python esperimenti.py`, circa 40 s):
+  - **Grafo della traccia**: è 3-regolare, quindi **le due formule chiuse sono costanti** (φ = 1.5 e φ = 1 per tutti: su un grafo d-regolare valgono d/2 e d/(d+1) + d·1/(d(d+1)) = 1). Anche `v_copertura` esatto varia pochissimo (da 0.0487 a 0.0511): i più importanti sono i nodi dei **triangoli** 7-14-2, 0-12-19 e 13-10-15, perché un NSS deve contenere almeno due vertici di ogni triangolo. Con differenze così piccole nemmeno 10^4 campioni Monte Carlo bastano a ordinarli (errore 0.0018). Tutte e tre le funzioni danno un minimal set di 13 nodi ([figure/coalizionale_traccia.png](progetto/figure/coalizionale_traccia.png));
+  - **Monte Carlo**: errore ∝ 1/√N per tutte e tre ([figure/coalizionale_monte_carlo.png](progetto/figure/coalizionale_monte_carlo.png));
+  - **Confronto con il punto 1** (|S| medio, 20 seed dove c'è casualità; [results/coalizionale_confronto.md](progetto/results/coalizionale_confronto.md)):
+
+    | Grafo | Shapley formule | Shapley v_copertura (MC 1000) | Ordine casuale | BRD | FP | RM |
+    |---|---|---|---|---|---|---|
+    | Traccia | 13.0 | 13.2 | 12.8 | 12.9 | 12.8 | 12.8 |
+    | Regolare d=3 | 62.0 | 62.4 | 63.6 | 63.0 | 61.9 | 62.3 |
+    | Erdős-Rényi | 55.0 | 54.7 | 59.5 | 59.0 | 55.4 | 56.2 |
+    | Barabási-Albert | 45.0 | 44.5 | 50.5 | 50.5 | 44.8 | 45.5 |
+
+  - **Osservazioni per il report:** su ER e BA lo Shapley value aiuta davvero, perché dà insiemi come il miglior algoritmo strategico (FP) e molto più piccoli dell'ordine casuale. La BRD partendo da tutti fuori si comporta proprio come l'ordine casuale (50.5 contro 50.5 su BA). Sui grafi regolari lo Shapley value non porta informazione. Le formule chiuse sono deterministiche e locali (servono solo i gradi): 0.3 ms contro i circa 130 ms di Monte Carlo. `v_archi` e `v_protetti` scelgono lo stesso insieme su 3 grafi su 4 (Jaccard 0.96 su ER). Strategico = decentralizzato e con tanti equilibri diversi; coalizionale = una sola classifica centrale.
+- **Slide** (inglese e italiano insieme): le 3 slide del punto 2 sono complete (le tre funzioni con le formule per additività, procedura e Monte Carlo con l'avvertenza sui grafi regolari, confronto con la figura). Corretto un mio refuso: il minimal set è un PNE del "punto 1", non del "punto 2". Entrambi i deck hanno 0 overfull.
+- **Gantt:** fase 3 al 95% (manca solo la discussione nel report).

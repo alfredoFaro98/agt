@@ -191,24 +191,71 @@ Barab\'asi--Albert $m=2$ & 2.0 & 50.5 & 23.9 & \textbf{44.8} & 719 & 45.5\\
 
 % ============================================================
 \section{Coalitional game}
-\begin{frame}{3. Coalitional game: characteristic functions}
-\begin{todo}
-Point 2 of the assignment: coalitional game and several characteristic functions $v(C)$
-(is $C$ a \NSS? how far is it from one?), using the additivity of the Shapley value.
-\end{todo}
+\begin{frame}{3. Coalitional game: three characteristic functions}
+\begin{columns}[T]
+\column{0.5\textwidth}
+Players: the nodes; a coalition $C$ is a set of nodes.
+\begin{defbox}[is $C$ a \NSS? how far is it?]
+\begin{itemize}
+\item $v_{\mathrm{cov}}(C)=1$ if $C$ is a \NSS, else $0$ \hfill(simple game)
+\item $v_{\mathrm{edges}}(C)$ = edges with an endpoint in $C$
+\item $v_{\mathrm{prot}}(C)$ = nodes in $C$ or with all neighbours in $C$
+\end{itemize}
+\end{defbox}
+All three reach their maximum exactly on the \NSS{} (tested on every coalition);
+$|E|-v_{\mathrm{edges}}(C)$ counts the uncovered edges.
+\column{0.46\textwidth}
+\begin{panel}{Additivity $\Rightarrow$ closed forms, on any graph}
+\begin{itemize}
+\item $v_{\mathrm{edges}}=\sum_{e}v_e$: in the 2-player edge game each endpoint gets $\tfrac12$
+\[\varphi_i=\tfrac{d_i}{2}\]
+\item $v_{\mathrm{prot}}=\sum_j v_j$: $j$ is pivotal with prob.\ $\tfrac{d_j}{d_j+1}$, each neighbour with $\tfrac{1}{d_j(d_j+1)}$
+\[\varphi_i=\tfrac{d_i}{d_i+1}+\textstyle\sum_{j\in\N(i)}\tfrac{1}{d_j(d_j+1)}\]
+\item $v_{\mathrm{cov}}$: no closed form $\Rightarrow$ exact on $2^n$ coalitions or Monte Carlo
+\end{itemize}
+\end{panel}
+\end{columns}
 \end{frame}
 
 \begin{frame}{3. From the Shapley value to a minimal \NSS}
-\begin{todo}
-Exact Shapley value (small graphs) and Monte Carlo approximation; procedure that turns
-the Shapley ranking into a minimal \NSS; results on the graph classes.
-\end{todo}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\begin{panel}{Procedure}
+\begin{enumerate}
+\item Add nodes by decreasing $\varphi$, if they cover a new edge, until $C$ is a \NSS.
+\item Remove superfluous nodes by increasing $\varphi$.
+\end{enumerate}
+Always a minimal \NSS, hence also a \PNE{} of point 1: the coalitional approach \emph{selects} one equilibrium.
+\end{panel}
+\begin{itemize}\small
+\item Exact value: $2^{20}\approx10^6$ coalitions in $\sim$1\,s.
+\item Monte Carlo error $\propto 1/\sqrt{N}$.
+\end{itemize}
+\column{0.54\textwidth}
+\includegraphics[width=\linewidth]{coalizionale_monte_carlo.png}
+\begin{warnbox}[regular graphs]
+On a $d$-regular graph both closed forms are constant ($d/2$ and $1$), and the exact $v_{\mathrm{cov}}$
+values differ by $<5\%$ (triangle nodes are more often pivotal): even $10^4$ samples cannot rank them.
+\end{warnbox}
+\end{columns}
 \end{frame}
 
 \begin{frame}{3. Strategic vs coalitional approach}
-\begin{todo}
-Comparison of the solutions given by the two approaches (size of the set, cost, overlap).
-\end{todo}
+\centering
+\includegraphics[width=\linewidth]{coalizionale_confronto.png}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}\small
+\item Erd\H{o}s--R\'enyi and Barab\'asi--Albert: Shapley-guided sets ($55$ and $45$) match the best strategic algorithm (FP)
+and are much smaller than \BRD{} and random order ($\approx 59$ and $50.5$).
+\item Regular graphs: the Shapley value carries no information.
+\end{itemize}
+\column{0.46\textwidth}
+\begin{itemize}\small
+\item Closed forms: deterministic, local ($d_i$, $d_j$), 0.3\,ms; $v_{\mathrm{cov}}$ by Monte Carlo: 130\,ms.
+\item Strategic: decentralized, many different equilibria; coalitional: one central ranking.
+\end{itemize}
+\end{columns}
 \end{frame}
 
 % ============================================================

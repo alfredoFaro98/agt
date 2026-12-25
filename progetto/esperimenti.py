@@ -12,8 +12,13 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")  # nessuna finestra: le figure si salvano solo su file
 import matplotlib.pyplot as plt
+import networkx as nx
 import pandas as pd
 
+from src.coalizionale import (
+    FUNZIONI, V_ARCHI, V_COPERTURA, V_PROTETTI, minimal_set_da_shapley,
+    shapley_esatto, shapley_formula, shapley_monte_carlo,
+)
 from src.grafi import (
     POS_TRACCIA, S_TRACCIA, archi_scoperti, disegna, grafo_barabasi_albert,
     grafo_erdos_renyi, grafo_regolare, grafo_traccia, is_minimal,
@@ -128,7 +133,7 @@ def confronto_algoritmi_strategici():
                      f"Confronto dei tre algoritmi del punto 1 ({len(SEMI)} seed per cella)")
     print("\nConfronto degli algoritmi (punto 1):")
     print(riassunto.to_string(index=False, float_format=lambda x: f"{x:.1f}"))
-    return riassunto
+    return dati  # le singole esecuzioni servono anche al confronto con il punto 2
 
 
 def convergenza_algoritmi(seed: int = 0):
@@ -173,6 +178,210 @@ def soluzioni_sulla_traccia(seed: int = 0):
 
 
 # ---------------------------------------------------------------------------
+# Esperimento 3: punto 2, Shapley value sul grafo della traccia
+# ---------------------------------------------------------------------------
+
+def shapley_sulla_traccia():
+    """Shapley esatto (2^20 coalizioni) delle tre characteristic function.
+
+    Controlla che le formule chiuse coincidano con il calcolo esatto, salva
+    i valori in una tabella e disegna, per ogni funzione, lo Shapley value
+    (colore dei nodi) e il minimal set che se ne ricava.
+    Osservazione: il grafo della traccia è 3-regolare, e su un grafo
+    regolare le due formule chiuse danno lo stesso valore a tutti i nodi
+    (d/2 e 1): lì solo v_copertura distingue i nodi.
+    """
+    G = grafo_traccia()
+    righe, phi_di, insiemi = [], {}, {}
+    for v in FUNZIONI.values():
+        inizio = time.perf_counter()
+        phi = shapley_esatto(G, v)
+        secondi = time.perf_counter() - inizio
+        if v.formula is not None:
+            formula = shapley_formula(G, v)
+            assert max(abs(phi[i] - formula[i]) for i in G) < 1e-9, v.nome
+        phi_di[v.nome] = phi
+        insiemi[v.nome] = minimal_set_da_shapley(G, phi)
+        valori = list(phi.values())
+        righe.append({"funzione": v.nome, "phi_min": min(valori), "phi_max": max(valori),
+                      "valori_distinti": len({round(x, 12) for x in valori}),
+                      "secondi_esatto": secondi,
+                      "dimensione_minimal_set": len(insiemi[v.nome]),
+                      "minimale": is_minimal(G, insiemi[v.nome])})
+    tabella = pd.DataFrame(righe)
+    tabella.to_csv(RISULTATI / "coalizionale_traccia.csv", index=False)
+    _scrivi_markdown(tabella, RISULTATI / "coalizionale_traccia.md",
+                     "Shapley value esatto sul grafo della traccia (20 nodi, 2^20 coalizioni)")
+    print("\nShapley esatto sulla traccia (punto 2):")
+    print(tabella.to_string(index=False))
+
+    # valori di v_copertura nodo per nodo: sono quelli che contano su questo grafo
+    pd.DataFrame({"nodo": list(G.nodes), **{k: [phi_di[k][i] for i in G.nodes] for k in phi_di}}) \
+        .sort_values("v_copertura", ascending=False) \
+        .to_csv(RISULTATI / "coalizionale_traccia_valori.csv", index=False)
+
+    fig, assi = plt.subplots(2, 3, figsize=(15, 10))
+    for col, nome in enumerate(phi_di):
+        phi = phi_di[nome]
+        ax = assi[0, col]
+        disegni = nx.draw_networkx_nodes(G, POS_TRACCIA, ax=ax, node_color=[phi[i] for i in G.nodes],
+                                         cmap="Blues", edgecolors="black", node_size=300)
+        nx.draw_networkx_edges(G, POS_TRACCIA, ax=ax)
+        nx.draw_networkx_labels(G, POS_TRACCIA, ax=ax, font_size=8)
+        fig.colorbar(disegni, ax=ax, shrink=0.7)
+        ax.set_title(f"{nome}: exact Shapley value")
+        ax.axis("off")
+        disegna(G, insiemi[nome], pos=POS_TRACCIA, ax=assi[1, col],
+                titolo=f"{nome}: minimal set, |S| = {len(insiemi[nome])}")
+    fig.tight_layout()
+    plt.savefig(FIGURE / "coalizionale_traccia.png", dpi=150, bbox_inches="tight")
+    plt.close()
+
+
+def monte_carlo_errore():
+    """Errore della stima Monte Carlo al crescere dei campioni (grafo della traccia).
+
+    Per ogni numero di campioni N e 10 seed: errore assoluto medio rispetto
+    allo Shapley esatto. Per v_copertura si misura anche quante volte il
+    minimal set ricavato dalla stima coincide con quello ricavato dal valore
+    esatto. Per le altre due funzioni non ha senso: sul grafo regolare tutti i
+    valori esatti sono uguali e conta solo l'ordine con cui si rompono i pareggi.
+    """
+    G = grafo_traccia()
+    campioni = [10, 30, 100, 300, 1000, 3000, 10000]
+    righe = []
+    for v in FUNZIONI.values():
+        esatto = shapley_esatto(G, v)
+        S_esatto = minimal_set_da_shapley(G, esatto)
+        for N in campioni:
+            for seed in range(10):
+                stima = shapley_monte_carlo(G, v, campioni=N, seed=seed)
+                righe.append({"funzione": v.nome, "campioni": N, "seed": seed,
+                              "errore_medio": sum(abs(stima[i] - esatto[i]) for i in G) / len(G),
+                              "stesso_minimal_set": minimal_set_da_shapley(G, stima) == S_esatto})
+    dati = pd.DataFrame(righe)
+    riassunto = (dati.groupby(["funzione", "campioni"], sort=False)
+                 .agg(errore_medio=("errore_medio", "mean"),
+                      stesso_minimal_set=("stesso_minimal_set", "mean"))
+                 .reset_index())
+    riassunto.to_csv(RISULTATI / "coalizionale_monte_carlo.csv", index=False)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5))
+    for nome, gruppo in riassunto.groupby("funzione", sort=False):
+        ax1.loglog(gruppo["campioni"], gruppo["errore_medio"], marker="o", label=nome)
+    rif = riassunto[riassunto["funzione"] == "v_archi"]
+    ax1.loglog(rif["campioni"], rif["errore_medio"].iloc[0] * (rif["campioni"].iloc[0] / rif["campioni"]) ** 0.5,
+               "k--", label=r"$\propto 1/\sqrt{N}$")
+    ax1.set_xlabel("Monte Carlo samples N")
+    ax1.set_ylabel("mean absolute error")
+    ax1.set_title("Monte Carlo error vs exact Shapley value")
+    ax1.legend()
+    ax1.grid(alpha=0.3, which="both")
+    # Segnale contro rumore: i valori esatti di v_copertura sono quasi uguali
+    # (il grafo è regolare), quindi anche con molti campioni le stime non
+    # riescono a ordinarli come il valore esatto.
+    esatto = shapley_esatto(G, V_COPERTURA)
+    ordine = sorted(G.nodes, key=lambda i: -esatto[i])
+    x = range(len(ordine))
+    ax2.bar(x, [esatto[i] for i in ordine], color="lightgray", label="exact")
+    for N, stile in [(1000, "C1o"), (10000, "C3s")]:
+        stima = shapley_monte_carlo(G, V_COPERTURA, campioni=N, seed=0)
+        ax2.plot(x, [stima[i] for i in ordine], stile, label=f"Monte Carlo, N = {N}")
+    ax2.set_xticks(list(x))
+    ax2.set_xticklabels(ordine, fontsize=7)
+    ax2.set_ylim(0.9 * min(esatto.values()), 1.1 * max(esatto.values()))
+    ax2.set_xlabel("node (sorted by exact value)")
+    ax2.set_title("v_copertura on the assignment graph: signal vs noise")
+    ax2.legend(fontsize=8)
+    fig.tight_layout()
+    plt.savefig(FIGURE / "coalizionale_monte_carlo.png", dpi=150, bbox_inches="tight")
+    plt.close()
+    print("\nMonte Carlo (punto 2):")
+    print(riassunto.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+
+
+# ---------------------------------------------------------------------------
+# Esperimento 4: punto 2, confronto tra approccio coalizionale e strategico
+# ---------------------------------------------------------------------------
+
+CAMPIONI_MC = 1000  # campioni Monte Carlo per v_copertura sui grafi da 100 nodi
+
+
+def confronto_coalizionale_strategico(strategico: pd.DataFrame):
+    """Minimal set ottenuti dallo Shapley value e dai tre algoritmi del punto 1.
+
+    Metodi coalizionali, su ogni grafo di prova:
+      - v_archi e v_protetti con la formula chiusa (deterministici: un solo insieme);
+      - v_copertura con Monte Carlo (CAMPIONI_MC campioni, 20 seed);
+      - riferimento: la stessa procedura con un ordine casuale dei nodi al posto
+        dello Shapley value (20 seed), per vedere quanto aiuta lo Shapley value.
+    I risultati del punto 1 (`strategico`, 20 seed) completano la tabella.
+    Ogni insieme è controllato: deve essere un minimal set (quindi un PNE).
+    """
+    import random
+    righe = []
+    for nome_grafo, G in grafi_di_prova().items():
+        def registra(metodo, seed, calcola_phi):
+            inizio = time.perf_counter()
+            phi = calcola_phi()
+            S = minimal_set_da_shapley(G, phi)
+            secondi = time.perf_counter() - inizio
+            assert is_minimal(G, S), (nome_grafo, metodo, seed)
+            righe.append({"grafo": nome_grafo, "metodo": metodo, "seed": seed,
+                          "dimensione": len(S), "secondi": secondi,
+                          "insieme": tuple(sorted(S))})
+
+        registra("Shapley v_archi (formula)", 0, lambda: shapley_formula(G, V_ARCHI))
+        registra("Shapley v_protetti (formula)", 0, lambda: shapley_formula(G, V_PROTETTI))
+        for seed in SEMI:
+            registra(f"Shapley v_copertura (MC, {CAMPIONI_MC})", seed,
+                     lambda: shapley_monte_carlo(G, V_COPERTURA, CAMPIONI_MC, seed=seed))
+            rng = random.Random(seed)
+            registra("Random order (reference)", seed, lambda: {i: rng.random() for i in G})
+
+    coal = pd.DataFrame(righe)
+    strat = strategico.rename(columns={"algoritmo": "metodo"})[
+        ["grafo", "metodo", "seed", "dimensione", "secondi", "insieme"]]
+    tutti = pd.concat([coal, strat], ignore_index=True)
+    riassunto = (tutti.groupby(["grafo", "metodo"], sort=False)
+                 .agg(esecuzioni=("dimensione", "size"),
+                      dim_media=("dimensione", "mean"),
+                      dim_min=("dimensione", "min"),
+                      dim_max=("dimensione", "max"),
+                      insiemi_distinti=("insieme", "nunique"),
+                      ms_medi=("secondi", lambda x: 1000 * x.mean()))
+                 .reset_index())
+    riassunto.to_csv(RISULTATI / "coalizionale_confronto.csv", index=False)
+    _scrivi_markdown(riassunto, RISULTATI / "coalizionale_confronto.md",
+                     "Minimal set: approccio coalizionale (Shapley) e strategico (punto 1)")
+    print("\nConfronto coalizionale vs strategico (punto 2):")
+    print(riassunto.to_string(index=False, float_format=lambda x: f"{x:.1f}"))
+
+    # figura: dimensione media del minimal set per metodo e classe di grafo
+    grafi = list(dict.fromkeys(riassunto["grafo"]))
+    metodi = list(dict.fromkeys(riassunto["metodo"]))
+    fig, assi = plt.subplots(1, len(grafi), figsize=(4.2 * len(grafi), 4.5))
+    for ax, nome_grafo in zip(assi, grafi):
+        parte = riassunto[riassunto["grafo"] == nome_grafo].set_index("metodo").loc[metodi]
+        colori = ["C2" if m.startswith("Shapley") else "C7" if m.startswith("Random") else "C0"
+                  for m in metodi]
+        ax.barh(range(len(metodi)), parte["dim_media"], color=colori,
+                xerr=[parte["dim_media"] - parte["dim_min"], parte["dim_max"] - parte["dim_media"]],
+                capsize=3)
+        ax.set_yticks(range(len(metodi)))
+        ax.set_yticklabels(metodi if ax is assi[0] else [], fontsize=8)
+        ax.set_xlim(left=0.8 * parte["dim_min"].min())
+        ax.set_title(nome_grafo, fontsize=9)
+        ax.set_xlabel("|S| (mean, min-max)")
+        ax.invert_yaxis()
+    fig.suptitle("Size of the minimal set: coalitional (green), strategic (blue), random order (grey)")
+    fig.tight_layout()
+    plt.savefig(FIGURE / "coalizionale_confronto.png", dpi=150, bbox_inches="tight")
+    plt.close()
+    return riassunto
+
+
+# ---------------------------------------------------------------------------
 # Utilità
 # ---------------------------------------------------------------------------
 
@@ -197,7 +406,10 @@ def main():
     brd_sulla_traccia()
     soluzioni_sulla_traccia()
     convergenza_algoritmi()
-    confronto_algoritmi_strategici()
+    strategico = confronto_algoritmi_strategici()
+    shapley_sulla_traccia()
+    monte_carlo_errore()
+    confronto_coalizionale_strategico(strategico)
 
 
 if __name__ == "__main__":
