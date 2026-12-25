@@ -299,3 +299,4 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Richiesta (25/12, sera):** una sezione che spieghi in pratica come funziona il progetto.
 - **Fatto:** sezione "Guida" sotto la scelta del grafo, con sei voci che si aprono: il problema in breve, da dove comincio, punto 1, punto 2, punto 3, come leggere i colori. I testi stanno nel dizionario `GUIDA` di [progetto/app/app.py](progetto/app/app.py).
 - **Verifiche:** 1 test nuovo (la guida resta visibile anche con un grafo non valido), **254 in totale, tutti verdi**; pagina controllata a vista. Numero di test aggiornato in report (ricompilati), README e tabella.
+- **Corretto su richiesta dell'utente:** la guida non sta più nella barra laterale; è la prima scheda ("Guida") del pannello centrale, con il testo per esteso. Test adattato; ancora 254, tutti verdi.

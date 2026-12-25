@@ -4,7 +4,7 @@
 
 L'interfaccia non contiene logica: chiama solo le funzioni di src/.
 Il grafo si sceglie nella barra laterale; poi una scheda per ogni parte:
-verifica di un insieme, punto 1 (gioco strategico), punto 2 (Shapley value),
+guida al progetto, verifica di un insieme, punto 1 (gioco strategico), punto 2 (Shapley value),
 punto 3 (assegnazione ai vendor). I giocatori del punto 3 sono i nodi del
 minimal set trovato nella scheda del punto 1 oppure in quella del punto 2.
 """
@@ -36,7 +36,7 @@ from src.strategico import (  # noqa: E402
 st.set_page_config(page_title="Minimal Network Security Set", layout="wide")
 st.title("Minimal Network Security Set")
 
-# --- testi della guida (barra laterale) -----------------------------------------
+# --- testi della guida (prima scheda) --------------------------------------------
 GUIDA = {
     "Il problema in breve": """
 Il grafo è una rete: i **nodi** sono computer, gli **archi** i collegamenti.
@@ -60,7 +60,7 @@ nodo scelto un fornitore di sicurezza (punto 3).
    che si organizzano da soli.
 3. In **Punto 2** guarda quali nodi contano di più.
 4. In **Punto 3** attiva **Articoli limitati** e confronta il welfare.
-5. Cambia **Classe** di grafo qui sopra e ripeti. Con Barabási-Albert ci sono
+5. Cambia **Classe** di grafo nella barra a sinistra e ripeti. Con Barabási-Albert ci sono
    pochi nodi molto collegati (hub).
 
 Il **seed** fissa il caso: stesso seed, stesso risultato.
@@ -142,11 +142,6 @@ with st.sidebar:
         m = st.slider("Archi per nodo nuovo m", 1, 5, 2)
         G = grafo_barabasi_albert(n, m, seed=int(seed))
 
-    st.header("Guida")
-    for titolo_guida, testo_guida in GUIDA.items():
-        with st.expander(titolo_guida):
-            st.markdown(testo_guida)
-
 if G is None:
     st.error("Con un grafo regolare nodi × grado deve essere pari e il grado minore del numero di nodi.")
     st.stop()
@@ -176,9 +171,17 @@ def calcola_shapley(grafo: nx.Graph, nome_v: str, metodo: str, campioni: int, se
 FORMULA, ESATTO, MONTE_CARLO = "Formula chiusa", "Esatto (2^n coalizioni)", "Monte Carlo"
 MAX_NODI_APP = 20  # oltre, il calcolo esatto è troppo lento per una pagina interattiva
 
-scheda_verifica, scheda_1, scheda_2, scheda_3 = st.tabs([
-    "Verifica di un insieme", "Punto 1: gioco strategico",
+scheda_guida, scheda_verifica, scheda_1, scheda_2, scheda_3 = st.tabs([
+    "Guida", "Verifica di un insieme", "Punto 1: gioco strategico",
     "Punto 2: Shapley value", "Punto 3: vendor"])
+
+# --- guida ------------------------------------------------------------------------
+with scheda_guida:
+    colonna_guida, _ = st.columns([4, 1])  # righe non troppo lunghe da leggere
+    with colonna_guida:
+        for titolo_guida, testo_guida in GUIDA.items():
+            st.subheader(titolo_guida)
+            st.markdown(testo_guida)
 
 # --- insieme da controllare ---------------------------------------------------
 with scheda_verifica:

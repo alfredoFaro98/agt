@@ -85,11 +85,9 @@ def test_app_casi_limite_dei_grafi():
     assert not at.exception and at.info
 
 
-def test_app_guida_nella_barra_laterale():
-    """La guida c'è, e resta visibile anche quando il grafo scelto non è valido."""
+def test_app_guida_nel_pannello_centrale():
+    """La guida è la prima scheda, con tutte le sue sezioni, e non sta nella barra laterale."""
     at = AppTest.from_file(APP, default_timeout=60).run()
-    assert len(at.sidebar.expander) == 6
-    at.sidebar.selectbox[0].set_value("Regolare").run()
-    _widget(at.sidebar.slider, "Nodi").set_value(4)
-    _widget(at.sidebar.slider, "Grado").set_value(6).run()
-    assert at.error and len(at.sidebar.expander) == 6
+    assert at.tabs[0].label == "Guida"
+    assert len(at.tabs[0].subheader) == 6
+    assert [h.value for h in at.sidebar.header] == ["Grafo"]

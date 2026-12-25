@@ -24,7 +24,7 @@ Il codice funziona su qualsiasi grafo NetworkX non orientato.
 | `src/coalizionale.py` | punto 2: tre characteristic function, Shapley esatto (2^n), formule chiuse per additività, Monte Carlo, minimal set dallo Shapley | fatto |
 | `src/matching.py` | punto 3: istanze casuali, utility, caso 1 (articoli infiniti), caso 2 (capacità limitate, assegnamento ottimo), greedy di riferimento | fatto |
 | `esperimenti.py` | rigenera risultati e figure (seed fissati), circa 1 minuto | fatto |
-| `app/app.py` | interfaccia grafica Streamlit (extra) | fatto: verifica di un insieme, punti 1, 2 e 3, guida nella barra laterale |
+| `app/app.py` | interfaccia grafica Streamlit (extra) | fatto: guida, verifica di un insieme, punti 1, 2 e 3 |
 | `tests/` | test automatici (`pytest`), 254 test | grafi, strategico, coalizionale, matching, app |
 | `results/`, `figure/` | output di `esperimenti.py` | |
 | `data/` | reti reali (SNAP) usate negli esperimenti | |
