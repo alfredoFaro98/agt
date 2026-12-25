@@ -32,7 +32,7 @@ characteristic function; l'additività dello Shapley value dà formule chiuse su
 e la classifica di Shapley guida una procedura che restituisce sempre un minimal set. (3)~Un
 planner assegna i nodi di un minimal set ai vendor di servizi di sicurezza, massimizzando in modo
 esatto il social welfare con articoli infiniti e limitati. Tutto il codice funziona su qualsiasi
-grafo NetworkX; ogni affermazione è verificata da 250 test automatici, e gli esperimenti coprono
+grafo NetworkX; ogni affermazione è verificata da 253 test automatici, e gli esperimenti coprono
 grafi regolari, Erd\H{o}s--R\'enyi e Barab\'asi--Albert.
 \end{abstract}
 
@@ -465,7 +465,7 @@ giocatori $|S|$.
 \item \code{pip install -r requirements.txt} (versioni fissate; provato con Python 3.13), poi
 \code{python esperimenti.py} rigenera \code{results/} e \code{figure/} con seed fissati (circa un
 minuto).
-\item \code{pytest}: 250 test. Oltre ai controlli già citati, coprono le definizioni di \NSS{} e di
+\item \code{pytest}: 253 test. Oltre ai controlli già citati, coprono le definizioni di \NSS{} e di
 minimalità su tutti i sottoinsiemi di grafi piccoli, la convergenza dei tre algoritmi su 11 grafi
 $\times$ 5 seed, la ripetibilità con il seed, e i casi limite (grafi senza archi, nodi isolati,
 partenza da un equilibrio).

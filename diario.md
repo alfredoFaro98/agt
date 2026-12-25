@@ -283,3 +283,14 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Verifiche:** i 250 test passano (17 s); ogni numero del report è stato preso da `progetto/results/`. Due correzioni mie durante la rilettura: v(∅) = 0 non vale per `v_protetti` se il grafo ha nodi isolati (tolta l'affermazione); il limite di Popoviciu riguarda l'intervallo dei contributi marginali, non quello di v.
 - **Da notare per la revisione:** nella figura `coalizionale_traccia.png` i titoli usano ancora i nomi italiani del codice (`v_copertura`, …); nel report sono spiegati tra parentesi accanto ai nomi inglesi `v_cov`, `v_edges`, `v_prot`.
 - **Gantt:** "Stesura del report" al 100% il 26/12, fase 6 al 75% (manca la revisione del 29/12); le discussioni dei confronti dei punti 1 e 2 risultano scritte. I giorni 27-28/12 restano di margine.
+
+### 21. Interfaccia Streamlit completa (extra)
+- **Richiesta (25/12, sera):** completare subito l'interfaccia, prima delle revisioni, per vedere dal vivo cosa abbiamo realizzato.
+- **Fatto** in [progetto/app/app.py](progetto/app/app.py), senza logica nell'interfaccia (chiama solo `src/`). Il grafo si sceglie a sinistra, poi quattro schede:
+  - *Verifica di un insieme*: c'era già;
+  - *Punto 1*: c'era già; aggiunto lo slider del costo c (α fissato a 1, perché conta solo il rapporto);
+  - *Punto 2*: characteristic function, metodo di calcolo (formula chiusa, esatto fino a 20 nodi, Monte Carlo), nodi colorati per Shapley value e minimal set con il bordo rosso;
+  - *Punto 3*: giocatori dal punto 1 o dal punto 2, numero di vendor, λ, articoli infiniti o limitati; welfare ottimo e greedy, nodi colorati per vendor, tabelle con i motivi degli unmatched.
+- **Corretto:** un grafo regolare con grado ≥ numero di nodi faceva andare in errore l'app; ora mostra un messaggio.
+- **Verifiche:** 3 test nuovi, **253 in totale, tutti verdi**. Con i valori iniziali il punto 3 dà gli stessi numeri del report (9.83 e 4.87). Schede controllate a vista in Chrome.
+- Aggiornato a 253 il numero di test nel report (inglese e italiano, ricompilati), nel README e nella tabella; Gantt: fase 5b al 100%.

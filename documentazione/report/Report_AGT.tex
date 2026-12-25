@@ -31,7 +31,7 @@ and Regret Matching all reach an equilibrium. (2)~A coalitional game with three 
 functions; additivity of the Shapley value gives closed forms on any graph, and the Shapley
 ranking guides a procedure that always returns a minimal set. (3)~A planner assigns the nodes of
 a minimal set to security vendors, maximising the social welfare exactly with unlimited and with
-limited items. All the code works on any NetworkX graph; every claim is checked by 250 automatic
+limited items. All the code works on any NetworkX graph; every claim is checked by 253 automatic
 tests, and the experiments cover regular, Erd\H{o}s--R\'enyi and Barab\'asi--Albert graphs.
 \end{abstract}
 
@@ -459,7 +459,7 @@ the extensions below. The graph itself enters point~3 only through the number of
 \item \code{pip install -r requirements.txt} (pinned versions; tested with Python 3.13), then
 \code{python esperimenti.py} regenerates \code{results/} and \code{figure/} with fixed seeds
 (about one minute).
-\item \code{pytest}: 250 tests. Besides the checks already mentioned, they cover the definitions
+\item \code{pytest}: 253 tests. Besides the checks already mentioned, they cover the definitions
 of \NSS{} and minimality on all subsets of small graphs, the convergence of the three algorithms
 on 11 graphs $\times$ 5 seeds, reproducibility with a seed, and edge cases (graphs without edges,
 isolated nodes, a start from an equilibrium).

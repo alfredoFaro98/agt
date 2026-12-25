@@ -144,8 +144,8 @@ Dettagli in diario.md.]]></notes>
             </task>
         </task>
 
-        <task id="41" name="5b. Interfaccia grafica Streamlit (opzionale)" color="#6a1b9a" meeting="false" start="2026-12-31" duration="1" complete="25" expand="true">
-            <notes><![CDATA[Extra, non richiesto dalla traccia: si fa solo se c'è tempo e non sposta le altre attività (nessuna dipendenza). progetto/app/app.py: scelta del grafo, animazione degli algoritmi del punto 1, classifica Shapley, matching con parametri regolabili. Logica solo in src/. Per la presentazione tenere anche una GIF di riserva. 10/12: scelta del grafo e verifica di un insieme. 24/12: sezione del punto 1 (algoritmo, seed, partenza, slider sulle iterazioni).]]></notes>
+        <task id="41" name="5b. Interfaccia grafica Streamlit (opzionale)" color="#6a1b9a" meeting="false" start="2026-12-25" duration="1" complete="100" expand="true">
+            <notes><![CDATA[Extra, non richiesto dalla traccia: si fa solo se c'è tempo e non sposta le altre attività (nessuna dipendenza). progetto/app/app.py: scelta del grafo, animazione degli algoritmi del punto 1, classifica Shapley, matching con parametri regolabili. Logica solo in src/. Per la presentazione tenere anche una GIF di riserva. 10/12: scelta del grafo e verifica di un insieme. 24/12: sezione del punto 1 (algoritmo, seed, partenza, slider sulle iterazioni). 25/12: completata con i punti 2 e 3, su richiesta dell'utente.]]></notes>
         </task>
 
         <task id="28" name="6. Report" color="#8cb6ce" meeting="false" start="2026-12-26" duration="4" complete="75" expand="true">

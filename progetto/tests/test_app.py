@@ -44,3 +44,42 @@ def test_app_algoritmi_del_punto_1():
             at.run()
             assert not at.exception, (algoritmo, partenza)
             assert any(s.value.startswith("Convergito") for s in at.success), (algoritmo, partenza)
+
+
+def _widget(lista, etichetta):
+    return next(w for w in lista if w.label == etichetta)
+
+
+def test_app_punto_2_tutte_le_funzioni_e_i_metodi():
+    """Per ogni characteristic function e ogni metodo si ottiene un minimal set."""
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    for i in range(3):
+        _widget(at.selectbox, "Characteristic function").select_index(i).run()
+        for metodo in _widget(at.selectbox, "Metodo di calcolo").options:
+            _widget(at.selectbox, "Metodo di calcolo").set_value(metodo).run()
+            assert not at.exception, (i, metodo)
+            assert any("dallo Shapley value" in s.value for s in at.success), (i, metodo)
+
+
+def test_app_punto_3_come_nel_report():
+    """Con i valori iniziali si ritrovano i numeri del report sul grafo della traccia."""
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    assert _widget(at.metric, "Social welfare (ottimo)").value == "9.83"
+    assert _widget(at.metric, "Senza vendor").value == "1 su 13"
+    _widget(at.toggle, "Articoli limitati").set_value(True).run()
+    assert not at.exception
+    assert _widget(at.metric, "Social welfare (ottimo)").value == "4.87"
+    assert _widget(at.metric, "Senza vendor").value == "4 su 13"
+
+
+def test_app_casi_limite_dei_grafi():
+    """Grado >= nodi: messaggio di errore. Grafo senza archi: nessun giocatore."""
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.sidebar.selectbox[0].set_value("Regolare").run()
+    _widget(at.sidebar.slider, "Nodi").set_value(4)
+    _widget(at.sidebar.slider, "Grado").set_value(6).run()
+    assert not at.exception and at.error
+    at.sidebar.selectbox[0].set_value("Erdős-Rényi").run()
+    _widget(at.sidebar.slider, "Probabilità di arco p").set_value(0.0).run()
+    assert not at.exception and at.info
