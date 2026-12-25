@@ -12,7 +12,7 @@ files="$@"; [ -z "$files" ] && files="Report_AGT Report_AGT_IT"
 for f in $files; do
   f=${f%.tex}
   compiled=1
-  for i in 1 2; do   # due passate: la seconda sistema riferimenti e indice
+  for i in 1 2 3; do   # tre passate: indice, riferimenti e copertina si assestano
     if ! pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build "$f.tex" > "build/$f.console" 2>&1; then
       compiled=0
       break

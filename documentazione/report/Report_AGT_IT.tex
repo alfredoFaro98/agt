@@ -13,14 +13,13 @@
 \theoremstyle{remark}
 \newtheorem*{remark}{Osservazione}
 
-\title{\vspace{-1.4cm}Minimal Network Security Set con la teoria dei giochi\\[1mm]
-\large Giochi strategici, giochi coalizionali e matching con i vendor}
-\author{Alfredo Farò}
-\date{Algorithmic Game Theory -- Università della Calabria -- Progetto 2026/2027}
-
 \begin{document}
-\maketitle
-\vspace{-0.8cm}
+\copertina{Minimal Network Security Set\texorpdfstring{\\}{ }con la teoria dei giochi}
+  {Giochi strategici, giochi coalizionali\\e matching con i vendor}
+  {La rete della traccia: i nodi rossi sono un minimal network security set.}
+  {Alfredo Farò}
+  {Algorithmic Game Theory -- Università della Calabria -- Progetto 2026/2027}
+  {3 gennaio 2027}
 
 \begin{abstract}
 \noindent
@@ -35,7 +34,10 @@ esatto il social welfare con articoli infiniti e limitati. Tutto il codice funzi
 grafo NetworkX; ogni affermazione è verificata da 254 test automatici, e gli esperimenti coprono
 grafi regolari, Erd\H{o}s--R\'enyi e Barab\'asi--Albert.
 \end{abstract}
-\clearpage  % titolo e abstract da soli sulla prima pagina
+\clearpage  % l'abstract sta da solo sulla sua pagina
+
+\tableofcontents
+\clearpage
 
 % ============================================================
 \section{Il problema}
@@ -493,6 +495,7 @@ posto della somma; vendor con preferenze proprie, confrontando gli stable matchi
 con l'ottimo del welfare; vendor strategici che fissano i prezzi (aste, VCG); reti reali più grandi.
 
 \begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}
+\addcontentsline{toc}{section}{\refname}
 \bibitem{ms96} D.~Monderer, L.~S.~Shapley. Potential games. \emph{Games and Economic Behavior}
 14:124--143, 1996.
 \bibitem{hm00} S.~Hart, A.~Mas-Colell. A simple adaptive procedure leading to correlated

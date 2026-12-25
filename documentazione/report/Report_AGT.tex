@@ -13,14 +13,13 @@
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
 
-\title{\vspace{-1.4cm}Minimal Network Security Sets via Game Theory\\[1mm]
-\large Strategic games, coalitional games and matching with vendors}
-\author{Alfredo Farò}
-\date{Algorithmic Game Theory -- University of Calabria -- Project 2026/2027}
-
 \begin{document}
-\maketitle
-\vspace{-0.8cm}
+\copertina{Minimal Network Security Sets\texorpdfstring{\\}{ }via Game Theory}
+  {Strategic games, coalitional games\\and matching with vendors}
+  {The network of the assignment: the red nodes are a minimal network security set.}
+  {Alfredo Farò}
+  {Algorithmic Game Theory -- University of Calabria -- Project 2026/2027}
+  {3 January 2027}
 
 \begin{abstract}
 \noindent
@@ -34,7 +33,10 @@ a minimal set to security vendors, maximising the social welfare exactly with un
 limited items. All the code works on any NetworkX graph; every claim is checked by 254 automatic
 tests, and the experiments cover regular, Erd\H{o}s--R\'enyi and Barab\'asi--Albert graphs.
 \end{abstract}
-\clearpage  % titolo e abstract da soli sulla prima pagina
+\clearpage  % l'abstract sta da solo sulla sua pagina
+
+\tableofcontents
+\clearpage
 
 % ============================================================
 \section{The problem}
@@ -487,6 +489,7 @@ welfare instead of the sum; vendors with their own preferences, comparing stable
 VCG); larger real-world networks.
 
 \begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}
+\addcontentsline{toc}{section}{\refname}
 \bibitem{ms96} D.~Monderer, L.~S.~Shapley. Potential games. \emph{Games and Economic Behavior}
 14:124--143, 1996.
 \bibitem{hm00} S.~Hart, A.~Mas-Colell. A simple adaptive procedure leading to correlated
