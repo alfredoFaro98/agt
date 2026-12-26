@@ -1,8 +1,8 @@
 """Genera il video: rendering delle scene in parallelo, poi unione in un solo MP4.
 
-    D:/Manim/venv/Scripts/python video/genera.py        (1080p, 30 fps)
-    D:/Manim/venv/Scripts/python video/genera.py -b     (bozza veloce, 480p)
-    D:/Manim/venv/Scripts/python video/genera.py ParteC (rifà solo quella scena e riunisce)
+    D:/Manim/venv/Scripts/python video/genera.py S0_Storia           (1080p, 30 fps)
+    D:/Manim/venv/Scripts/python video/genera.py S0_Storia -b        (bozza veloce, 480p)
+    D:/Manim/venv/Scripts/python video/genera.py S0_Storia Storia2   (rifà solo quella scena e riunisce)
 
 Tutto l'output va in D:/Manim (su C: c'è poco spazio); nel repository restano solo i sorgenti.
 """
@@ -15,12 +15,20 @@ from pathlib import Path
 import av
 
 QUI, FUORI = Path(__file__).resolve().parent, Path("D:/Manim")
-SCENE = ["ParteA", "ParteB", "ParteC"]
+EPISODI = {  # nome del video -> (sorgente, scene nell'ordine)
+    "S0_Storia": ("s0_storia.py", ["Storia1", "Storia2", "Storia3"]),
+    "S3_BRD": ("s3_brd.py", ["ParteA", "ParteB", "ParteC"]),
+}
+if len(sys.argv) < 2 or sys.argv[1] not in EPISODI:
+    sys.exit(f"Uso: genera.py EPISODIO [-b] [scene...], con EPISODIO in {list(EPISODI)}")
+episodio = sys.argv[1]
+sorgente, SCENE = EPISODI[episodio]
 bozza = "-b" in sys.argv
 scelte = [s for s in SCENE if s in sys.argv] or SCENE
 qualita = ["-r", "854,480", "--fps", "10"] if bozza else ["-r", "1920,1080", "--fps", "30"]
-nome = "S3_BRD_bozza" if bozza else "S3_BRD"
-ambiente = {**os.environ, "TMP": str(FUORI / "tmp"), "TEMP": str(FUORI / "tmp"), "PYTHONIOENCODING": "utf-8"}
+nome = episodio + ("_bozza" if bozza else "")
+ambiente = {**os.environ, "TMP": str(FUORI / "tmp"), "TEMP": str(FUORI / "tmp"), "PYTHONIOENCODING": "utf-8",
+            "PYTHONPATH": str(QUI)}
 
 inizio = time.time()
 processi = []
@@ -32,7 +40,7 @@ for s in SCENE:
     log = open(FUORI / "tmp" / f"{s}.log", "w", encoding="utf-8")
     processi.append((s, media, subprocess.Popen(
         [sys.executable, "-m", "manim", "render", *qualita, "--progress_bar", "none",
-         "--media_dir", str(media), "-o", s, str(QUI / "s3_brd.py"), s],
+         "--media_dir", str(media), "-o", s, str(QUI / sorgente), s],
         env=ambiente, cwd=FUORI, stdout=log, stderr=subprocess.STDOUT)))
 falliti = [s for s, _, p in processi if p and p.wait() != 0]
 if falliti:

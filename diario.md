@@ -323,4 +323,10 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Scelta:** Manim invece dei generatori video con l'AI (Higgsfield e simili), che inventerebbero nodi, archi e numeri. Manim è installato in `D:/Manim/venv`, separato da `progetto/.venv`.
 - **Fatto:** [video/s3_brd.py](video/s3_brd.py), consegna S3 sul grafo della traccia (seed 0, come `figure/brd_traccia.png`), in tre parti: la BRD turno per turno, la prova che nessuno dei 20 nodi vuole cambiare, la prova che nessuno dei 13 nodi del set si può togliere. Le mosse si registrano mentre gira la vera `best_response_dynamics`; degli `assert` fermano il rendering se un'affermazione del video è falsa.
 - **Da ricordare:** il set trovato ha 13 nodi, quello della figura della traccia 12. Sono entrambi minimali: minimale non vuol dire minimo.
-- **Per rigenerarlo:** `D:/Manim/venv/Scripts/python video/genera.py` (con `-b` una bozza veloce).
+- **Per rigenerarlo:** `D:/Manim/venv/Scripts/python video/genera.py S3_BRD` (con `-b` una bozza veloce).
+
+### 27. Video di ripasso, episodio 0 a racconto
+- **Richiesta (26/12):** il video S3 dà troppe cose per scontate; meglio una storiella.
+- **Fatto:** [video/s0_storia.py](video/s0_storia.py), con la metafora di `traccia-metafora.tex`. Una cittadina di 6 posti e 7 strade buie: prima il problema (tutto illuminato, nessuna guardia di troppo), poi il gioco (mezza moneta per la guardia, una di multa per ogni strada buia, cioè c = 0.5 e α = 1), infine la traduzione nei termini dell'esame e la stessa partita sul grafo della traccia.
+- La partita è la vera `best_response_dynamics` con seed 6, scelta perché la prima guardia diventa superflua: restano 3 guardie, contro le 4 del set minimale costruito a mano nella prima parte (minimale non vuol dire minimo).
+- `genera.py` prende ora il nome dell'episodio: `video/genera.py S0_Storia` oppure `S3_BRD`.
