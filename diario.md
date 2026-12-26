@@ -317,3 +317,10 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Fatto** in entrambe le versioni: copertina con le fasce nel blu delle slide e il grafo della traccia disegnato in TikZ (minimal set in rosso, dati di `src/grafi.py`); poi l'abstract da solo, l'indice su una pagina e la sezione 1 su una pagina nuova. La copertina è il comando `\copertina` di [stile_report.tex](documentazione/report/stile_report.tex), con i testi nelle due lingue.
 - `compila.sh` del report fa ora tre passate invece di due, perché l'indice si assesti. Il report è di **12 pagine** (copertina compresa), 0 overfull, pagine controllate a vista. Cartella di consegna rigenerata.
 - **Corretto su richiesta dell'utente:** niente fascia in fondo alla copertina. Titolo, nome, corso e data stanno tutti nella fascia blu in alto; sotto c'è solo il grafo con la didascalia.
+
+### 26. Video di ripasso, prima scena (extra)
+- **Richiesta (26/12):** un video animato che affianchi la traccia alla costruzione degli oggetti, per verificare a vista quello che è stato fatto. È personale: non va all'esame né nello zip.
+- **Scelta:** Manim invece dei generatori video con l'AI (Higgsfield e simili), che inventerebbero nodi, archi e numeri. Manim è installato in `D:/Manim/venv`, separato da `progetto/.venv`.
+- **Fatto:** [video/s3_brd.py](video/s3_brd.py), consegna S3 sul grafo della traccia (seed 0, come `figure/brd_traccia.png`), in tre parti: la BRD turno per turno, la prova che nessuno dei 20 nodi vuole cambiare, la prova che nessuno dei 13 nodi del set si può togliere. Le mosse si registrano mentre gira la vera `best_response_dynamics`; degli `assert` fermano il rendering se un'affermazione del video è falsa.
+- **Da ricordare:** il set trovato ha 13 nodi, quello della figura della traccia 12. Sono entrambi minimali: minimale non vuol dire minimo.
+- **Per rigenerarlo:** `D:/Manim/venv/Scripts/python video/genera.py` (con `-b` una bozza veloce).

@@ -8,7 +8,7 @@ Legenda: ✅ fatto · 🟡 in parte · ⬜ da fare.
 **Regola:** a fine di ogni lavoro si aggiorna questo file, si mostra la tabella all'utente e si fa il push.
 
 Una riga per ogni consegna della traccia (le frasi con lo sfondo giallo nella traduzione evidenziata), nell'ordine.
-**Solo l'obbligatorio** (25/12): niente righe per ciò che la traccia permette ma non chiede. Unico extra tenuto per scelta dell'utente: l'interfaccia Streamlit (X2), completata il 25/12 su sua richiesta.
+**Solo l'obbligatorio** (25/12): niente righe per ciò che la traccia permette ma non chiede. Extra tenuti per scelta dell'utente: l'interfaccia Streamlit (X2), completata il 25/12, e il video di ripasso (X5), chiesto il 26/12.
 
 ## Punto 1: gioco strategico (`progetto/src/strategico.py`)
 
@@ -59,3 +59,4 @@ Nota (non è una consegna): nei casi M4-M5 la traccia ammette agenti unmatched, 
 | X2 | Interfaccia Streamlit (extra scelto dall'utente) | Completa: scelta del grafo e cinque schede (guida al progetto, verifica di un insieme, punto 1, punto 2, punto 3). Avvio da `progetto/`: `streamlit run app/app.py` | ✅ |
 | X3 | Lingua di slide e report | Slide: inglese e italiano (deciso il 25/12). Report: scritto anch'esso in inglese e italiano, come le slide (26/12, scelta di Claude da confermare). Per ora la cartella di consegna contiene entrambe; resta da decidere se tenerne una sola | 🟡 |
 | X4 | Zip di consegna `Alfredo_Faro_AGT_Project.zip` | Cartella pronta: `consegna/Alfredo_Faro_AGT_Project/` (fuori dal repository), creata con `sh prepara_consegna.sh` e collaudata da zero il 25/12. Manca: rilanciare lo script dopo le revisioni e creare lo zip | 🟡 |
+| X5 | Video animato di ripasso (extra, solo per l'utente: fuori dallo zip) | Traccia a sinistra, costruzione a destra, dati dal codice vero. Fatta la prima scena, S3: BRD, prova del PNE, prova di minimalità. Se lo stile va bene: il resto del punto 1, poi i punti 2 e 3. Sorgenti in `video/`, MP4 in `D:/Manim/video/` | 🟡 |
