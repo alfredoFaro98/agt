@@ -18,6 +18,9 @@ QUI, FUORI = Path(__file__).resolve().parent, Path("D:/Manim")
 EPISODI = {  # nome del video -> (sorgente, scene nell'ordine)
     "S0_Storia": ("s0_storia.py", ["Storia1", "Storia2", "Storia3"]),
     "S3_BRD": ("s3_brd.py", ["ParteA", "ParteB", "ParteC"]),
+    "S4_TreModi": ("s4_tremodi.py", ["Modi1", "Modi2", "Modi3"]),
+    "C_Merito": ("c_merito.py", ["Merito1", "Merito2", "Merito3"]),
+    "M_Negozi": ("m_negozi.py", ["Negozi1", "Negozi2", "Negozi3"]),
 }
 if len(sys.argv) < 2 or sys.argv[1] not in EPISODI:
     sys.exit(f"Uso: genera.py EPISODIO [-b] [scene...], con EPISODIO in {list(EPISODI)}")
@@ -27,6 +30,7 @@ bozza = "-b" in sys.argv
 scelte = [s for s in SCENE if s in sys.argv] or SCENE
 qualita = ["-r", "854,480", "--fps", "10"] if bozza else ["-r", "1920,1080", "--fps", "30"]
 nome = episodio + ("_bozza" if bozza else "")
+numero = 1 + list(EPISODI).index(episodio)  # ordine di visione, davanti al nome del file
 ambiente = {**os.environ, "TMP": str(FUORI / "tmp"), "TEMP": str(FUORI / "tmp"), "PYTHONIOENCODING": "utf-8",
             "PYTHONPATH": str(QUI)}
 
@@ -48,7 +52,7 @@ if falliti:
 
 # unione senza ricodifica: le scene hanno tutte lo stesso formato
 (FUORI / "video").mkdir(exist_ok=True)
-uscita = FUORI / "video" / f"{nome}.mp4"
+uscita = FUORI / "video" / f"{numero}_{nome}.mp4"
 with av.open(str(uscita), "w") as out:
     flusso, scarto = None, 0
     for s, media, _ in processi:

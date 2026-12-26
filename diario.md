@@ -330,3 +330,11 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Fatto:** [video/s0_storia.py](video/s0_storia.py), con la metafora di `traccia-metafora.tex`. Una cittadina di 6 posti e 7 strade buie: prima il problema (tutto illuminato, nessuna guardia di troppo), poi il gioco (mezza moneta per la guardia, una di multa per ogni strada buia, cioè c = 0.5 e α = 1), infine la traduzione nei termini dell'esame e la stessa partita sul grafo della traccia.
 - La partita è la vera `best_response_dynamics` con seed 6, scelta perché la prima guardia diventa superflua: restano 3 guardie, contro le 4 del set minimale costruito a mano nella prima parte (minimale non vuol dire minimo).
 - `genera.py` prende ora il nome dell'episodio: `video/genera.py S0_Storia` oppure `S3_BRD`.
+
+### 28. Video di ripasso, puntate sui tre algoritmi e sui punti 2 e 3
+- **Richiesta (26/12):** il primo video a racconto è piaciuto; fare tutti quelli che restano.
+- **Fatto**, nella stessa cittadina e con le parole dell'esame solo alla fine:
+  - [video/s4_tremodi.py](video/s4_tremodi.py): BRD (guardo adesso), Fictitious Play (il quaderno; senza inerzia la città oscilla, con la moneta si ferma, seed 92), Regret Matching (il rimpianto, seed 289, una partita più corta del solito) e confronto da `strategico_confronto.csv`;
+  - [video/c_merito.py](video/c_merito.py): tre giudici (characteristic function), Shapley value come media sui 720 ordini, additività, Monte Carlo, dalla classifica al minimal set, limite sui grafi regolari;
+  - [video/m_negozi.py](video/m_negozi.py): budget, utility, articoli infiniti e limitati (istanza con seed 101), greedy contro ottimo, chi resta fuori, riassunto del progetto.
+- Pezzi comuni in [video/racconto.py](video/racconto.py). I file in `D:/Manim/video/` sono numerati nell'ordine di visione.
