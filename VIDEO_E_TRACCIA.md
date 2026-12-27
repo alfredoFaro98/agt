@@ -19,3 +19,20 @@ Le sigle (S1, C1, M1...) sono quelle di [STATO_COMPITI.md](STATO_COMPITI.md). I 
 | R2, prove su diverse classi di reti (nei video 3 e 4 si vede solo Barabási-Albert) | ✅ | [`grafo_regolare`](progetto/src/grafi.py#L54), [`grafo_erdos_renyi`](progetto/src/grafi.py#L61) e [`grafo_barabasi_albert`](progetto/src/grafi.py#L68); [`grafi_di_prova`](progetto/esperimenti.py#L45) li prepara per tutti gli esperimenti |
 | R3, report | 🟡 manca la revisione | [`documentazione/report/`](documentazione/report/) |
 | R4, presentazione di 10 minuti | 🟡 mancano la revisione e la prova cronometrata | [`documentazione/slide/`](documentazione/slide/) |
+
+## Quanto codice c'è
+
+2.871 righe di Python in 12 file, di cui circa 1.740 di solo codice; il resto sono commenti, spiegazioni e righe vuote (conteggio del 27/12/2026).
+
+| Parte | A che cosa serve | Righe totali | Righe di solo codice |
+|---|---|---|---|
+| [strategico.py](progetto/src/strategico.py) | punto 1 | 393 | 163 |
+| [coalizionale.py](progetto/src/coalizionale.py) | punto 2 | 379 | 185 |
+| [matching.py](progetto/src/matching.py) | punto 3 | 261 | 124 |
+| [grafi.py](progetto/src/grafi.py) | costruire i grafi e controllare i set | 146 | 68 |
+| **Il cuore del progetto (`src/`)** | **risolve la traccia** | **1.179** | **540** |
+| [esperimenti.py](progetto/esperimenti.py) | prove, tabelle e figure | 593 | 426 |
+| [app.py](progetto/app/app.py) | interfaccia Streamlit (extra) | 359 | 306 |
+| [tests/](progetto/tests/) (5 file) | 254 test | 739 | 466 |
+| `__init__.py` | file di servizio | 1 | 0 |
+| **Totale** | | **2.871** | **1.738** |
