@@ -23,3 +23,6 @@ quiz/test/istanze.json
 
 # Cartella di consegna: si rigenera con prepara_consegna.sh
 consegna/
+
+# Figure delle slide di studio: le rigenera compila.sh
+documentazione/studio/figure/

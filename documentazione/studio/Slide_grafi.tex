@@ -1,0 +1,501 @@
+% ============================================================
+%  Slide di studio: progetto/src/grafi.py spiegato funzione per funzione.
+%  Solo per ripassare: non fanno parte della consegna, quindi solo in italiano.
+%  Stesso tema delle slide di consegna (../slide). Compilazione: sh compila.sh
+%  Blocchi "codice" = righe vere di grafi.py; blocchi "prova" = esempi eseguiti
+%  davvero: figure_grafi.py controlla entrambi a ogni compilazione.
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\def\lingua{italian}
+\def\titolodef{Definizione}
+\def\titoloes{Esempio}
+\def\titoloatt{Attenzione}
+\def\titolotodo{Da fare}
+\input{../slide/stile_comune}
+\input{../slide/tema_slide}
+\graphicspath{{figure/}}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{verdecod}{HTML}{2E6B3A}
+\lstset{language=Python,basicstyle=\ttfamily\scriptsize,keywordstyle=\color{blue!70!black}\bfseries,
+  stringstyle=\color{verdecod},commentstyle=\color{gray},showstringspaces=false,columns=fullflexible,breaklines=true,breakatwhitespace=true,breakindent=12pt,
+  keepspaces=true,aboveskip=2pt,belowskip=2pt,upquote=true}
+\lstnewenvironment{codice}{\lstset{backgroundcolor=\color{blue!5},frame=l,framerule=2pt,rulecolor=\color{blue!50}}}{}
+\lstnewenvironment{prova}{\lstset{backgroundcolor=\color{green!6},frame=l,framerule=2pt,rulecolor=\color{verdecod}}}{}
+\newcommand{\f}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\etcod}{\par{\scriptsize\color{blue!60!black}\textbf{Il codice}}\par}
+\newcommand{\etprova}{\par{\scriptsize\color{verdecod}\textbf{Proviamolo}}\par}
+
+\title[grafi.py]{\texttt{grafi.py}, pezzo per pezzo}
+\subtitle{Le reti del progetto e i controlli sui network security set}
+\author{Alfredo Farò}
+\institute[Unical]{Algorithmic Game Theory -- slide di studio, non da consegnare}
+\date{27 dicembre 2026}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{A che cosa serve questo file}
+\begin{columns}[T]
+\column{0.44\textwidth}
+Immagina una città: i \textbf{nodi} sono posti, gli \textbf{archi} sono strade.
+Una guardia in un posto controlla tutte le strade che partono da lì.
+\begin{panel}{grafi.py fa quattro cose}
+\begin{enumerate}
+\item tiene i \textbf{dati} della rete della traccia
+\item \textbf{costruisce} le reti
+\item \textbf{controlla} se le guardie sono messe bene
+\item \textbf{disegna} il risultato
+\end{enumerate}
+\end{panel}
+Non contiene nessun gioco: non \emph{sceglie} le guardie, controlla quelle scelte da altri.
+\column{0.52\textwidth}
+\centering
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center},
+  b/.style={draw=blue!60,fill=blue!6,rounded corners,minimum width=5.6cm,minimum height=8.5mm}]
+\node[b] (d) {\textbf{1. Dati}\\\f{Nodo}, \f{ARCHI_TRACCIA}, \f{POS_TRACCIA}, \f{S_TRACCIA}};
+\node[b,below=4mm of d] (c) {\textbf{2. Costruire}\\\f{grafo_traccia}, \f{grafo_regolare}, \f{grafo_erdos_renyi},\\\f{grafo_barabasi_albert}, \f{leggi_edgelist}};
+\node[b,below=4mm of c,draw=red!60,fill=red!5] (a) {gli algoritmi dei punti 1 e 2 trovano un insieme $S$\\(\emph{fuori} da grafi.py)};
+\node[b,below=4mm of a] (v) {\textbf{3. Controllare}\\\f{archi_scoperti}, \f{is_security_set}, \f{nodi_superflui}, \f{is_minimal}};
+\node[b,below=4mm of v] (g) {\textbf{4. Disegnare}\\\f{disegna}};
+\foreach \x/\y in {d/c,c/a,a/v,v/g} \draw[-{Stealth}] (\x)--(\y);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{I dati}
+\begin{frame}[fragile]{1. \texttt{Nodo}: che cosa può essere un nodo}
+\begin{columns}[T]
+\column{0.46\textwidth}
+Un nodo è un \textbf{nome}: un numero, una parola, qualsiasi valore che Python sa usare come chiave di un dizionario.
+\etcod
+\begin{codice}
+Nodo = Hashable
+\end{codice}
+\etprova
+\begin{prova}
+>>> isinstance(7, Nodo)
+True
+>>> isinstance("Piazza", Nodo)
+True
+>>> isinstance([1, 2], Nodo)
+False
+\end{prova}
+\begin{panel}{Perché esiste}
+È un'etichetta per chi legge: dice che il codice accetta \textbf{qualsiasi} grafo, non solo quello con i nodi $0,1,2\dots$
+\end{panel}
+\column{0.5\textwidth}
+\centering
+\includegraphics[width=\linewidth]{nodo.pdf}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{1. \texttt{ARCHI\_TRACCIA}: l'elenco delle strade}
+\begin{columns}[T]
+\column{0.52\textwidth}
+È la rete della figura della traccia, scritta come \textbf{elenco di coppie}. Ogni coppia è un arco.
+\etcod
+\begin{codice}
+(0, 12), (0, 19), (0, 8), (1, 2), (1, 3), (1, 18), (2, 7), (2, 14),
+\end{codice}
+{\footnotesize (è la prima riga; ce ne sono altre tre)}\\[1mm]
+Le prime tre coppie, in blu, sono le tre strade che partono dal nodo $0$.
+\etprova
+\begin{prova}
+>>> len(ARCHI_TRACCIA)
+30
+\end{prova}
+\begin{panel}{Da dove viene}
+Gli archi sono stati letti dalla figura. Un test controlla che siano 30 e che ogni nodo ne abbia 3.
+\end{panel}
+\column{0.44\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{archi_traccia.pdf}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{1. \texttt{POS\_TRACCIA}: dove disegnare i nodi}
+\centering
+\includegraphics[width=0.54\linewidth]{pos_traccia.pdf}
+\begin{columns}[T]
+\column{0.48\textwidth}
+Per ogni nodo le coordinate $(x, y)$ sul foglio.
+\etcod
+\begin{codice}
+7: (0.52, -0.96), 14: (0.98, -1.13), 5: (1.50, -0.96), 4: (2.58, -0.70),
+\end{codice}
+\column{0.48\textwidth}
+\begin{warnbox}[la rete non cambia]
+Le due figure sono lo \textbf{stesso grafo}. Le posizioni servono solo a riconoscere il disegno del prof: nessun algoritmo le usa.
+\end{warnbox}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{1. \texttt{S\_TRACCIA}: la soluzione disegnata dal prof}
+\begin{columns}[T]
+\column{0.52\textwidth}
+I 12 nodi \textbf{rossi} della figura della traccia: un esempio di risposta corretta.
+\etcod
+\begin{codice}
+S_TRACCIA: frozenset[int] = frozenset({0, 2, 3, 4, 6, 7, 10, 11, 13, 16, 18, 19})
+\end{codice}
+\etprova
+\begin{prova}
+>>> len(S_TRACCIA)
+12
+>>> is_minimal(grafo_traccia(), S_TRACCIA)
+True
+\end{prova}
+\begin{panel}{A che cosa serve}
+Se i nostri controlli dicono \f{True} su una soluzione che sappiamo giusta, è un buon segno.
+\f{frozenset} è un insieme che non si può modificare per sbaglio.
+\end{panel}
+\column{0.44\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{s_traccia.pdf}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Costruire le reti}
+\begin{frame}[fragile]{2. \texttt{grafo\_traccia}: dall'elenco alla rete}
+\centering
+\includegraphics[width=0.78\linewidth]{grafo_traccia.pdf}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\etcod
+\begin{codice}
+G = nx.Graph(nome="traccia")
+G.add_edges_from(ARCHI_TRACCIA)
+return G
+\end{codice}
+Si parte da un grafo vuoto e si aggiungono i 30 archi. I nodi compaiono da soli, insieme agli archi.
+\column{0.46\textwidth}
+\etprova
+\begin{prova}
+>>> G = grafo_traccia()
+>>> G.number_of_nodes(), G.number_of_edges()
+(20, 30)
+>>> {G.degree(i) for i in G}
+{3}
+\end{prova}
+Il \textbf{grado} è il numero di vicini: qui è 3 per tutti.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{2. \texttt{grafo\_regolare}: tutti uguali}
+\centering
+\includegraphics[width=0.56\linewidth]{regolare.pdf}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{defbox}[grafo $d$-regolare]
+Ogni nodo ha esattamente $d$ vicini.
+\end{defbox}
+\etcod
+\begin{codice}
+G = nx.random_regular_graph(d, n, seed=seed)
+\end{codice}
+{\footnotesize Le strade sono a caso, ma ogni posto ne ha $d$.}
+\column{0.46\textwidth}
+\begin{warnbox}[non esiste sempre]
+Servono $d<n$ e $n\cdot d$ \textbf{pari}: ogni arco ha due estremi, quindi la somma dei gradi è il doppio degli archi.
+\end{warnbox}
+{\small\textbf{Nel progetto}: nessun nodo spicca per numero di vicini, quindi lo Shapley value $d/2$ è uguale per tutti e non aiuta a scegliere.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{2. \texttt{grafo\_erdos\_renyi}: strade a caso}
+\centering
+\includegraphics[width=0.62\linewidth]{erdos_renyi.pdf}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{defbox}[$G(n,p)$]
+Per ogni coppia di nodi si lancia una moneta truccata: con probabilità $p$ l'arco c'è, altrimenti no.
+\end{defbox}
+\etcod
+\begin{codice}
+G = nx.erdos_renyi_graph(n, p, seed=seed)
+\end{codice}
+\column{0.46\textwidth}
+\begin{exbox}[i conti]
+Con $n=12$ le coppie sono $\frac{12\cdot 11}{2}=66$. Con $p=0{,}3$ ci aspettiamo circa $0{,}3\cdot66\approx20$ archi.\\[1mm]
+Ogni nodo ha in media $p\,(n-1)$ vicini.
+\end{exbox}
+{\small Con $p$ piccolo qualche nodo può restare \textbf{isolato}: non ha strade, quindi non gli serve una guardia.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{2. \texttt{grafo\_barabasi\_albert}: chi è famoso diventa più famoso}
+\centering
+\includegraphics[width=0.56\linewidth]{barabasi_albert.pdf}\\[-1mm]
+{\scriptsize Più il cerchio è grande, più vicini ha il nodo. In rosso gli hub, qui i nodi con almeno 9 vicini.}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{defbox}[preferential attachment]
+La rete cresce un nodo alla volta. Ogni nodo nuovo si collega a $m$ nodi, scelti più facilmente fra quelli che hanno \textbf{già tanti vicini}.
+\end{defbox}
+\etcod
+\begin{codice}
+G = nx.barabasi_albert_graph(n, m, seed=seed)
+\end{codice}
+\column{0.44\textwidth}
+{\small Nascono pochi \textbf{hub} con tantissimi archi e tanti nodi con pochi: è una rete \emph{power law}.\\[1.5mm]
+\textbf{Nel progetto}: conviene mettere le guardie sugli hub. Qui la classifica dello Shapley value serve: 45 guardie, contro le 50,5 in media della Best Response Dynamics.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{2. Le tre reti a confronto: quanti vicini hanno i nodi?}
+\centering
+\includegraphics[width=0.76\linewidth]{gradi.pdf}
+\begin{columns}[T]
+\column{0.31\textwidth}
+\begin{panel}{Regolare}
+Una sola colonna: tutti hanno 3 vicini.
+\end{panel}
+\column{0.31\textwidth}
+\begin{panel}{Erd\H{o}s--R\'enyi}
+Una collina: quasi tutti vicino alla media.
+\end{panel}
+\column{0.31\textwidth}
+\begin{panel}{Barab\'asi--Albert}
+Una lunga coda: tanti nodi con pochi vicini, pochissimi hub.
+\end{panel}
+\end{columns}
+\vspace{1mm}
+{\small Sono le reti da 100 nodi degli esperimenti. La traccia chiede di provare classi diverse: la \textbf{forma} della rete cambia i risultati.}
+\end{frame}
+
+\begin{frame}[fragile]{2. Il parametro \texttt{seed}: un caso che si può ripetere}
+\centering
+\includegraphics[width=0.78\linewidth]{seed.pdf}
+\begin{columns}[T]
+\column{0.5\textwidth}
+Il computer non lancia monete vere: parte da un numero, il \textbf{seed}, e da lì calcola tutti i lanci.\\[1mm]
+\textbf{Stesso seed, stessa rete.}
+\column{0.46\textwidth}
+\etprova
+\begin{prova}
+>>> A = grafo_erdos_renyi(10, 0.3, seed=1)
+>>> B = grafo_erdos_renyi(10, 0.3, seed=1)
+>>> set(A.edges) == set(B.edges)
+True
+\end{prova}
+\end{columns}
+\begin{panel}{Perché è importante}
+Chi rifà gli esperimenti ottiene gli stessi numeri del report.
+\end{panel}
+\end{frame}
+
+\begin{frame}[fragile]{2. \texttt{leggi\_edgelist}: una rete da un file}
+\begin{columns}[T]
+\column{0.4\textwidth}
+Il file ha \textbf{un arco per riga}:
+\begin{lstlisting}[language={},frame=single]
+# da  a
+1 2
+2 1
+2 3
+3 3
+3 4
+\end{lstlisting}
+La rete che ne esce:\\[1mm]
+\includegraphics[width=\linewidth]{edgelist.pdf}
+\column{0.56\textwidth}
+\etcod
+\begin{codice}
+G = nx.read_edgelist(percorso, nodetype=int, create_using=nx.Graph)
+G.remove_edges_from(list(nx.selfloop_edges(G)))
+\end{codice}
+\etprova
+\begin{prova}
+>>> list(leggi_edgelist("rete.txt").edges)
+[(1, 2), (2, 3), (3, 4)]
+\end{prova}
+\begin{itemize}
+\item la riga con \texttt{\#} è un commento e si salta
+\item \f{1 2} e \f{2 1} sono la \textbf{stessa strada}
+\item \f{3 3} è un \textbf{cappio}, una strada che torna allo stesso posto: si toglie, altrimenti obbligherebbe il nodo 3 ad avere la guardia
+\end{itemize}
+{\small È facoltativa: gli esperimenti non la usano. Mostra che va bene qualsiasi rete.}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Controllare}
+\begin{frame}[fragile]{3. \texttt{archi\_scoperti}: quali strade sono al buio?}
+\begin{columns}[T]
+\column{0.54\textwidth}
+Una strada è \textbf{scoperta} se non c'è una guardia \emph{né da una parte né dall'altra}.
+\etcod
+\begin{codice}
+return [(u, v) for u, v in G.edges if u not in S and v not in S]
+\end{codice}
+{\small Si legge: ``tieni gli archi $(u,v)$ con $u$ fuori da $S$ e $v$ fuori da $S$''.}\\[1mm]
+\etprova
+\begin{prova}
+>>> archi_scoperti(citta, {"Piazza"})
+[('Mulino', 'Forno'), ('Ponte', 'Porto'), ('Scuola', 'Porto')]
+\end{prova}
+La guardia in Piazza copre le sue 4 strade. Ne restano 3.
+\begin{panel}{Restituisce un elenco}
+Se l'elenco è vuoto, tutta la rete è controllata.
+\end{panel}
+\column{0.42\textwidth}
+\centering
+\includegraphics[width=\linewidth]{scoperti.pdf}\\
+{\scriptsize Rosso: guardia. Verde: strada controllata.\\Arancione tratteggiato: strada scoperta.\\[1mm]\f{citta} è questa rete, inventata per l'esempio: non è in grafi.py.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{3. \texttt{is\_security\_set}: è tutto controllato?}
+\centering
+\includegraphics[width=0.66\linewidth]{security_set.pdf}
+\begin{columns}[T]
+\column{0.44\textwidth}
+\begin{defbox}[network security set]
+Ogni arco ha almeno un estremo in $S$.
+\end{defbox}
+\etcod
+\begin{codice}
+return all(u in S or v in S for u, v in G.edges)
+\end{codice}
+{\footnotesize \f{all}: vero solo se la condizione vale per \textbf{tutti} gli archi.}
+\column{0.53\textwidth}
+\etprova
+\begin{prova}
+>>> is_security_set(citta, {"Piazza", "Porto"})
+False
+>>> is_security_set(citta, {"Piazza", "Porto", "Forno"})
+True
+\end{prova}
+{\small A sinistra basta una strada scoperta, Mulino--Forno, per rispondere \f{False}.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{3. \texttt{nodi\_superflui}: c'è una guardia di troppo?}
+\begin{columns}[T]
+\column{0.54\textwidth}
+Una guardia è \textbf{superflua} se \emph{tutti i suoi vicini} hanno già la guardia: le sue strade sono controllate dall'altra parte.
+\etcod
+\begin{codice}
+return [i for i in S if all(j in S for j in G.neighbors(i))]
+\end{codice}
+\etprova
+\begin{prova}
+>>> S = {"Piazza", "Porto", "Forno", "Scuola"}
+>>> nodi_superflui(citta, S)
+['Scuola']
+\end{prova}
+\begin{warnbox}[si toglie un nodo alla volta]
+Se tutti hanno la guardia, sono \emph{tutti} superflui. Ma toglierli tutti insieme lascerebbe la città al buio: dopo ogni nodo tolto si ricontrolla.
+\end{warnbox}
+\column{0.42\textwidth}
+\centering
+\includegraphics[width=\linewidth]{superflui.pdf}\\
+{\scriptsize La Scuola (cerchiata) ha due vicini, Piazza e Porto: hanno già la guardia tutti e due.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{3. \texttt{is\_minimal}: il controllo finale}
+\centering
+\includegraphics[width=0.86\linewidth]{minimal.pdf}\\[-1mm]
+\begin{columns}[T]
+\column{0.3\textwidth}\centering\small una strada è scoperta
+\column{0.3\textwidth}\centering\small tutto controllato, ma la Scuola è di troppo
+\column{0.3\textwidth}\centering\small tutto controllato e nessuno di troppo
+\end{columns}
+\vspace{1mm}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\etcod
+\begin{codice}
+return is_security_set(G, S) and not nodi_superflui(G, S)
+\end{codice}
+{\small Mette insieme le due domande di prima: \textbf{copre tutto?} e \textbf{nessuno è di troppo?}}
+\column{0.46\textwidth}
+\begin{warnbox}[minimale $\neq$ minimo]
+Minimale: non si può \emph{togliere} nessuno. Non vuol dire che sia l'insieme più piccolo possibile.
+\end{warnbox}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Disegnare}
+\begin{frame}[fragile]{4. \texttt{disegna}: vedere il risultato}
+\centering
+\includegraphics[width=0.76\linewidth]{disegna.pdf}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\etcod
+\begin{codice}
+colori = ["red" if n in S else "white" for n in G.nodes]
+\end{codice}
+{\small Rosso se il nodo è in $S$, bianco se non c'è. \textbf{Non sceglie} i nodi: mostra l'insieme che riceve.}
+\column{0.44\textwidth}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\f{G}, \f{S} & la rete e i nodi in rosso\\
+\f{pos} & dove mettere i nodi\\
+\f{ax} & su quale riquadro disegnare\\
+\f{titolo} & la scritta in alto\\
+\bottomrule
+\end{tabular}\\[1mm]
+Il foglio lo salva o lo mostra chi la chiama: \f{esperimenti.py} in un PNG, \f{app.py} nel browser.
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Riassunto}
+\begin{frame}{5. Tutto in una pagina}
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Nome & Che cosa fa & Che cosa restituisce\\
+\midrule
+\f{Nodo} & il tipo di un nodo & (è un'etichetta)\\
+\f{ARCHI_TRACCIA} & le 30 strade della traccia & (elenco di coppie)\\
+\f{POS_TRACCIA} & le posizioni per il disegno & (dizionario nodo $\to$ punto)\\
+\f{S_TRACCIA} & la soluzione rossa della figura & (insieme di 12 nodi)\\
+\midrule
+\f{grafo_traccia()} & costruisce la rete della traccia & un grafo\\
+\f{grafo_regolare(d, n)} & tutti con $d$ vicini & un grafo\\
+\f{grafo_erdos_renyi(n, p)} & ogni arco con probabilità $p$ & un grafo\\
+\f{grafo_barabasi_albert(n, m)} & pochi hub, tanti nodi piccoli & un grafo\\
+\f{leggi_edgelist(percorso)} & legge una rete da file & un grafo\\
+\midrule
+\f{archi_scoperti(G, S)} & quali archi non sono controllati? & un elenco di archi\\
+\f{is_security_set(G, S)} & è tutto controllato? & \f{True} / \f{False}\\
+\f{nodi_superflui(G, S)} & chi è di troppo? & un elenco di nodi\\
+\f{is_minimal(G, S)} & copre tutto e nessuno è di troppo? & \f{True} / \f{False}\\
+\midrule
+\f{disegna(G, S)} & mostra la rete, con $S$ in rosso & il riquadro disegnato\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{5. Se il prof chiede\dots}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{panel}{``Che cosa avete scritto voi e che cosa NetworkX?''}
+I generatori casuali sono di NetworkX. I dati della traccia e i controlli sui security set sono nostri.
+\end{panel}
+\begin{panel}{``Perché controllate gli archi e non i nodi?''}
+È la stessa cosa: ``ogni nodo è in $S$ oppure ha tutti i vicini in $S$'' equivale a ``ogni arco ha un estremo in $S$''.
+\end{panel}
+\column{0.48\textwidth}
+\begin{panel}{``Come siete sicuri che \texttt{is\_minimal} sia giusta?''}
+Un test la confronta con la definizione della traccia su \textbf{tutti} i sottoinsiemi di grafi piccoli.
+\end{panel}
+\begin{panel}{``Perché un file separato?''}
+Lo stesso controllo vale per il punto 1 e per il punto 2: guarda solo l'insieme trovato, non come è stato trovato.
+\end{panel}
+\end{columns}
+\vspace{2mm}
+\begin{exbox}[in una frase]
+\f{grafi.py} costruisce le reti e, dato un insieme di nodi, dice se è un network security set e se è minimale.
+\end{exbox}
+\end{frame}
+\end{document}
