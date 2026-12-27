@@ -42,6 +42,8 @@ S_TRACCIA: frozenset[int] = frozenset({0, 2, 3, 4, 6, 7, 10, 11, 13, 16, 18, 19}
 
 
 # Costruisce la rete della figura della traccia (20 nodi, 30 archi) dall'elenco ARCHI_TRACCIA.
+# DEFINIZIONE: è un grafo 3-regolare, cioè ogni nodo ha esattamente 3 vicini.
+# Non è casuale: è sempre lo stesso, copiato dalla figura.
 def grafo_traccia() -> nx.Graph:
     """Il grafo regolare delle figure della traccia."""
     G = nx.Graph(nome="traccia")
@@ -54,6 +56,10 @@ def grafo_traccia() -> nx.Graph:
 # ---------------------------------------------------------------------------
 
 # Crea una rete casuale in cui tutti i nodi hanno lo stesso numero d di vicini.
+# DEFINIZIONE (grafo regolare): un grafo è d-regolare se ogni nodo ha esattamente d vicini.
+# Nessun nodo è più importante degli altri per numero di collegamenti.
+# Esiste solo se n*d è pari (ogni arco ha due estremi) e d < n.
+# Esempio: una città in cui da ogni posto partono 3 strade.
 def grafo_regolare(d: int, n: int, seed: int | None = None) -> nx.Graph:
     """Grafo casuale con n nodi, tutti di grado d (n*d deve essere pari)."""
     G = nx.random_regular_graph(d, n, seed=seed)
@@ -62,6 +68,10 @@ def grafo_regolare(d: int, n: int, seed: int | None = None) -> nx.Graph:
 
 
 # Crea una rete casuale in cui ogni arco possibile c'è con probabilità p.
+# DEFINIZIONE (grafo di Erdős-Rényi, G(n, p)): si parte da n nodi senza archi; per ogni coppia
+# di nodi si lancia una moneta truccata e l'arco si mette con probabilità p, in modo indipendente.
+# In media ogni nodo ha p*(n-1) vicini: quasi tutti ne hanno un numero vicino alla media.
+# Qualche nodo può restare isolato. Esempio: strade costruite del tutto a caso.
 def grafo_erdos_renyi(n: int, p: float, seed: int | None = None) -> nx.Graph:
     """Erdős-Rényi: ogni coppia di nodi è collegata con probabilità p."""
     G = nx.erdos_renyi_graph(n, p, seed=seed)
@@ -70,6 +80,11 @@ def grafo_erdos_renyi(n: int, p: float, seed: int | None = None) -> nx.Graph:
 
 
 # Crea una rete con pochi nodi molto collegati (hub) e tanti nodi con pochi vicini.
+# DEFINIZIONE (grafo di Barabási-Albert): la rete cresce un nodo alla volta. Ogni nodo nuovo si
+# collega a m nodi già presenti, scelti con probabilità proporzionale al loro numero di vicini
+# (preferential attachment: chi ha già tanti collegamenti ne riceve altri).
+# Il numero di vicini segue una power law: pochi hub con tantissimi archi, tanti nodi con pochi.
+# Esempio: una città con pochi grandi incroci e tante stradine.
 def grafo_barabasi_albert(n: int, m: int, seed: int | None = None) -> nx.Graph:
     """Barabási-Albert (power law): ogni nodo nuovo si collega a m nodi esistenti."""
     G = nx.barabasi_albert_graph(n, m, seed=seed)

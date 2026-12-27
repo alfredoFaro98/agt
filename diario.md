@@ -356,4 +356,4 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Richiesta (27/12):** [VIDEO_E_TRACCIA.md](VIDEO_E_TRACCIA.md) dice, per ogni video, a quale richiesta della traccia siamo, che cosa risolviamo e con quali funzioni del codice. I link portano alla riga della funzione: se il codice cambia, le righe vanno ricontrollate.
 
 ### 32. Commenti sopra le funzioni di grafi.py
-- **Richiesta (27/12):** sopra ogni funzione o oggetto di [grafi.py](progetto/src/grafi.py) c'è un commento semplice che dice che cosa fa. Il codice non cambia (254 test passati). Aggiornati i link e il conteggio delle righe in `VIDEO_E_TRACCIA.md`.
+- **Richiesta (27/12):** sopra ogni funzione o oggetto di [grafi.py](progetto/src/grafi.py) c'è un commento semplice che dice che cosa fa. Il codice non cambia (254 test passati). Sopra i generatori c'è anche la definizione di ogni tipo di grafo (regolare, Erdős-Rényi, Barabási-Albert). Aggiornati i link e il conteggio delle righe in `VIDEO_E_TRACCIA.md`.
