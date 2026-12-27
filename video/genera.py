@@ -52,7 +52,15 @@ for s in SCENE:
         [sys.executable, "-m", "manim", "render", *qualita, "--progress_bar", "none",
          "--media_dir", str(media), "-o", s, str(QUI / SORGENTE[s]), s],
         env=ambiente, cwd=FUORI, stdout=log, stderr=subprocess.STDOUT)))
-falliti = [s for s, _, p in processi if p and p.wait() != 0]
+falliti = []
+for s, _, p in processi:
+    esito = p.wait() if p else 0
+    if esito not in (0, 1):  # 1 = errore Python (assert); gli altri sono crash casuali di Manim: si riprova una volta
+        print(f"{s}: crash ({esito}), riprovo")
+        with open(FUORI / "tmp" / f"{s}.log", "a", encoding="utf-8") as log:
+            esito = subprocess.run(p.args, env=ambiente, cwd=FUORI, stdout=log, stderr=subprocess.STDOUT).returncode
+    if esito:
+        falliti.append(s)
 if falliti:
     sys.exit(f"Scene fallite: {falliti} (log in {FUORI / 'tmp'})")
 

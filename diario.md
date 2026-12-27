@@ -345,3 +345,9 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Corretto nei contenuti:** nel video 3 si vede il rimpianto calare fino a zero; nel video 4 è spiegato da dove vengono i meriti del terzo giudice, ed è detto che il confronto 4 contro 3 guardie dipende anche dall'ordine dell'elenco a pari merito.
 - `genera.py`: scene da più sorgenti e al massimo 3 rendering insieme. Rendere più scene nello stesso processo di Manim può andare in crash: si usa un processo per scena.
 - **Crash casuale di Manim:** durante il rendering finale la scena Storia3 si è interrotta senza errori nel log; rilanciata da sola (`genera.py S0_Storia Storia3`) è riuscita. Se `genera.py` scrive «Scene fallite», il video resta quello vecchio: basta rilanciare quella scena.
+
+### 30. Video di ripasso: a quale richiesta della traccia rispondono
+- **Domanda dell'utente (27/12):** all'inizio dei video è spiegato a quale parte della traccia si risponde? Solo in parte: c'era il punto (1, 2, 3), non la richiesta precisa; solo il video 2 mostrava la frase della traccia.
+- **Aggiunto in tutti i video:** nell'introduzione la frase della traccia con sotto la stessa cosa detta con la città; durante il video un'etichetta in alto con la richiesta in corso (nel video 2 c'era già la barra in basso); nella conclusione le richieste con la spunta e che cosa abbiamo fatto.
+- Le frasi sono in [video/consegne.py](video/consegne.py), con le sigle di `STATO_COMPITI.md`. All'avvio ogni citazione viene cercata in `documentazione/traccia-progetto.tex`: se non c'è, il rendering si ferma.
+- `genera.py`: se una scena va in crash (non per un errore Python) la riprova una volta da sola.

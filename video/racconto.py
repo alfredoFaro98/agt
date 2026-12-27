@@ -116,4 +116,4 @@ class Puntata(Racconto):
     def pulisci(self):
         if self.mobjects:
             self.play(*[FadeOut(x) for x in self.mobjects], run_time=0.6)
-        self.frase = self.q = None
+        self.frase = self.q = self.et = None

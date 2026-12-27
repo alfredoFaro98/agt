@@ -29,14 +29,17 @@ class Merito1(Puntata):
         self.titolo("Chi conta di più?", "Punto 2: la città lavora in squadra")
         self.citta()
         self.mostra_citta()
+        self.consegna("C1")
         self.narra("Il sindaco è tornato dalle vacanze. Stavolta nessuno decide da solo: si lavora in squadra.")
         self.narra("Prendiamo un gruppo di posti: chi è nel gruppo mette la guardia. Per esempio Piazza e Porto.")
         self.vai({"Piazza", "Porto"})
+        self.consegna("C2")
         self.narra("È un buon gruppo? Serve un giudice che dia un voto a ogni gruppo possibile.")
         self.quadro("Primo giudice", *self.giudizio(self.S, 1))
         assert not is_security_set(CITTA, self.S)
         self.narra("Il primo giudice è severo: 1 se tutte le strade sono illuminate, 0 altrimenti. Qui dà 0.")
         self.narra("Ma manca una strada sola! Un voto così non dice quanto ci siamo andati vicino.")
+        self.consegna("C3")
         self.quadro("Secondo giudice", *self.giudizio(self.S, 2))
         assert co.V_ARCHI(CITTA, self.S) == 6
         self.narra("Il secondo giudice conta le strade illuminate: 6 su 7. Quella che manca va dal Mulino al Forno.")
@@ -75,6 +78,7 @@ class Merito2(Puntata):
     def construct(self):
         self.citta()
         self.mostra_citta()
+        self.consegna("C4")
         self.narra("Per misurare il merito facciamo entrare le guardie una alla volta. Vale il secondo giudice.")
         self.narra("Ognuna guadagna un punto per ogni strada che accende lei, cioè che prima era buia.")
         c = self.arrivi(["Piazza", "Porto", "Forno", "Mulino", "Ponte", "Scuola"], {
@@ -98,6 +102,7 @@ class Merito2(Puntata):
         assert abs(media["Piazza"] - 2) < 1e-9 and all(abs(media[n] - 1) < 1e-9 for n in CITTA if n != "Piazza")
         self.narra("Ecco il merito giusto: 2 punti alla Piazza, 1 a tutti gli altri.", 0.5)
 
+        self.consegna("C3")
         self.narra("Per fortuna c'è una scorciatoia. Guardiamo una strada sola, quella tra Ponte e Porto.")
         self.quadro()
         self.vai(())
@@ -109,6 +114,7 @@ class Merito2(Puntata):
         assert all(co.shapley_formula(CITTA, co.V_ARCHI)[n] == CITTA.degree(n) / 2 for n in CITTA)
         self.narra("Niente 720 prove: basta contare le strade e dividere per due.", 0.5)
 
+        self.consegna("C4")
         self.narra("La scorciatoia però non c'è per tutti i giudici: per il primo, quello severo, non l'abbiamo trovata.")
         assert 2.4e18 < factorial(20) < 2.5e18
         self.narra("E con i 20 posti della traccia gli ordini sono 2,4 miliardi di miliardi. Provarli tutti è impossibile.")
@@ -154,6 +160,7 @@ class Merito3(Puntata):
     def construct(self):
         self.citta()
         self.mostra_citta()
+        self.consegna("C5")
         self.narra("Abbiamo una classifica di merito. Usiamola per scegliere le guardie.")
         self.narra("Si chiama il primo in classifica, poi il secondo... finché tutte le strade sono illuminate.")
         self.narra("E a pari merito? Si segue semplicemente l'ordine dell'elenco.")
@@ -185,6 +192,7 @@ class Merito3(Puntata):
 
         v = [("A caso", dim("Barabási", "Random"), GRIGIO), ("Ognuno per sé (guardo adesso)", dim("Barabási", "BRD"), BLU),
              ("Classifica di merito", dim("Barabási", "Shapley v_archi"), GIALLO), ("Ognuno per sé (quaderno)", dim("Barabási", "Fictitious"), VERDE)]
+        self.consegna("C6")
         self.narra("Funziona anche in grande? Città da 100 posti, dove pochi incroci hanno tantissime strade.")
         g = self.barre("Quante guardie servono (media)", v, 62)
         assert v[2][1] == 45 and v[0][1] > 50 and v[1][1] > 50

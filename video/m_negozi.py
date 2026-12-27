@@ -70,6 +70,7 @@ class Negozi1(Mercato):
     def construct(self):
         self.titolo("Le guardie vanno a fare spese", "Punto 3: chi compra che cosa?")
         self.scena()
+        self.consegna("M1")
         self.narra("La città ha le sue tre guardie: Piazza, Porto e Forno. Ora serve l'attrezzatura.")
         self.play(*[FadeIn(p) for p in self.posti.values()])
         self.narra("Ogni posto ha un gruzzolo diverso, deciso dalla sorte. Il Porto è il più povero: 25 monete.")
@@ -78,6 +79,7 @@ class Negozi1(Mercato):
         self.narra("In città ci sono tre negozi. Ognuno vende un solo prodotto, con un prezzo e una qualità.")
         assert IST.prezzo == (46, 60, 7) and IST.livello == (9, 4, 10)
         self.narra("L'Officina è un affare: costa 7 monete ed è la migliore. L'Emporio è caro e scadente.")
+        self.consegna("M2")
         vietati = [k for k in range(3) if u("Porto", k) is None]
         assert vietati == [0, 1]
         rossi = [Line([-3.95, Y[1], 0], [2.05, Y[k], 0], color=ROSSO, stroke_width=5).set_z_index(-2) for k in vietati]
@@ -92,6 +94,7 @@ class Negozi1(Mercato):
         self.narra(f"Spende 46 monete su 75: gliene restano 29, cioè il {round(resta * 100)}%. In numeri, {it(resta, 2)}.")
         self.filo("Piazza", 0)
         self.narra(f"La media tra {it(q)} e {it(resta, 2)} fa {it(u('Piazza', 0), 2)}: è il voto della Piazza per la Bottega.", 0.5)
+        self.consegna("M3")
         self.narra("L'obiettivo del sindaco: rendere più grande possibile la somma dei voti di tutti.", 0.5)
 
 
@@ -101,6 +104,7 @@ class Negozi2(Mercato):
     def construct(self):
         self.scena()
         self.add(*self.posti.values(), *self.neg)
+        self.consegna("M4")
         self.narra("Primo caso: i magazzini sono pieni, ce n'è per tutti.")
         inf = ma.assegna_capacita_infinita(IST)
         assert set(inf.values()) == {2}
@@ -110,6 +114,7 @@ class Negozi2(Mercato):
         self.narra("Facile: ognuno va nel negozio che preferisce, e nessuno dà fastidio agli altri. Tutti all'Officina!")
         self.narra(f"La somma dei voti è {it(w1, 2)}. Meglio di così non si può: ognuno ha già il suo massimo.")
         self.via_fili()
+        self.consegna("M5")
         self.narra("Secondo caso: ogni negozio ha un pezzo solo. E all'Officina vogliono andarci in tre...")
         self.metti_scorte()
 
@@ -173,6 +178,7 @@ class Negozi3(Mercato):
             return [r for r in righe if r[f"vendor_caso_{caso}"] in ("", "-", "None", "nan")]
         assert (len(righe), len(fuori(1)), len(fuori(2))) == (13, 1, 4)
         assert int(fuori(1)[0]["budget"]) == 6
+        self.consegna("M4-M5", "i due casi sulla rete della traccia")
         n = T("13 guardie, 5 negozi", 44, GIALLO, weight="BOLD").move_to([0, 0.8, 0])
         self.play(FadeIn(n))
         self.narra("E nella città della traccia? Lì le guardie sono 13, e i negozi cinque.")
@@ -187,6 +193,7 @@ class Negozi3(Mercato):
         g = self.barre("Gruzzolo medio, in monete", [("Chi compra", ricchi, VERDE), ("Chi resta fuori", poveri, ROSSO)], 85)
         self.narra("In media, chi ha meno soldi. La somma più alta non è per forza la più giusta.", 0.5)
         self.play(FadeOut(g))
+        self.consegna("M3")
         perc = float(medie["greedy_su_ottimo_%"])
         g = self.barre("Somma dei voti, fatta 100 quella del sindaco", [("Decide il sindaco", 100, GIALLO), ("Chi prima arriva", perc, BLU)], 120)
         self.narra("E «chi prima arriva»? Si ferma a circa il 90% del risultato migliore. Decidere insieme conviene.", 0.5)

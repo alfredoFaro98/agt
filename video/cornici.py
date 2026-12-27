@@ -1,11 +1,14 @@
 """Introduzione e conclusione di ogni video di ripasso (richiesta dell'utente del 27/12).
 
 I cinque video sono uno stack: ogni piano si appoggia su quello sotto.
-IntroN: a che punto siamo, che cosa si capirà. FineN: che cosa si è imparato e
-la domanda che porta al video successivo. I numeri si controllano con gli assert.
+IntroN: a che punto siamo, che cosa chiede la traccia, che cosa si capirà.
+FineN: che cosa si è imparato, le richieste della traccia con la risposta e la domanda che porta al video successivo. I numeri si controllano con gli assert.
 """
+from textwrap import wrap
+
 from manim import DOWN, LEFT, RIGHT, UP, Circle, DashedLine, FadeIn, FadeOut, Line, RoundedRectangle, VGroup
 
+from consegne import CONSEGNE
 from racconto import BIANCO, BLU, GIALLO, GRIGIO, ROSSO, VERDE, Puntata, T, is_minimal, st, tabella
 from s0_storia import G_TRACCIA
 from s3_brd import PANNELLO, RIS
@@ -59,6 +62,44 @@ class Cornice(Puntata):
         self.pagina("Che cosa abbiamo imparato", voci, VERDE)
         self.pulisci()
 
+    def chiede(self, *gruppi, dopo=()):
+        """Che cosa chiede la traccia: la frase vera e, sotto, la stessa cosa detta con la città."""
+        for g in gruppi:
+            self.pulisci()
+            self.play(FadeIn(T("Che cosa chiede la traccia", 34, weight="BOLD").move_to([0, 3.3, 0])), run_time=0.5)
+            y, size, colonne = (1.7, 31, 56) if len(g) == 1 else (2.6, 27, 64)  # una richiesta sola: più grande
+            for s in g:
+                frase, storia, *_ = CONSEGNE[s]
+                citazione = T("\n".join(wrap(f"“{frase}”", colonne)), size, GIALLO, line_spacing=0.8).move_to([-5.6, y, 0], UP + LEFT)
+                sotto = T("\n".join(wrap("→ " + storia, colonne)), size, line_spacing=0.8).next_to(citazione, DOWN, buff=0.2, aligned_edge=LEFT)
+                assert citazione.get_right()[0] < 6.9 and sotto.get_right()[0] < 6.9 and sotto.get_bottom()[1] > -2.8, s
+                if s != "P":
+                    self.play(FadeIn(T(s, size + 2, BLU, weight="BOLD").move_to([-6.8, citazione.get_top()[1], 0], UP + LEFT)), run_time=0.2)
+                self.play(FadeIn(citazione), run_time=0.5)
+                self.wait(max(1.8, len(frase) / 20))
+                self.play(FadeIn(sotto, shift=RIGHT * 0.2), run_time=0.4)
+                self.wait(max(1.8, len(storia) / 17))
+                y = sotto.get_bottom()[1] - 0.5
+            self.wait(0.6)
+        for f in dopo:
+            self.narra(f)
+
+    def risposte(self, *sigle):
+        """Le stesse richieste con la spunta e che cosa abbiamo fatto."""
+        self.play(FadeIn(T("La traccia chiedeva, noi abbiamo risposto", 34, weight="BOLD").move_to([0, 3.3, 0])), run_time=0.5)
+        passo = min(1.5, 6.2 / len(sigle))
+        for k, s in enumerate(sigle):
+            _, _, breve, fatto = CONSEGNE[s]
+            y = 2.3 - passo * k
+            testa = VGroup(T("✓", 28, VERDE, weight="BOLD"), T(breve if s == "P" else f"{s}  {breve}", 23, GIALLO)).arrange(RIGHT, buff=0.25).move_to([-6.7, y, 0], LEFT)
+            risposta = T("\n".join(wrap(fatto, 50)), 23, line_spacing=0.8).move_to([-0.6, y, 0], LEFT)
+            assert testa.get_right()[0] < -0.8 and risposta.get_right()[0] < 6.9, s
+            self.play(FadeIn(testa), run_time=0.4)
+            self.play(FadeIn(risposta, shift=RIGHT * 0.2), run_time=0.4)
+            self.wait(max(1.8, len(fatto) / 17))
+        self.wait(1)
+        self.pulisci()
+
     def passaggio(self, fatto, frase, *domanda):
         """Chiude il piano appena costruito e accende il successivo."""
         self.pila("Lo stack del progetto", fatto - 1, fatto)
@@ -86,6 +127,10 @@ class Intro1(Cornice):
                 "Nell'ultimo le guardie comprano l'attrezzatura, e il progetto è completo."), 1):
             self.play(FadeIn(self.piano(k, "ora" if k == 1 else "dopo"), shift=DOWN * 0.3), run_time=0.5)
             self.narra(frase)
+        self.chiede(["P"], ["S1", "S2"], dopo=[
+            "In giallo le parole della traccia, sotto la stessa cosa con la città. Se una parola è difficile, niente paura.",
+            "Prima vediamo l'idea. Le parole dell'esame si spiegano dopo, una per una.",
+            "S1 e S2 sono le sigle della nostra tabella dei compiti. Le ritrovi in alto, durante il video."])
         self.pagina("In questo video", [
             ("Il problema", "Prima vediamo che cosa vuol dire sorvegliare bene una città."),
             ("Due regole, e nessuno che comanda", "Poi lasciamo che ogni posto decida da solo, pensando soltanto alla propria spesa."),
@@ -101,6 +146,7 @@ class Fine1(Cornice):
             ("Se nessuno vuole cambiare, è un equilibrio", "E con queste regole gli equilibri sono proprio i set minimali che cercavamo."),
             ("Minimale non vuol dire minimo", "Nella cittadina ne bastavano tre, ma anche il gruppo da quattro non aveva guardie di troppo."),
         ])
+        self.risposte("P", "S1", "S2")
         self.passaggio(1, "Il primo piano c'è: sappiamo qual è il problema, e perché la città si sistema da sola.",
                        "La rete della traccia però l'abbiamo vista di corsa. Funziona davvero, passo per passo?", "È quello che controlliamo nel video 2.")
 
@@ -111,6 +157,9 @@ class Intro2(Cornice):
         self.narra("Nel video 1 una piccola città si è organizzata da sola, senza che nessuno comandasse.")
         self.narra("Ora rifacciamo la partita sulla rete della traccia, 20 posti e 30 strade, senza saltare niente.")
         assert (len(G_TRACCIA), G_TRACCIA.size()) == (20, 30)
+        self.chiede(["S3"], dopo=[
+            "È la terza richiesta del punto 1. S1 e S2, il gioco e le sue regole, li abbiamo risolti nel video 1.",
+            "Le richieste sono nella barra in basso: verde è già fatta, gialla è quella che stiamo risolvendo."])
         self.pulisci()
         self.play(FadeIn(T("Come leggere il disegno", 34, weight="BOLD").move_to([0, 3.2, 0])))
         self.narra("Qui non ci sono più le casette: si usano i simboli dell'esame. Ecco la traduzione.")
@@ -163,6 +212,7 @@ class Fine2(Cornice):
             ("Φ sale a ogni mossa, quindi ci si ferma", "Le disposizioni possibili sono tante, ma non infinite: un numero che sale sempre prima o poi si ferma.",
              "Per questo un equilibrio esiste su qualsiasi rete, non solo su questa."),
         ])
+        self.risposte("S3")
         self.passaggio(2, "Secondo piano costruito: la storia regge anche sulla rete vera.",
                        "Finora però tutti ragionavano allo stesso modo: «che cosa fanno i vicini adesso?»", "E se ragionassero diversamente, arriverebbero allo stesso punto? Lo vediamo nel video 3.")
 
@@ -172,6 +222,7 @@ class Intro3(Cornice):
         self.pila("Video 3 di 5", 2, 3)
         self.narra("Sappiamo che la città si organizza da sola, e l'abbiamo controllato sulla rete della traccia.")
         self.narra("Ma le persone non ragionano tutte uguale. Con questo video si chiude il punto 1.")
+        self.chiede(["S4"], dopo=["È l'ultima richiesta del punto 1."])
         self.pagina("In questo video", [
             ("Guardare adesso", "Il primo modo lo conosci già: a turno, si risponde a quello che fanno i vicini."),
             ("Tenere un quaderno", "Il secondo impara dal passato: conta quello che i vicini hanno fatto finora."),
@@ -191,6 +242,7 @@ class Fine3(Cornice):
             ("Guardare adesso è il modo più veloce", "Sulla rete della traccia bastano circa 2 giri, contro 16 e 103."),
             ("Pensarci di più può far risparmiare", "Dove ci sono pochi grandi incroci si passa da circa 50 a 45 guardie. Sulla rete della traccia cambia poco."),
         ])
+        self.risposte("S1", "S2", "S3", "S4")
         self.passaggio(3, "Terzo piano costruito, e il punto 1 è completo: ognuno per sé, e funziona.",
                        "Ma se invece la città decidesse insieme? Da quali posti converrebbe cominciare?", "Nel video 4 torna il sindaco, e si passa al punto 2.")
 
@@ -200,6 +252,7 @@ class Intro4(Cornice):
         self.pila("Video 4 di 5", 3, 4)
         self.narra("Nei primi tre video ognuno pensava a sé. Adesso cambia il punto di vista: si gioca in squadra.")
         self.narra("Il problema è lo stesso: tutto illuminato, nessuna guardia di troppo. Cambia come ci si arriva.")
+        self.chiede(["C1", "C2"], ["C3", "C4"], ["C5", "C6"], dopo=["Sono sei richieste, ma è una storia sola: un voto al gruppo, il merito di ognuno, le guardie."])
         self.pagina("In questo video", [
             ("Un giudice per ogni gruppo", "Prima serve qualcuno che dica quanto è buono un gruppo di guardie."),
             ("Il merito di ognuno", "Poi dividiamo quel voto in modo equo: quanto è merito di ciascun posto?"),
@@ -215,6 +268,9 @@ class Fine4(Cornice):
             ("Una scorciatoia, oppure un sondaggio", "Se il voto si spezza in tante piccole parti c'è una formula veloce. Altrimenti si pescano ordini a caso."),
             ("La classifica serve se i posti sono diversi", "Con pochi grandi incroci fa risparmiare guardie. Se tutti hanno le stesse strade, non aiuta."),
         ])
+        dim = {r["metodo"]: r["dim_media"] for r in tabella("coalizionale_confronto.csv") if r["grafo"].startswith("Barabási")}
+        assert [float(next(v for m, v in dim.items() if m.startswith(x))) for x in ("Shapley v_archi", "BRD")] == [45, 50.45]
+        self.risposte("C1", "C2", "C3", "C4", "C5", "C6")
         self.passaggio(4, "Quarto piano costruito: due strade diverse, e tutte e due portano a un set minimale.",
                        "Adesso le guardie ci sono. Ma a mani vuote non possono lavorare...", "Nel video 5 vanno a comprare l'attrezzatura: è il punto 3, l'ultimo.")
 
@@ -224,6 +280,7 @@ class Intro5(Cornice):
         self.pila("Video 5 di 5", 4, 5)
         self.narra("Sappiamo scegliere le guardie in due modi: ognuno per sé, oppure con la classifica di merito.")
         self.narra("Resta l'ultima domanda della traccia: dove si rifornisce ciascuna guardia?")
+        self.chiede(["M1", "M2"], ["M3"], ["M4", "M5"], dopo=["Quindi: prima i voti, poi la somma più alta. Una volta con i magazzini pieni, una con pochi pezzi."])
         self.pagina("In questo video", [
             ("Soldi, prezzi, qualità", "Prima diamo un voto a ogni acquisto: quanto è contento chi compra?"),
             ("Magazzini pieni", "Poi il caso facile: ce n'è per tutti."),
@@ -240,6 +297,7 @@ class Fine5(Cornice):
             ("Se i pezzi sono pochi, conviene decidere insieme", "«Chi prima arriva» si ferma in media a circa il 90% del risultato migliore."),
             ("Il totale più alto non è sempre il più giusto", "Chi resta senza attrezzatura è, in media, chi aveva meno soldi."),
         ])
+        self.risposte("M1", "M2", "M3", "M4", "M5")
         self.pila("Lo stack del progetto", 4, 5)
         self.cambia(5, "fatto")
         self.narra("E con questo lo stack è completo. Rivediamolo tutto, dal basso.")

@@ -35,6 +35,7 @@ class Modi1(Puntata):
         self.titolo("Tre modi di decidere", "Punto 1: la stessa città, tre teste diverse")
         self.citta()
         self.mostra_citta()
+        self.consegna("S4")
         self.narra("Ricordi la città? La guardia costa mezza moneta, ogni propria strada buia una moneta di multa.")
         self.narra("Finora si decideva uno alla volta, guardando che cosa fanno i vicini adesso.")
         self.narra("È il modo più semplice, ma non l'unico. La traccia ne nomina altri due: vediamoli.")
@@ -123,6 +124,7 @@ class Modi2(Puntata):
 
         self.citta()
         self.mostra_citta()
+        self.consegna("S4", subito=True)
         self.narra("Terzo modo di decidere: il rimpianto.")
         self.narra("Dopo ogni notte ognuno si chiede: «quanto avrei risparmiato, facendo l'altra cosa?»")
         self.quadro("Il rimpianto", *self.righe([(n, it(passi[0][n]), GIALLO) for n in POSTI], y=1.95),
@@ -173,6 +175,7 @@ class Modi3(Puntata):
         def voci(inizio, colonna):
             return [(nome, float(next(r for r in righe if r["grafo"].startswith(inizio) and r["algoritmo"] == a)[colonna]), c) for a, nome, c in nomi]
 
+        self.consegna("S4", subito=True)
         scritte = VGroup(*[T(nome, 40, c, weight="BOLD") for _, nome, c in nomi]).arrange(DOWN, buff=0.6).move_to([0, 0.8, 0])
         self.play(FadeIn(scritte))
         self.narra("Quale dei tre conviene? Li abbiamo messi alla prova: 20 partite ciascuno, su 4 tipi di città.")

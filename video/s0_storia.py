@@ -14,6 +14,7 @@ from s3_brd import (BIANCO, BLU, FONT, GIALLO, GRIGIO, PANNELLO, POS_TRACCIA, RI
                     SFONDO, T, VERDE, archi_scoperti, is_minimal, is_security_set, st)
 from s3_brd import G as G_TRACCIA
 from src.grafi import nodi_superflui
+from consegne import CONSEGNE
 
 BUIO = "#3A4356"
 POSTI = {  # posizione, colore della casa, nome con l'articolo
@@ -66,6 +67,18 @@ class Racconto(Scene):
         assert self.frase.width < 13.6, testo
         self.play(FadeIn(self.frase, shift=UP * 0.1), run_time=0.4)
         self.wait(max(1.8, len(testo) / 17) + extra)
+
+    def consegna(self, sigla, testo=None, subito=False):
+        """Etichetta in alto a sinistra: la richiesta della traccia che si sta risolvendo adesso."""
+        vecchia = getattr(self, "et", None)
+        self.et = VGroup(T("LA TRACCIA CHIEDE", 15, GRIGIO, weight="BOLD"), *([] if sigla == "P" else [T(sigla, 18, GIALLO, weight="BOLD")]),
+                         T(testo or CONSEGNE[sigla][2], 18, GIALLO)).arrange(RIGHT, buff=0.18).move_to([-6.9, 3.8, 0], LEFT)
+        if vecchia:
+            self.play(FadeOut(vecchia), run_time=0.2)
+        if subito:
+            self.add(self.et)
+        else:
+            self.play(FadeIn(self.et, shift=RIGHT * 0.3), run_time=0.5)
 
     def citta(self, S=(), nomi=True):
         self.S = set()
@@ -133,6 +146,7 @@ class Storia1(Racconto):
         self.play(FadeIn(t))
         self.wait(2)
         self.play(FadeOut(t))
+        self.consegna("P")
         self.citta()
         self.play(*[FadeIn(c, shift=DOWN * 0.2) for c in self.casa.values()])
         self.narra("C'era una volta una piccola città: sei posti in tutto.")
@@ -186,7 +200,9 @@ class Storia2(Racconto):
     def construct(self):
         self.citta()
         self.mostra_citta()
+        self.consegna("S1")
         self.narra("Ricominciamo: tutto buio, e il sindaco è in vacanza. Ogni posto decide per conto suo.")
+        self.consegna("S2")
         c = self.cartello("Le regole")
         self.play(FadeIn(c))
         assert (st.C, st.ALFA) == (0.5, 1.0)
@@ -270,7 +286,8 @@ class Storia3(Racconto):
     """Dalle parole della storia a quelle dell'esame, e dalla cittadina al grafo vero."""
 
     def construct(self):
-        t = T("La stessa storia, con le parole dell'esame", 34, weight="BOLD").move_to([0, 3.4, 0])
+        self.consegna("S1")
+        t = T("La stessa storia, con le parole dell'esame", 34, weight="BOLD").move_to([0, 3.22, 0])
         self.play(FadeIn(t))
         voci = [
             ("un posto", "nodo, cioè un giocatore", "Ogni posto della città è un nodo del grafo, e nel gioco è un giocatore."),
@@ -292,6 +309,7 @@ class Storia3(Racconto):
         self.narra("Il cuore del punto 1: gli equilibri sono proprio i set minimali. La città si ferma solo quando è tutto illuminato e nessuna guardia è di troppo.", 1.5)
         self.play(*[FadeOut(x) for x in (t, *righe, self.frase)])
 
+        self.consegna("S3")
         # il grafo della traccia, disegnato come una città vista dall'alto
         P = {n: [(x - 2.37) * 1.5, (y + 2.605) * 1.45 + 0.75, 0] for n, (x, y) in POS_TRACCIA.items()}
         buie = {frozenset(e): Line(P[e[0]], P[e[1]], color=BUIO, stroke_width=8).set_z_index(-3) for e in G_TRACCIA.edges}
