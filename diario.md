@@ -361,5 +361,6 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 ### 33. Slide di studio su grafi.py
 - **Richiesta (27/12):** slide beamer, come quelle di consegna, che spiegano ogni funzione e oggetto di [grafi.py](progetto/src/grafi.py) con delle figure.
 - **Fatto:** [documentazione/pdf/slide-grafi.pdf](documentazione/pdf/slide-grafi.pdf), 20 slide in italiano; sorgenti in [documentazione/studio/](documentazione/studio/), si compila con `sh compila.sh`. Per ogni pezzo: l'idea, il codice, una prova e una figura.
+- **Aggiunto su richiesta (27/12):** in fondo alla slide di ogni pezzo il riquadro «Perché è necessaria», con il motivo preso da dove il codice la usa davvero (`leggi_edgelist` non lo è: la usano solo i test).
 - Sono solo per studiare: fuori dallo zip, le slide di consegna non cambiano.
 - [figure_grafi.py](documentazione/studio/figure_grafi.py) disegna le figure con le vere funzioni e, prima di compilare, controlla che il codice mostrato sia in `grafi.py` e che i 18 esempi diano il risultato scritto. Se `grafi.py` cambia, la compilazione si ferma e segnala la riga.

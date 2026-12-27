@@ -24,6 +24,10 @@
 \lstnewenvironment{codice}{\lstset{backgroundcolor=\color{blue!5},frame=l,framerule=2pt,rulecolor=\color{blue!50}}}{}
 \lstnewenvironment{prova}{\lstset{backgroundcolor=\color{green!6},frame=l,framerule=2pt,rulecolor=\color{verdecod}}}{}
 \newcommand{\f}[1]{\texttt{\detokenize{#1}}}
+% Riquadro "Perché è necessaria": uno in fondo a ogni slide che spiega un pezzo di grafi.py
+\newcommand{\necessaria}[1]{\par\vspace{1.5mm}\begin{tcolorbox}[enhanced,colback=orange!10,colframe=orange!80!black,
+  boxrule=0pt,leftrule=3pt,arc=1pt,left=5pt,right=5pt,top=2pt,bottom=2pt,before skip=0pt,after skip=0pt]
+  \footnotesize\textbf{\color{orange!60!black}Perché è necessaria}\enspace #1\end{tcolorbox}}
 \newcommand{\etcod}{\par{\scriptsize\color{blue!60!black}\textbf{Il codice}}\par}
 \newcommand{\etprova}{\par{\scriptsize\color{verdecod}\textbf{Proviamolo}}\par}
 
@@ -83,13 +87,12 @@ True
 >>> isinstance([1, 2], Nodo)
 False
 \end{prova}
-\begin{panel}{Perché esiste}
-È un'etichetta per chi legge: dice che il codice accetta \textbf{qualsiasi} grafo, non solo quello con i nodi $0,1,2\dots$
-\end{panel}
+
 \column{0.5\textwidth}
 \centering
 \includegraphics[width=\linewidth]{nodo.pdf}
 \end{columns}
+\necessaria{La traccia vuole codice che funzioni su \textbf{qualsiasi} grafo: questa etichetta dice a chi legge che un nodo può essere di qualsiasi tipo, non solo un numero. È un aiuto alla lettura: il programma girerebbe anche senza.}
 \end{frame}
 
 \begin{frame}[fragile]{1. \texttt{ARCHI\_TRACCIA}: l'elenco delle strade}
@@ -100,7 +103,7 @@ False
 \begin{codice}
 (0, 12), (0, 19), (0, 8), (1, 2), (1, 3), (1, 18), (2, 7), (2, 14),
 \end{codice}
-{\footnotesize (è la prima riga; ce ne sono altre tre)}\\[1mm]
+{\footnotesize (è la prima riga; ce ne sono altre tre)}\\
 Le prime tre coppie, in blu, sono le tre strade che partono dal nodo $0$.
 \etprova
 \begin{prova}
@@ -112,13 +115,14 @@ Gli archi sono stati letti dalla figura. Un test controlla che siano 30 e che og
 \end{panel}
 \column{0.44\textwidth}
 \centering
-\includegraphics[width=0.95\linewidth]{archi_traccia.pdf}
+\includegraphics[width=0.86\linewidth]{archi_traccia.pdf}
 \end{columns}
+\necessaria{Il computer non legge la figura della traccia: senza questo elenco non potremmo provare il codice proprio sulla rete del prof.}
 \end{frame}
 
 \begin{frame}[fragile]{1. \texttt{POS\_TRACCIA}: dove disegnare i nodi}
 \centering
-\includegraphics[width=0.54\linewidth]{pos_traccia.pdf}
+\includegraphics[width=0.46\linewidth]{pos_traccia.pdf}
 \begin{columns}[T]
 \column{0.48\textwidth}
 Per ogni nodo le coordinate $(x, y)$ sul foglio.
@@ -131,6 +135,7 @@ Per ogni nodo le coordinate $(x, y)$ sul foglio.
 Le due figure sono lo \textbf{stesso grafo}. Le posizioni servono solo a riconoscere il disegno del prof: nessun algoritmo le usa.
 \end{warnbox}
 \end{columns}
+\necessaria{Senza, i nodi finirebbero in posti scelti dal computer e il disegno non si potrebbe confrontare a occhio con quello della traccia.}
 \end{frame}
 
 \begin{frame}[fragile]{1. \texttt{S\_TRACCIA}: la soluzione disegnata dal prof}
@@ -148,21 +153,19 @@ S_TRACCIA: frozenset[int] = frozenset({0, 2, 3, 4, 6, 7, 10, 11, 13, 16, 18, 19}
 >>> is_minimal(grafo_traccia(), S_TRACCIA)
 True
 \end{prova}
-\begin{panel}{A che cosa serve}
-Se i nostri controlli dicono \f{True} su una soluzione che sappiamo giusta, è un buon segno.
-\f{frozenset} è un insieme che non si può modificare per sbaglio.
-\end{panel}
+{\small \f{frozenset} è un insieme che non si può modificare per sbaglio.}
 \column{0.44\textwidth}
 \centering
 \includegraphics[width=0.95\linewidth]{s_traccia.pdf}
 \end{columns}
+\necessaria{È una soluzione che sappiamo già giusta. Se i nostri controlli rispondessero \f{False} proprio qui, capiremmo subito che sono sbagliati.}
 \end{frame}
 
 % ============================================================
 \section{Costruire le reti}
 \begin{frame}[fragile]{2. \texttt{grafo\_traccia}: dall'elenco alla rete}
 \centering
-\includegraphics[width=0.78\linewidth]{grafo_traccia.pdf}
+\includegraphics[width=0.6\linewidth]{grafo_traccia.pdf}
 \begin{columns}[T]
 \column{0.5\textwidth}
 \etcod
@@ -183,6 +186,7 @@ Si parte da un grafo vuoto e si aggiungono i 30 archi. I nodi compaiono da soli,
 \end{prova}
 Il \textbf{grado} è il numero di vicini: qui è 3 per tutti.
 \end{columns}
+\necessaria{Gli algoritmi vogliono un grafo, non un elenco di coppie. Da qui partono gli esempi sulla rete della traccia, in tutti e tre i punti.}
 \end{frame}
 
 \begin{frame}[fragile]{2. \texttt{grafo\_regolare}: tutti uguali}
@@ -202,13 +206,13 @@ G = nx.random_regular_graph(d, n, seed=seed)
 \begin{warnbox}[non esiste sempre]
 Servono $d<n$ e $n\cdot d$ \textbf{pari}: ogni arco ha due estremi, quindi la somma dei gradi è il doppio degli archi.
 \end{warnbox}
-{\small\textbf{Nel progetto}: nessun nodo spicca per numero di vicini, quindi lo Shapley value $d/2$ è uguale per tutti e non aiuta a scegliere.}
 \end{columns}
+\necessaria{La traccia chiede di provare le reti regolari. Sono il caso difficile per il punto 2: nessun nodo spicca per numero di vicini, quindi lo Shapley value di \f{v_archi}, $d/2$, è uguale per tutti e non aiuta a scegliere.}
 \end{frame}
 
 \begin{frame}[fragile]{2. \texttt{grafo\_erdos\_renyi}: strade a caso}
 \centering
-\includegraphics[width=0.62\linewidth]{erdos_renyi.pdf}
+\includegraphics[width=0.48\linewidth]{erdos_renyi.pdf}
 \begin{columns}[T]
 \column{0.5\textwidth}
 \begin{defbox}[$G(n,p)$]
@@ -225,25 +229,26 @@ Ogni nodo ha in media $p\,(n-1)$ vicini.
 \end{exbox}
 {\small Con $p$ piccolo qualche nodo può restare \textbf{isolato}: non ha strade, quindi non gli serve una guardia.}
 \end{columns}
+\necessaria{La traccia chiede di provare anche questa classe. Serve a vedere se gli algoritmi funzionano su una rete senza un ordine preciso, dove il numero di vicini cambia da nodo a nodo.}
 \end{frame}
 
 \begin{frame}[fragile]{2. \texttt{grafo\_barabasi\_albert}: chi è famoso diventa più famoso}
 \centering
-\includegraphics[width=0.56\linewidth]{barabasi_albert.pdf}\\[-1mm]
+\includegraphics[width=0.54\linewidth]{barabasi_albert.pdf}\\[-1mm]
 {\scriptsize Più il cerchio è grande, più vicini ha il nodo. In rosso gli hub, qui i nodi con almeno 9 vicini.}
 \begin{columns}[T]
 \column{0.52\textwidth}
 \begin{defbox}[preferential attachment]
 La rete cresce un nodo alla volta. Ogni nodo nuovo si collega a $m$ nodi, scelti più facilmente fra quelli che hanno \textbf{già tanti vicini}.
 \end{defbox}
+\column{0.44\textwidth}
+{\small Nascono pochi \textbf{hub} con tantissimi archi e tanti nodi con pochi: è una rete \emph{power law}.}
 \etcod
 \begin{codice}
 G = nx.barabasi_albert_graph(n, m, seed=seed)
 \end{codice}
-\column{0.44\textwidth}
-{\small Nascono pochi \textbf{hub} con tantissimi archi e tanti nodi con pochi: è una rete \emph{power law}.\\[1.5mm]
-\textbf{Nel progetto}: conviene mettere le guardie sugli hub. Qui la classifica dello Shapley value serve: 45 guardie, contro le 50,5 in media della Best Response Dynamics.}
 \end{columns}
+\necessaria{La traccia chiede di provare anche questa classe. Qui \emph{chi} scegli conta molto, e conviene partire dagli hub: con lo Shapley value bastano 45 guardie, con la Best Response Dynamics ne servono in media 50,5.}
 \end{frame}
 
 \begin{frame}{2. Le tre reti a confronto: quanti vicini hanno i nodi?}
@@ -269,7 +274,7 @@ Una lunga coda: tanti nodi con pochi vicini, pochissimi hub.
 
 \begin{frame}[fragile]{2. Il parametro \texttt{seed}: un caso che si può ripetere}
 \centering
-\includegraphics[width=0.78\linewidth]{seed.pdf}
+\includegraphics[width=0.72\linewidth]{seed.pdf}
 \begin{columns}[T]
 \column{0.5\textwidth}
 Il computer non lancia monete vere: parte da un numero, il \textbf{seed}, e da lì calcola tutti i lanci.\\[1mm]
@@ -283,9 +288,8 @@ Il computer non lancia monete vere: parte da un numero, il \textbf{seed}, e da l
 True
 \end{prova}
 \end{columns}
-\begin{panel}{Perché è importante}
-Chi rifà gli esperimenti ottiene gli stessi numeri del report.
-\end{panel}
+
+\necessaria{Senza, ogni esecuzione userebbe reti diverse e i numeri del report non si potrebbero rifare né controllare.}
 \end{frame}
 
 \begin{frame}[fragile]{2. \texttt{leggi\_edgelist}: una rete da un file}
@@ -318,8 +322,8 @@ G.remove_edges_from(list(nx.selfloop_edges(G)))
 \item \f{1 2} e \f{2 1} sono la \textbf{stessa strada}
 \item \f{3 3} è un \textbf{cappio}, una strada che torna allo stesso posto: si toglie, altrimenti obbligherebbe il nodo 3 ad avere la guardia
 \end{itemize}
-{\small È facoltativa: gli esperimenti non la usano. Mostra che va bene qualsiasi rete.}
 \end{columns}
+\necessaria{Per i nostri risultati \textbf{non lo è}: è facoltativa e la usano solo i test. È comoda se si vuole provare il codice su una rete vera, salvata in un file.}
 \end{frame}
 
 % ============================================================
@@ -332,26 +336,25 @@ Una strada è \textbf{scoperta} se non c'è una guardia \emph{né da una parte n
 \begin{codice}
 return [(u, v) for u, v in G.edges if u not in S and v not in S]
 \end{codice}
-{\small Si legge: ``tieni gli archi $(u,v)$ con $u$ fuori da $S$ e $v$ fuori da $S$''.}\\[1mm]
+{\small Si legge: ``gli archi $(u,v)$ con $u$ e $v$ fuori da $S$''.}\\[1mm]
 \etprova
 \begin{prova}
 >>> archi_scoperti(citta, {"Piazza"})
 [('Mulino', 'Forno'), ('Ponte', 'Porto'), ('Scuola', 'Porto')]
 \end{prova}
 La guardia in Piazza copre le sue 4 strade. Ne restano 3.
-\begin{panel}{Restituisce un elenco}
-Se l'elenco è vuoto, tutta la rete è controllata.
-\end{panel}
+{\small Se l'elenco è vuoto, tutta la rete è controllata.}
 \column{0.42\textwidth}
 \centering
-\includegraphics[width=\linewidth]{scoperti.pdf}\\
-{\scriptsize Rosso: guardia. Verde: strada controllata.\\Arancione tratteggiato: strada scoperta.\\[1mm]\f{citta} è questa rete, inventata per l'esempio: non è in grafi.py.}
+\includegraphics[width=0.84\linewidth]{scoperti.pdf}\\
+{\scriptsize Rosso: guardia. Verde: strada controllata.\\Arancione tratteggiato: strada scoperta.\\[1mm]\f{citta} è questa rete, inventata per l'esempio.}
 \end{columns}
+\necessaria{Non dice solo che qualcosa manca, dice \textbf{dove}. Negli esperimenti contiamo gli archi scoperti a ogni giro, per vedere gli algoritmi avvicinarsi alla soluzione.}
 \end{frame}
 
 \begin{frame}[fragile]{3. \texttt{is\_security\_set}: è tutto controllato?}
 \centering
-\includegraphics[width=0.66\linewidth]{security_set.pdf}
+\includegraphics[width=0.52\linewidth]{security_set.pdf}
 \begin{columns}[T]
 \column{0.44\textwidth}
 \begin{defbox}[network security set]
@@ -372,6 +375,7 @@ True
 \end{prova}
 {\small A sinistra basta una strada scoperta, Mulino--Forno, per rispondere \f{False}.}
 \end{columns}
+\necessaria{È la prima metà di ciò che chiede la traccia: controllare tutta la rete. Senza, un insieme che lascia strade al buio potrebbe passare per buono.}
 \end{frame}
 
 \begin{frame}[fragile]{3. \texttt{nodi\_superflui}: c'è una guardia di troppo?}
@@ -396,11 +400,12 @@ Se tutti hanno la guardia, sono \emph{tutti} superflui. Ma toglierli tutti insie
 \includegraphics[width=\linewidth]{superflui.pdf}\\
 {\scriptsize La Scuola (cerchiata) ha due vicini, Piazza e Porto: hanno già la guardia tutti e due.}
 \end{columns}
+\necessaria{È la seconda metà di ciò che chiede la traccia: l'insieme deve essere \textbf{minimale}. Senza, andrebbe bene anche mettere una guardia in ogni posto.}
 \end{frame}
 
 \begin{frame}[fragile]{3. \texttt{is\_minimal}: il controllo finale}
 \centering
-\includegraphics[width=0.86\linewidth]{minimal.pdf}\\[-1mm]
+\includegraphics[width=0.76\linewidth]{minimal.pdf}\\[-1mm]
 \begin{columns}[T]
 \column{0.3\textwidth}\centering\small una strada è scoperta
 \column{0.3\textwidth}\centering\small tutto controllato, ma la Scuola è di troppo
@@ -419,13 +424,14 @@ return is_security_set(G, S) and not nodi_superflui(G, S)
 Minimale: non si può \emph{togliere} nessuno. Non vuol dire che sia l'insieme più piccolo possibile.
 \end{warnbox}
 \end{columns}
+\necessaria{È il giudice finale: negli esperimenti controlla gli insiemi trovati nei punti 1 e 2. Senza, dovremmo fidarci degli algoritmi.}
 \end{frame}
 
 % ============================================================
 \section{Disegnare}
 \begin{frame}[fragile]{4. \texttt{disegna}: vedere il risultato}
 \centering
-\includegraphics[width=0.76\linewidth]{disegna.pdf}
+\includegraphics[width=0.62\linewidth]{disegna.pdf}
 \begin{columns}[T]
 \column{0.52\textwidth}
 \etcod
@@ -445,6 +451,7 @@ colori = ["red" if n in S else "white" for n in G.nodes]
 \end{tabular}\\[1mm]
 Il foglio lo salva o lo mostra chi la chiama: \f{esperimenti.py} in un PNG, \f{app.py} nel browser.
 \end{columns}
+\necessaria{Da un elenco di numeri non si vede se una soluzione è buona, da un disegno sì. Senza, dovremmo riscrivere lo stesso codice per ogni figura e per l'app.}
 \end{frame}
 
 % ============================================================
