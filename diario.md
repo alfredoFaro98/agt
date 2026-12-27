@@ -351,3 +351,6 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Aggiunto in tutti i video:** nell'introduzione la frase della traccia con sotto la stessa cosa detta con la città; durante il video un'etichetta in alto con la richiesta in corso (nel video 2 c'era già la barra in basso); nella conclusione le richieste con la spunta e che cosa abbiamo fatto.
 - Le frasi sono in [video/consegne.py](video/consegne.py), con le sigle di `STATO_COMPITI.md`. All'avvio ogni citazione viene cercata in `documentazione/traccia-progetto.tex`: se non c'è, il rendering si ferma.
 - `genera.py`: se una scena va in crash (non per un errore Python) la riprova una volta da sola.
+
+### 31. Tabella video, traccia e codice
+- **Richiesta (27/12):** [VIDEO_E_TRACCIA.md](VIDEO_E_TRACCIA.md) dice, per ogni video, a quale richiesta della traccia siamo, che cosa risolviamo e con quali funzioni del codice. I link portano alla riga della funzione: se il codice cambia, le righe vanno ricontrollate.
