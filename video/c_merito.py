@@ -162,10 +162,19 @@ class Merito3(Puntata):
         self.narra("Quattro guardie, scelte con la classifica del giudice che conta le strade.")
         self.narra("Alla fine si controlla se qualcuna è diventata di troppo, e nel caso si manda a casa. Qui servono tutte.")
         self.narra("E se cambiamo giudice? Usiamo quello che conta i posti al sicuro.")
+        self.narra("Il metodo è lo stesso: tutti gli ordini di arrivo, e poi la media.")
+        self.narra("Solo che adesso si guadagna un punto per ogni posto messo al sicuro, non per ogni strada accesa.")
         self.vai(())
         S = self.squadra("v_protetti")
         assert len(S) == 3 and ESATTO["v_protetti"]["Porto"] > ESATTO["v_protetti"]["Ponte"]
         self.narra("Lui premia anche il Porto, e bastano tre guardie. Giudice diverso, squadra diversa.")
+        # con un altro ordine dell'elenco anche v_archi dà 3 guardie
+        H = CITTA.__class__()
+        H.add_nodes_from(["Piazza", "Porto", "Mulino", "Ponte", "Forno", "Scuola"])
+        H.add_edges_from(CITTA.edges)
+        assert len(co.minimal_set_da_shapley(H, co.shapley_formula(H, co.V_ARCHI))) == 3
+        self.narra("Attenzione però: con il giudice delle strade cinque posti erano a pari merito, e ha deciso l'elenco.")
+        self.narra("Con un elenco in un altro ordine ne sarebbero bastate tre anche a lui. È un esempio, non una gara.")
         self.narra("In tutti e due i casi nessuna è di troppo. Quindi, come nel punto 1, nessuno vorrebbe cambiare idea.", 0.5)
         self.pulisci()
 
@@ -197,5 +206,4 @@ class Merito3(Puntata):
             ("sommare strada per strada", "additività", "Calcolare il merito strada per strada e poi sommare si può perché lo Shapley value è additivo."),
             ("pescare ordini a caso", "Monte Carlo sampling", "E stimarlo su ordini pescati a caso è il Monte Carlo sampling."),
         ])
-        self.narra("Ora sappiamo dove mettere le guardie. Resta l'ultimo problema: comprare l'attrezzatura.", 1)
         self.pulisci()

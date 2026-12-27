@@ -107,6 +107,12 @@ class Puntata(Racconto):
             self.narra(frase)
         return VGroup(t, *righe)
 
+    def zitto(self):
+        """Toglie la frase, quando si passa a un altro soggetto."""
+        if getattr(self, "frase", None):
+            self.remove(self.frase)
+        self.frase = None
+
     def pulisci(self):
         if self.mobjects:
             self.play(*[FadeOut(x) for x in self.mobjects], run_time=0.6)

@@ -338,3 +338,10 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
   - [video/c_merito.py](video/c_merito.py): tre giudici (characteristic function), Shapley value come media sui 720 ordini, additività, Monte Carlo, dalla classifica al minimal set, limite sui grafi regolari;
   - [video/m_negozi.py](video/m_negozi.py): budget, utility, articoli infiniti e limitati (istanza con seed 101), greedy contro ottimo, chi resta fuori, riassunto del progetto.
 - Pezzi comuni in [video/racconto.py](video/racconto.py). I file in `D:/Manim/video/` sono numerati nell'ordine di visione.
+
+### 29. Video di ripasso: introduzioni e conclusioni
+- **Richiesta (27/12):** ogni video deve avere una parte iniziale e una finale (introduzione, che cosa si è appreso) collegate agli altri, perché i video sono uno stack da guardare in sequenza.
+- **Fatto** in [video/cornici.py](video/cornici.py): uno stack di cinque piani che si costruisce dal basso. L'introduzione dice a che punto siamo e che cosa si capirà; la conclusione riassume e lascia la domanda a cui risponde il video successivo. Quella del video 2 spiega i simboli e il potenziale Φ, che prima erano dati per noti.
+- **Corretto nei contenuti:** nel video 3 si vede il rimpianto calare fino a zero; nel video 4 è spiegato da dove vengono i meriti del terzo giudice, ed è detto che il confronto 4 contro 3 guardie dipende anche dall'ordine dell'elenco a pari merito.
+- `genera.py`: scene da più sorgenti e al massimo 3 rendering insieme. Rendere più scene nello stesso processo di Manim può andare in crash: si usa un processo per scena.
+- **Crash casuale di Manim:** durante il rendering finale la scena Storia3 si è interrotta senza errori nel log; rilanciata da sola (`genera.py S0_Storia Storia3`) è riuscita. Se `genera.py` scrive «Scene fallite», il video resta quello vecchio: basta rilanciare quella scena.

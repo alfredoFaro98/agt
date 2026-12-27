@@ -320,5 +320,4 @@ class Storia3(Racconto):
             self.narra(frase.format(len(dopo)), 0.5)
         assert is_minimal(G_TRACCIA, RIS.insieme)
         self.narra("Terza notte: nessuno cambia più idea. La città ha trovato il suo equilibrio.", 1)
-        self.narra("Nel prossimo video guardiamo questa stessa partita da vicino, nodo per nodo.", 1)
         self.play(*[FadeOut(x) for x in self.mobjects], run_time=1)

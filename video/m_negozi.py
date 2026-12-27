@@ -165,7 +165,7 @@ class Negozi2(Mercato):
 
 
 class Negozi3(Mercato):
-    """La città della traccia, le parole dell'esame e il riassunto di tutto."""
+    """La città della traccia, poi le parole dell'esame."""
 
     def construct(self):
         righe = tabella("matching_traccia.csv")
@@ -192,7 +192,7 @@ class Negozi3(Mercato):
         self.narra("E «chi prima arriva»? Si ferma a circa il 90% del risultato migliore. Decidere insieme conviene.", 0.5)
         self.play(FadeOut(g))
         self.pulisci()
-        d = self.dizionario([
+        self.dizionario([
             ("il sindaco", "planner", "Il sindaco che decide per tutti è il planner."),
             ("un negozio", "vendor", "Il negozio è un vendor."),
             ("il gruzzolo", "budget", "Il gruzzolo è il budget. Se il prezzo lo supera, la coppia è incompatibile."),
@@ -201,15 +201,4 @@ class Negozi3(Mercato):
             ("la somma dei voti", "social welfare", "La somma dei voti, quella da massimizzare, è il social welfare."),
             ("restare a mani vuote", "unmatched", "E chi resta senza niente è unmatched."),
         ])
-        self.play(FadeOut(d), FadeOut(self.frase))
-        t = VGroup(T("Tutto il progetto in tre frasi", 34, weight="BOLD").move_to([0, 3.0, 0]))
-        self.play(FadeIn(t))
-        for y, col, a, b in ((1.7, BLU, "Punto 1", "ognuno pensa a sé, e la città si organizza da sola"),
-                             (0.6, GIALLO, "Punto 2", "la squadra misura il merito, e chiama chi conta di più"),
-                             (-0.5, VERDE, "Punto 3", "le guardie comprano, cercando il meglio per tutti")):
-            r = VGroup(T(a, 28, col, weight="BOLD").move_to([-5.8, y, 0], [-1, 0, 0]), T(b, 26).move_to([-3.9, y, 0], [-1, 0, 0]))
-            assert r.get_right()[0] < 7
-            self.play(FadeIn(r))
-            self.wait(2.2)
-        self.narra("Strade illuminate, nessuna guardia di troppo, spesa fatta. La città può dormire tranquilla.", 1.5)
         self.pulisci()

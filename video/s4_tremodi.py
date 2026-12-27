@@ -36,7 +36,7 @@ class Modi1(Puntata):
         self.citta()
         self.mostra_citta()
         self.narra("Ricordi la città? La guardia costa mezza moneta, ogni propria strada buia una moneta di multa.")
-        self.narra("Nella prima puntata si decideva uno alla volta, guardando che cosa fanno i vicini adesso.")
+        self.narra("Finora si decideva uno alla volta, guardando che cosa fanno i vicini adesso.")
         self.narra("È il modo più semplice, ma non l'unico. La traccia ne nomina altri due: vediamoli.")
         self.narra("Secondo modo: non fidarsi di una notte sola. Ognuno tiene un quaderno sui vicini.")
         self.narra("Ci scrive quante notti hanno avuto la guardia. Se succede spesso, si aspetta che succeda ancora.")
@@ -84,6 +84,7 @@ class Modi1(Puntata):
         self.narra("Ogni vicino è mancato 1 notte su 5. Conta un quinto di multa per ciascuno: 0,2 più 0,2 fa 0,4.")
         self.narra("La multa che si aspetta è 0,4: meno della guardia, che costa 0,5. La manda a casa.")
         self.play(FadeOut(a), run_time=0.2)
+        self.zitto()
         a = self.cerchio("Forno")
         self.quadro("Il quaderno del Forno", *self.pagina(h, 5, "Forno"))
         self.play(Create(a), run_time=0.3)
@@ -91,6 +92,7 @@ class Modi1(Puntata):
         self.narra("Il Forno si fida meno del Mulino, che ha cominciato una notte dopo ed è mancato 2 notti su 5.")
         self.narra("Per lui la multa attesa è 0,2 più 0,4, cioè 0,6: più della guardia. Lui la tiene.")
         self.play(FadeOut(a), run_time=0.2)
+        self.zitto()
         a = self.cerchio("Porto")
         self.quadro("Il quaderno del Porto", *self.pagina(h, 5, "Porto"))
         self.play(Create(a), run_time=0.3)
@@ -148,7 +150,15 @@ class Modi2(Puntata):
         self.quadro()
         self.narra("Finalmente il dado dice sì, e la guardia della Scuola torna a casa.")
         assert any(v > 0 for v in passi[4].values()) and all(v <= 0 for v in passi[6].values())
-        self.narra("Qualche vecchio rimpianto resta ancora in giro. Ma notte dopo notte svanisce.")
+        self.zitto()
+        for k in (4, 5, 6):  # i rimpianti veri, notte per notte, finché sono tutti a zero
+            self.quadro(f"Rimpianti, notte {k}", *self.righe([(n, it(max(passi[k][n], 0)), GIALLO if passi[k][n] > 0 else VERDE) for n in POSTI], y=1.95), subito=k > 4)
+            if k == 4:
+                assert [n for n in POSTI if passi[4][n] > 0] == ["Scuola"] and [passi[j]["Scuola"] for j in (4, 5, 6)] == [1.0, 0.5, 0.0]
+                self.narra("Alla Scuola resta un vecchio rimpianto: quello della notte 0, quando era al buio senza guardia.")
+                self.narra("Ora però stare senza le conviene. Ogni notte che passa, quel rimpianto cala di mezza moneta.")
+            else:
+                self.wait(1.5)
         self.narra("Quando nessuno rimpiange più la propria scelta, la città è ferma. Di nuovo tre guardie!", 0.5)
         self.narra("Qui è andata di lusso: sei notti. Di solito, con il dado, ce ne vogliono molte di più.", 0.5)
 
@@ -188,5 +198,4 @@ class Modi3(Puntata):
             ("seguo il rimpianto", "Regret Matching", "Cambiare in proporzione al rimpianto è il Regret Matching."),
         ])
         self.narra("Tre teste diverse, stesso traguardo: un Pure Nash Equilibrium. Il punto 1 finisce qui.", 1)
-        self.narra("Nella prossima puntata il sindaco torna, e vuole sapere: quali posti contano di più?", 1)
         self.pulisci()

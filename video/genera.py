@@ -15,17 +15,21 @@ from pathlib import Path
 import av
 
 QUI, FUORI = Path(__file__).resolve().parent, Path("D:/Manim")
-EPISODI = {  # nome del video -> (sorgente, scene nell'ordine)
-    "S0_Storia": ("s0_storia.py", ["Storia1", "Storia2", "Storia3"]),
-    "S3_BRD": ("s3_brd.py", ["ParteA", "ParteB", "ParteC"]),
-    "S4_TreModi": ("s4_tremodi.py", ["Modi1", "Modi2", "Modi3"]),
-    "C_Merito": ("c_merito.py", ["Merito1", "Merito2", "Merito3"]),
-    "M_Negozi": ("m_negozi.py", ["Negozi1", "Negozi2", "Negozi3"]),
-}
+EPISODI = {  # nome del video -> scene nell'ordine, come (sorgente, scena); l'ordine è quello di visione
+    nome: [("cornici.py", f"Intro{n}"), *[(sorgente, s) for s in scene], ("cornici.py", f"Fine{n}")]
+    for n, (nome, sorgente, scene) in enumerate([
+        ("S0_Storia", "s0_storia.py", ["Storia1", "Storia2", "Storia3"]),
+        ("S3_BRD", "s3_brd.py", ["ParteA", "ParteB", "ParteC"]),
+        ("S4_TreModi", "s4_tremodi.py", ["Modi1", "Modi2", "Modi3"]),
+        ("C_Merito", "c_merito.py", ["Merito1", "Merito2", "Merito3"]),
+        ("M_Negozi", "m_negozi.py", ["Negozi1", "Negozi2", "Negozi3"]),
+    ], 1)}
+INSIEME = 3  # rendering contemporanei: il PC ha 4 core
 if len(sys.argv) < 2 or sys.argv[1] not in EPISODI:
     sys.exit(f"Uso: genera.py EPISODIO [-b] [scene...], con EPISODIO in {list(EPISODI)}")
 episodio = sys.argv[1]
-sorgente, SCENE = EPISODI[episodio]
+SORGENTE = {s: f for f, s in EPISODI[episodio]}
+SCENE = list(SORGENTE)
 bozza = "-b" in sys.argv
 scelte = [s for s in SCENE if s in sys.argv] or SCENE
 qualita = ["-r", "854,480", "--fps", "10"] if bozza else ["-r", "1920,1080", "--fps", "30"]
@@ -41,10 +45,12 @@ for s in SCENE:
     if s not in scelte:  # si riusa il rendering precedente
         processi.append((s, media, None))
         continue
+    while sum(p is not None and p.poll() is None for _, _, p in processi) >= INSIEME:
+        time.sleep(0.5)
     log = open(FUORI / "tmp" / f"{s}.log", "w", encoding="utf-8")
     processi.append((s, media, subprocess.Popen(
         [sys.executable, "-m", "manim", "render", *qualita, "--progress_bar", "none",
-         "--media_dir", str(media), "-o", s, str(QUI / sorgente), s],
+         "--media_dir", str(media), "-o", s, str(QUI / SORGENTE[s]), s],
         env=ambiente, cwd=FUORI, stdout=log, stderr=subprocess.STDOUT)))
 falliti = [s for s, _, p in processi if p and p.wait() != 0]
 if falliti:
