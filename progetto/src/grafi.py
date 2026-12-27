@@ -12,6 +12,7 @@ from pathlib import Path
 
 import networkx as nx
 
+# Il tipo di un nodo: un numero, una stringa o qualsiasi valore che NetworkX accetta come nome.
 Nodo = Hashable
 
 # ---------------------------------------------------------------------------
@@ -40,6 +41,7 @@ POS_TRACCIA: dict[int, tuple[float, float]] = {
 S_TRACCIA: frozenset[int] = frozenset({0, 2, 3, 4, 6, 7, 10, 11, 13, 16, 18, 19})
 
 
+# Costruisce la rete della figura della traccia (20 nodi, 30 archi) dall'elenco ARCHI_TRACCIA.
 def grafo_traccia() -> nx.Graph:
     """Il grafo regolare delle figure della traccia."""
     G = nx.Graph(nome="traccia")
@@ -51,6 +53,7 @@ def grafo_traccia() -> nx.Graph:
 # Generatori delle classi di grafi chieste dalla traccia
 # ---------------------------------------------------------------------------
 
+# Crea una rete casuale in cui tutti i nodi hanno lo stesso numero d di vicini.
 def grafo_regolare(d: int, n: int, seed: int | None = None) -> nx.Graph:
     """Grafo casuale con n nodi, tutti di grado d (n*d deve essere pari)."""
     G = nx.random_regular_graph(d, n, seed=seed)
@@ -58,6 +61,7 @@ def grafo_regolare(d: int, n: int, seed: int | None = None) -> nx.Graph:
     return G
 
 
+# Crea una rete casuale in cui ogni arco possibile c'è con probabilità p.
 def grafo_erdos_renyi(n: int, p: float, seed: int | None = None) -> nx.Graph:
     """Erdős-Rényi: ogni coppia di nodi è collegata con probabilità p."""
     G = nx.erdos_renyi_graph(n, p, seed=seed)
@@ -65,6 +69,7 @@ def grafo_erdos_renyi(n: int, p: float, seed: int | None = None) -> nx.Graph:
     return G
 
 
+# Crea una rete con pochi nodi molto collegati (hub) e tanti nodi con pochi vicini.
 def grafo_barabasi_albert(n: int, m: int, seed: int | None = None) -> nx.Graph:
     """Barabási-Albert (power law): ogni nodo nuovo si collega a m nodi esistenti."""
     G = nx.barabasi_albert_graph(n, m, seed=seed)
@@ -72,6 +77,7 @@ def grafo_barabasi_albert(n: int, m: int, seed: int | None = None) -> nx.Graph:
     return G
 
 
+# Legge una rete da un file di testo, con un arco per riga.
 def leggi_edgelist(percorso: str | Path) -> nx.Graph:
     """Legge una rete in formato SNAP (un arco per riga, commenti con #).
 
@@ -89,18 +95,21 @@ def leggi_edgelist(percorso: str | Path) -> nx.Graph:
 # Network security set
 # ---------------------------------------------------------------------------
 
+# Elenca gli archi non controllati: quelli con tutti e due gli estremi fuori da S.
 def archi_scoperti(G: nx.Graph, S: Iterable[Nodo]) -> list[tuple[Nodo, Nodo]]:
     """Gli archi che non hanno nessun estremo in S."""
     S = set(S)
     return [(u, v) for u, v in G.edges if u not in S and v not in S]
 
 
+# Dice se S è un network security set, cioè se nessun arco resta scoperto (True/False).
 def is_security_set(G: nx.Graph, S: Iterable[Nodo]) -> bool:
     """Ogni arco ha almeno un estremo in S."""
     S = set(S)
     return all(u in S or v in S for u, v in G.edges)
 
 
+# Elenca i nodi di S che sono di troppo: tutti i loro vicini sono già in S.
 def nodi_superflui(G: nx.Graph, S: Iterable[Nodo]) -> list[Nodo]:
     """I nodi di S che si possono togliere restando un security set.
 
@@ -111,6 +120,7 @@ def nodi_superflui(G: nx.Graph, S: Iterable[Nodo]) -> list[Nodo]:
     return [i for i in S if all(j in S for j in G.neighbors(i))]
 
 
+# Dice se S è un network security set minimale: copre tutto e nessun nodo è di troppo (True/False).
 def is_minimal(G: nx.Graph, S: Iterable[Nodo]) -> bool:
     """S è un security set e nessun suo nodo è superfluo."""
     S = set(S)
@@ -121,6 +131,7 @@ def is_minimal(G: nx.Graph, S: Iterable[Nodo]) -> bool:
 # Disegno
 # ---------------------------------------------------------------------------
 
+# Disegna la rete: in rosso i nodi di S, in bianco gli altri. Non sceglie i nodi, li mostra soltanto.
 def disegna(G: nx.Graph, S: Iterable[Nodo] = (), pos=None, ax=None, titolo=None):
     """Disegna G con i nodi di S in rosso, come nelle figure della traccia.
 
