@@ -1,0 +1,26 @@
+% Stile comune alle slide di studio sul codice: tema delle slide di consegna, blocchi
+% "codice" (righe vere del file) e "prova" (esempi eseguiti davvero), riquadro arancione.
+\def\lingua{italian}
+\def\titolodef{Definizione}
+\def\titoloes{Esempio}
+\def\titoloatt{Attenzione}
+\def\titolotodo{Da fare}
+\input{../slide/stile_comune}
+\input{../slide/tema_slide}
+\graphicspath{{figure/}}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{verdecod}{HTML}{2E6B3A}
+\lstset{language=Python,basicstyle=\ttfamily\scriptsize,keywordstyle=\color{blue!70!black}\bfseries,
+  stringstyle=\color{verdecod},commentstyle=\color{gray},showstringspaces=false,columns=fullflexible,breaklines=true,breakatwhitespace=true,breakindent=12pt,
+  keepspaces=true,aboveskip=2pt,belowskip=2pt,upquote=true}
+\lstnewenvironment{codice}{\lstset{backgroundcolor=\color{blue!5},frame=l,framerule=2pt,rulecolor=\color{blue!50}}}{}
+\lstnewenvironment{prova}{\lstset{backgroundcolor=\color{green!6},frame=l,framerule=2pt,rulecolor=\color{verdecod}}}{}
+\newcommand{\f}[1]{\texttt{\detokenize{#1}}}
+% Riquadro "Perché è necessaria": uno in fondo a ogni slide che spiega un pezzo di codice
+\newcommand{\necessaria}[1]{\par\vspace{1.5mm}\begin{tcolorbox}[enhanced,colback=orange!10,colframe=orange!80!black,
+  boxrule=0pt,leftrule=3pt,arc=1pt,left=5pt,right=5pt,top=2pt,bottom=2pt,before skip=0pt,after skip=0pt]
+  \footnotesize\textbf{\color{orange!60!black}Perché è necessaria}\enspace #1\end{tcolorbox}}
+\newcommand{\etcod}{\par{\scriptsize\color{blue!60!black}\textbf{Il codice}}\par}
+\newcommand{\etprova}{\par{\scriptsize\color{verdecod}\textbf{Proviamolo}}\par}

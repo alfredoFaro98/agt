@@ -1,0 +1,700 @@
+% ============================================================
+%  Slide di studio: progetto/src/strategico.py spiegato funzione per funzione.
+%  Solo per ripassare: non fanno parte della consegna, quindi solo in italiano.
+%  Compilazione: sh compila.sh strategico   (stile in stile_studio.tex)
+%  Blocchi "codice" = righe vere di strategico.py ("..." = righe saltate); blocchi
+%  "prova" = esempi eseguiti davvero: figure_strategico.py li controlla ogni volta.
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\input{stile_studio}
+\newcommand{\mini}[1]{{\small #1}}
+
+\title[strategico.py]{\texttt{strategico.py}, pezzo per pezzo}
+\subtitle{Punto 1 della traccia: le guardie si mettono da sole}
+\author{Alfredo Farò}
+\institute[Unical]{Algorithmic Game Theory -- slide di studio, non da consegnare}
+\date{27 dicembre 2026}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{A che cosa serve questo file}
+\begin{columns}[T]
+\column{0.46\textwidth}
+In \f{grafi.py} controllavamo guardie già messe. Qui le guardie si \textbf{scelgono}, e nessuno comanda: ogni posto della città decide \textbf{da solo} se prendere una guardia, guardando i vicini.
+\begin{panel}{La richiesta della traccia (punto 1)}
+Definire un gioco in cui i nodi sono i giocatori e i Pure Nash Equilibria sono i minimal network security set. Poi trovarne uno.
+\end{panel}
+\mini{\textbf{Pure Nash Equilibrium (PNE)}: una situazione in cui nessuno, da solo, ci guadagna a cambiare idea.}
+\column{0.5\textwidth}
+\centering
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center},
+  b/.style={draw=blue!60,fill=blue!6,rounded corners,minimum width=6.4cm,minimum height=8.5mm}]
+\node[b] (o) {\textbf{1. Gli oggetti}\\\f{Nodo}, \f{Profilo}, \f{C}, \f{ALFA}, \f{Risultato}\\\f{profilo_da_insieme}, \f{insieme_da_profilo}};
+\node[b,below=4mm of o] (g) {\textbf{2. Le regole del gioco}\\\f{payoff_azione}, \f{payoff}, \f{best_response}};
+\node[b,below=4mm of g] (e) {\textbf{3. L'equilibrio}\\\f{is_pure_nash}, \f{potenziale}, \f{tutti_i_pne}};
+\node[b,below=4mm of e] (a) {\textbf{4. I tre algoritmi}\\\f{best_response_dynamics},\\\f{fictitious_play}, \f{regret_matching}};
+\foreach \x/\y in {o/g,g/e,e/a} \draw[-{Stealth}] (\x)--(\y);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Gli oggetti}
+\begin{frame}[fragile]{1. \texttt{Nodo} e \texttt{Profilo}: chi ha scelto che cosa}
+\begin{columns}[T]
+\column{0.54\textwidth}
+Ogni nodo ha due \textbf{azioni}: $1$ = prendo la guardia (entro), $0$ = non la prendo (resto fuori).\\[1mm]
+Un \textbf{profilo} è la fotografia delle scelte di tutti: un dizionario che a ogni nodo associa $0$ o $1$.
+\etcod
+\begin{codice}
+Nodo = Hashable
+Profilo = dict  # nodo -> 0/1
+\end{codice}
+\etprova
+\begin{prova}
+>>> s = {"Mulino": 0, "Piazza": 1, "Ponte": 0}
+>>> s["Piazza"]
+1
+\end{prova}
+\mini{\f{Nodo} è la stessa etichetta di \f{grafi.py}: un nodo può essere un numero, una parola\dots}
+\column{0.42\textwidth}
+\centering
+\includegraphics[width=0.88\linewidth]{strat_profilo.pdf}\\
+{\scriptsize La cittadina d'esempio: negli esempi si chiama \f{citta}.}
+\end{columns}
+\necessaria{In un gioco ogni payoff dipende dalle scelte di \textbf{tutti}: serve un oggetto solo che le contenga. I due nomi sono etichette per chi legge: dicono che cosa si aspetta ogni funzione.}
+\end{frame}
+
+\begin{frame}[fragile]{1. \texttt{C} e \texttt{ALFA}: quanto costa scegliere}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+\item $c$ è il \textbf{prezzo della guardia}: lo paga chi entra
+\item $\alpha$ è la \textbf{multa} per ogni strada lasciata al buio: la paga chi resta fuori, una volta per ogni vicino che è fuori anche lui
+\end{itemize}
+\etcod
+\begin{codice}
+C = 0.5
+ALFA = 1.0
+\end{codice}
+\begin{exbox}[come si legge la figura]
+Con $0$ vicini fuori la multa è $0$: meglio restare fuori. Già con $1$ vicino fuori la multa ($-1$) è peggio della guardia ($-0{,}5$): meglio entrare.
+\end{exbox}
+\column{0.44\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{strat_payoff.pdf}
+\end{columns}
+\necessaria{Senza costi non ci sarebbe scelta. Il prezzo $c$ evita le guardie inutili, la multa $\alpha$ evita le strade al buio: insieme spingono verso un insieme minimale.}
+\end{frame}
+
+\begin{frame}[fragile]{1. \texttt{\_controlla\_parametri}: la guardia costa meno della multa}
+\centering
+\includegraphics[width=0.7\linewidth]{strat_vincolo.pdf}
+\begin{columns}[T]
+\column{0.46\textwidth}
+\etcod
+\begin{codice}
+if not 0 < c < alfa:
+\end{codice}
+\mini{Se la condizione non vale, il programma si ferma con un errore.\\
+A destra: la guardia costa più della multa, quindi due vicini preferiscono restare \textbf{tutti e due fuori}, e la loro strada resta al buio.}
+\column{0.5\textwidth}
+\etprova
+\begin{prova}
+>>> _controlla_parametri(0.5, 1.0)
+>>> _controlla_parametri(1.5, 1.0)
+Traceback (most recent call last):
+ValueError: serve 0 < c < alfa, ricevuti c=1.5, ...
+\end{prova}
+\mini{La prima riga non risponde niente: va tutto bene.}
+\end{columns}
+\necessaria{Se $c$ e $\alpha$ sono sbagliati, gli equilibri non sono più i minimal security set. Meglio un errore subito che un risultato falso.}
+\end{frame}
+
+\begin{frame}[fragile]{1. \texttt{Risultato}: che cosa restituisce un algoritmo}
+\begin{columns}[T]
+\column{0.5\textwidth}
+Una scheda con cinque caselle, uguale per i tre algoritmi.
+\etcod
+\begin{codice}
+@dataclass
+class Risultato:
+    profilo: Profilo
+    storia: list[frozenset]
+    convergito: bool
+    algoritmo: str
+    extra: dict = field(default_factory=dict)
+\end{codice}
+\etprova
+\begin{prova}
+>>> r = best_response_dynamics(citta, seed=6)
+>>> r.convergito
+True
+>>> [len(S) for S in r.storia]
+[0, 4, 3]
+\end{prova}
+\column{0.46\textwidth}
+\footnotesize
+\begin{tabular}{@{}lp{4.2cm}@{}}
+\toprule
+\f{profilo} & le scelte finali di tutti\\
+\f{storia} & le guardie dopo ogni iterazione; \f{storia[0]} è la partenza\\
+\f{convergito} & si è fermato in un PNE?\\
+\f{algoritmo} & il nome, da scrivere nelle tabelle\\
+\f{extra} & dati propri dell'algoritmo: mosse, credenze, rimpianti\\
+\bottomrule
+\end{tabular}\\[2mm]
+\normalsize\mini{\f{@dataclass} dice a Python di scrivere da solo il codice che riempie le caselle.}
+\end{columns}
+\necessaria{Tre algoritmi, una sola forma di risposta: tabelle, figure e app li trattano allo stesso modo. Con \f{storia} si può rivedere ogni passo, come nella figura della traccia.}
+\end{frame}
+
+\begin{frame}[fragile]{1. \texttt{iterazioni} e \texttt{insieme}: due domande alla scheda}
+\begin{columns}[T]
+\column{0.48\textwidth}
+Sono due \textbf{proprietà} di \f{Risultato}: si leggono come caselle, ma si calcolano al momento.
+\etcod
+\begin{codice}
+return len(self.storia) - 1
+\end{codice}
+\mini{\f{iterazioni}: quanti passi ha fatto. Il $-1$ c'è perché \f{storia} contiene anche la partenza.}
+\etcod
+\begin{codice}
+return insieme_da_profilo(self.profilo)
+\end{codice}
+\mini{\f{insieme}: chi ha la guardia alla fine.}
+\column{0.48\textwidth}
+\etprova
+\begin{prova}
+>>> r = best_response_dynamics(citta, seed=6)
+>>> r.iterazioni
+2
+>>> sorted(r.insieme)
+['Forno', 'Piazza', 'Porto']
+\end{prova}
+\vspace{2mm}
+\centering
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center},
+  c/.style={draw=blue!60,fill=blue!6,rounded corners,minimum width=1.6cm,minimum height=9mm}]
+\node[c] (a) {\f{storia[0]}\\0 guardie}; \node[c,right=9mm of a] (b) {\f{storia[1]}\\4 guardie}; \node[c,right=9mm of b,draw=red!60,fill=red!6] (d) {\f{storia[2]}\\3 guardie};
+\draw[-{Stealth}] (a)--node[above]{1}(b); \draw[-{Stealth}] (b)--node[above]{2}(d);
+\node[below=1mm of d] {\f{insieme}};
+\end{tikzpicture}
+\end{columns}
+\necessaria{\f{insieme} è la risposta che cerchiamo, il security set; \f{iterazioni} serve per confrontare la velocità. Calcolarli dalla scheda evita di tenere due copie dello stesso dato.}
+\end{frame}
+
+\begin{frame}[fragile]{1. \texttt{profilo\_da\_insieme} e \texttt{insieme\_da\_profilo}: due traduttori}
+\begin{columns}[T]
+\column{0.58\textwidth}
+La stessa cosa si dice in due modi: ``hanno la guardia Piazza e Porto'' (un \textbf{insieme}) oppure ``Mulino 0, Piazza 1\dots'' (un \textbf{profilo}).
+\etcod
+\begin{codice}
+return {i: int(i in S) for i in G.nodes}
+\end{codice}
+\begin{codice}
+return frozenset(i for i, a in s.items() if a == 1)
+\end{codice}
+\etprova
+\begin{prova}
+>>> s = profilo_da_insieme(citta, {"Piazza"})
+>>> s["Piazza"], s["Mulino"]
+(1, 0)
+>>> insieme_da_profilo(s)
+frozenset({'Piazza'})
+\end{prova}
+\column{0.38\textwidth}
+\centering
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center}]
+\node[draw=red!60,fill=red!6,rounded corners,minimum width=3.4cm,minimum height=9mm] (i) {\textbf{insieme}\\$\{$Piazza$\}$};
+\node[draw=blue!60,fill=blue!6,rounded corners,minimum width=3.4cm,below=17mm of i] (p) {\textbf{profilo}\\Mulino 0, Piazza 1,\\Ponte 0, Forno 0,\\Scuola 0, Porto 0};
+\draw[-{Stealth},thick] ([xshift=-6mm]i.south)--node[left]{\f{profilo_da_}\\\f{insieme}}([xshift=-6mm]p.north);
+\draw[-{Stealth},thick] ([xshift=6mm]p.north)--node[right]{\f{insieme_da_}\\\f{profilo}}([xshift=6mm]i.south);
+\end{tikzpicture}
+\end{columns}
+\necessaria{Il \textbf{gioco} ragiona per profili (chi fa che cosa), i \textbf{controlli} di \f{grafi.py} ragionano per insiemi. Senza i traduttori le due parti del progetto non si parlerebbero.}
+\end{frame}
+
+\begin{frame}[fragile]{1. \texttt{\_profilo\_iniziale}: da dove si parte}
+\begin{columns}[T]
+\column{0.52\textwidth}
+Ogni algoritmo ha bisogno di una situazione di partenza. Questa funzione accetta tre modi di dirla:\\[1mm]
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Che cosa le passo & Che cosa capisce\\
+\midrule
+niente (\f{None}) & tutti fuori, come nella traccia\\
+un insieme di nodi & loro dentro, gli altri fuori\\
+un profilo completo & lo copia\\
+\bottomrule
+\end{tabular}
+\normalsize
+\etcod
+\begin{codice}
+if s0 is None:
+    return {i: 0 for i in G.nodes}
+\end{codice}
+\mini{Il trattino \f{_} davanti al nome vuol dire: ``di servizio, si usa solo dentro questo file''.}
+\column{0.44\textwidth}
+\etprova
+\begin{prova}
+>>> s = _profilo_iniziale(citta, None)
+>>> sum(s.values())
+0
+>>> s = _profilo_iniziale(citta, {"Ponte"})
+>>> sum(s.values())
+1
+>>> _profilo_iniziale(citta, {"Ponte": 1})
+Traceback (most recent call last):
+ValueError: il profilo iniziale deve ...
+\end{prova}
+\mini{L'ultimo è un errore: dice che cosa fa il Ponte, ma non gli altri cinque.}
+\end{columns}
+\necessaria{Un punto di partenza sbagliato darebbe errori strani più avanti. Qui si controlla una volta sola, per tutti e tre gli algoritmi. E il profilo di chi chiama non viene mai modificato.}
+\end{frame}
+
+% ============================================================
+\section{Le regole del gioco}
+\begin{frame}[fragile]{2. \texttt{\_vicini\_a\_zero}: quante strade lascerei al buio?}
+\begin{columns}[T]
+\column{0.54\textwidth}
+Se io resto fuori, la strada verso un vicino è al buio quando \textbf{anche lui} è fuori. Quindi basta contare i vicini che giocano $0$.
+\etcod
+\begin{codice}
+return sum(1 for j in G.neighbors(i) if s[j] == 0)
+\end{codice}
+\etprova
+\begin{prova}
+>>> s = profilo_da_insieme(citta, {"Piazza"})
+>>> _vicini_a_zero(citta, s, "Mulino")
+1
+>>> _vicini_a_zero(citta, s, "Porto")
+2
+\end{prova}
+\mini{Mulino: la Piazza ha la guardia, il Forno no, quindi $1$. Porto: Ponte e Scuola sono fuori tutti e due, quindi $2$.}
+\column{0.42\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth]{strat_profilo.pdf}
+\end{columns}
+\necessaria{È l'unica informazione che serve a un nodo per decidere: ognuno guarda \textbf{solo i propri vicini}, non tutta la città. Da questo numero dipende tutto il payoff.}
+\end{frame}
+
+\begin{frame}[fragile]{2. \texttt{payoff\_azione}: quanto pagherei se facessi così?}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{defbox}[il payoff]
+$u_i = \begin{cases} -c & \text{se entro}\\ -\alpha\cdot(\text{vicini fuori}) & \text{se resto fuori}\end{cases}$
+\end{defbox}
+\etcod
+\begin{codice}
+if a == 1:
+    return -c
+return -alfa * _vicini_a_zero(G, s, i)
+\end{codice}
+\mini{I numeri sono negativi perché sono \textbf{costi}: più vicino a zero vuol dire meglio.}
+\column{0.46\textwidth}
+\etprova
+\begin{prova}
+>>> s = profilo_da_insieme(citta, {"Piazza"})
+>>> payoff_azione(citta, s, "Porto", 1)
+-0.5
+>>> payoff_azione(citta, s, "Porto", 0)
+-2.0
+\end{prova}
+\mini{Il Porto si chiede: ``se entro pago $0{,}5$; se resto fuori lascio al buio due strade e pago $2$''. Meglio entrare.\\[1mm]
+Intanto gli altri restano \textbf{fermi}: si prova a cambiare solo la propria scelta.}
+\end{columns}
+\necessaria{È la regola del gioco, ciò che la traccia chiama \textbf{struttura dei payoff}. Permette di chiedersi ``e se invece\dots?'' senza cambiare il profilo: serve alla best response e al rimpianto.}
+\end{frame}
+
+\begin{frame}[fragile]{2. \texttt{payoff}: quanto sto pagando adesso?}
+\begin{columns}[T]
+\column{0.5\textwidth}
+È la stessa domanda di prima, ma per l'azione che il nodo sta \textbf{già} facendo: \f{s[i]}.
+\etcod
+\begin{codice}
+return payoff_azione(G, s, i, s[i], c, alfa)
+\end{codice}
+\etprova
+\begin{prova}
+>>> s = profilo_da_insieme(citta, {"Piazza"})
+>>> payoff(citta, s, "Piazza")
+-0.5
+>>> payoff(citta, s, "Porto")
+-2.0
+\end{prova}
+\mini{La Piazza paga la guardia. Il Porto è fuori e paga la multa per due strade.}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.9\linewidth]{strat_payoff_citta.pdf}\\
+{\scriptsize In blu il payoff di ogni nodo.}
+\end{columns}
+\necessaria{Gli algoritmi non la chiamano: usano \f{payoff_azione}. La usano i \textbf{test}, per verificare che il payoff e il potenziale cambino della stessa quantità.}
+\end{frame}
+
+\begin{frame}[fragile]{2. \texttt{best\_response}: che cosa mi conviene?}
+\centering
+\includegraphics[width=0.52\linewidth]{strat_best_response.pdf}
+\begin{columns}[T]
+\column{0.5\textwidth}
+Confronta le due possibilità e sceglie la migliore, con gli altri fermi.
+\etcod
+\begin{codice}
+return int(payoff_azione(G, s, i, 1, c, alfa) > payoff_azione(G, s, i, 0, c, alfa))
+\end{codice}
+\mini{\f{int} trasforma vero/falso in $1$/$0$.}
+\column{0.46\textwidth}
+\etprova
+\begin{prova}
+>>> s = profilo_da_insieme(citta, {"Piazza"})
+>>> best_response(citta, s, "Mulino")
+1
+\end{prova}
+\mini{\textbf{La regola in parole}: se almeno un vicino è fuori, entro; se sono tutti dentro, resto fuori. Non c'è mai un pareggio.}
+\end{columns}
+\necessaria{È il modo di ragionare di un giocatore. La Best Response Dynamics la ripete per tutti, e \f{is_pure_nash} la usa per capire se qualcuno vuole ancora cambiare.}
+\end{frame}
+
+% ============================================================
+\section{L'equilibrio}
+\begin{frame}[fragile]{3. \texttt{is\_pure\_nash}: sono tutti contenti?}
+\centering
+\includegraphics[width=0.74\linewidth]{strat_pne.pdf}\\[-1mm]
+{\scriptsize Cerchiato: chi vorrebbe cambiare. A sinistra Mulino e Forno vogliono entrare, al centro vogliono uscire tutti, a destra nessuno.}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{defbox}[Pure Nash Equilibrium]
+Nessun nodo migliora cambiando azione da solo.
+\end{defbox}
+\etcod
+\begin{codice}
+return all(s[i] == best_response(G, s, i, c, alfa) for i in G.nodes)
+\end{codice}
+\column{0.46\textwidth}
+\etprova
+\begin{prova}
+>>> S = {"Piazza", "Forno", "Porto"}
+>>> is_pure_nash(citta, profilo_da_insieme(citta, S))
+True
+\end{prova}
+\mini{Ognuno sta già giocando la sua best response.}
+\end{columns}
+\necessaria{Dice quando ci si può fermare: FP e RM la usano nel criterio d'arresto. I test la usano per controllare il risultato di tutti e tre gli algoritmi.}
+\end{frame}
+
+\begin{frame}{3. Perché gli equilibri sono proprio i minimal security set}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{panel}{Se è un equilibrio, è un minimal set}
+\begin{itemize}
+\item Chi è \textbf{fuori} è contento, quindi ha tutti i vicini dentro. Allora nessuna strada è al buio: è un \textbf{security set}.
+\item Chi è \textbf{dentro} è contento, quindi ha almeno un vicino fuori. Allora la sua guardia serve: è \textbf{minimale}.
+\end{itemize}
+\end{panel}
+\column{0.48\textwidth}
+\begin{panel}{Se è un minimal set, è un equilibrio}
+\begin{itemize}
+\item Chi è \textbf{fuori} ha tutti i vicini dentro, perché le sue strade sono coperte: gli conviene restare fuori.
+\item Chi è \textbf{dentro} non è di troppo, quindi ha un vicino fuori: gli conviene restare dentro.
+\end{itemize}
+\end{panel}
+\end{columns}
+\vspace{2mm}
+\begin{exbox}[la frase da ricordare]
+Le due domande dei controlli di \f{grafi.py} (``copre tutto?'' e ``nessuno è di troppo?'') sono le stesse che si fanno i giocatori: chi sta fuori si fa la prima, chi sta dentro la seconda.
+\end{exbox}
+\mini{Vale con $0<c<\alpha$, su qualsiasi rete. Non è una funzione: è la dimostrazione scritta in cima al file, e i test la confermano provando tutti i profili di 9 grafi piccoli.}
+\end{frame}
+
+\begin{frame}[fragile]{3. \texttt{potenziale}: un punteggio che sale sempre}
+\begin{columns}[T]
+\column{0.5\textwidth}
+Un solo numero per tutta la città:
+\[\Phi = -c\cdot(\text{guardie})-\alpha\cdot(\text{strade al buio})\]
+\etcod
+\begin{codice}
+return -c * guardie - alfa * scoperti
+\end{codice}
+\etprova
+\begin{prova}
+>>> s = profilo_da_insieme(citta, {"Piazza"})
+>>> t = profilo_da_insieme(citta, {"Piazza", "Porto"})
+>>> potenziale(citta, t) - potenziale(citta, s)
+1.5
+>>> payoff(citta, t, "Porto") - payoff(citta, s, "Porto")
+1.5
+\end{prova}
+\mini{Il Porto entra e guadagna $1{,}5$; anche $\Phi$ sale di $1{,}5$. È sempre così: si chiama \textbf{exact potential game}.}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.94\linewidth]{strat_potenziale.pdf}\\
+{\scriptsize Le mosse della BRD (seed 6): $\Phi$ sale ogni volta.}
+\end{columns}
+\necessaria{Spiega perché un equilibrio \textbf{esiste sempre} e perché la BRD \textbf{si ferma}: ogni mossa alza $\Phi$, e $\Phi$ non può salire per sempre. Gli algoritmi non la chiamano: la funzione serve ai test, per verificare la teoria.}
+\end{frame}
+
+\begin{frame}[fragile]{3. \texttt{tutti\_i\_pne}: l'elenco completo, provandole tutte}
+\centering
+\includegraphics[width=0.96\linewidth]{strat_tutti.pdf}
+\begin{columns}[T]
+\column{0.5\textwidth}
+Prova ogni combinazione di $0$ e $1$ e tiene quelle che sono un equilibrio.
+\etcod
+\begin{codice}
+for azioni in product((0, 1), repeat=len(nodi)):
+    s = dict(zip(nodi, azioni))
+    if is_pure_nash(G, s, c, alfa):
+        equilibri.append(insieme_da_profilo(s))
+\end{codice}
+\column{0.46\textwidth}
+\etprova
+\begin{prova}
+>>> sorted(len(S) for S in tutti_i_pne(citta))
+[3, 3, 4, 4, 4]
+\end{prova}
+\mini{Con 6 nodi i profili sono $2^6=64$, con 20 nodi più di un milione. Per questo la funzione si rifiuta oltre i 22 nodi.\\[1mm]
+Gli equilibri sono \textbf{tanti}, e non tutti hanno lo stesso numero di guardie.}
+\end{columns}
+\necessaria{Non serve a trovare la soluzione: la usano solo i test. Su grafi piccoli controlla che gli equilibri siano \textbf{esattamente} i minimal security set, senza fidarsi della dimostrazione.}
+\end{frame}
+
+% ============================================================
+\section{I tre algoritmi}
+\begin{frame}{4. La Best Response Dynamics, mossa per mossa}
+\centering
+\includegraphics[width=0.86\linewidth]{strat_brd.pdf}\\[1mm]
+\mini{I posti si chiamano \textbf{uno alla volta}, in ordine casuale (il nodo di turno è cerchiato). Ognuno guarda la situazione \textbf{di adesso} e fa la sua best response. Nel secondo giro cambia solo un nodo; nel terzo nessuno, quindi ci si ferma. Alla fine: Forno, Piazza e Porto.}
+\end{frame}
+
+\begin{frame}[fragile]{4. \texttt{best\_response\_dynamics}: il codice}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\etcod
+\begin{codice}
+for _ in range(max_iterazioni):
+    if ordine_casuale:
+        rng.shuffle(nodi)
+    cambiato = False
+    for i in nodi:
+        br = best_response(G, s, i, c, alfa)
+        if br != s[i]:
+            s[i] = br
+            cambiato = True
+            mosse += 1
+    if not cambiato:
+        ...
+        convergito = True
+        break
+    storia.append(insieme_da_profilo(s))
+\end{codice}
+\column{0.46\textwidth}
+\mini{\begin{enumerate}
+\item mescola l'ordine dei nodi
+\item ogni nodo, al suo turno, passa alla best response
+\item se in un giro \textbf{nessuno} cambia, è un equilibrio: stop
+\end{enumerate}}
+\etprova
+\begin{prova}
+>>> r = best_response_dynamics(citta, seed=6)
+>>> sorted(r.insieme)
+['Forno', 'Piazza', 'Porto']
+>>> r.extra["mosse"]
+5
+\end{prova}
+\mini{\f{seed} decide l'ordine: con un altro seed può uscire un altro equilibrio. \f{max_iterazioni} è solo una protezione: si ferma sempre prima.}
+\end{columns}
+\necessaria{È il modo più semplice e veloce per trovare un equilibrio: negli esperimenti bastano al massimo 2 giri. Il suo risultato è anche l'insieme di giocatori del punto 3.}
+\end{frame}
+
+\begin{frame}[fragile]{4. \texttt{fictitious\_play}: il quaderno delle abitudini}
+\begin{columns}[T]
+\column{0.5\textwidth}
+Qui i nodi \textbf{ricordano}. Ognuno segna su un quaderno quante volte ogni vicino ha preso la guardia, e si aspetta che continui con la stessa frequenza.
+\etcod
+\begin{codice}
+return alfa * sum(1 - volte_uno[j] / turni for j in G.neighbors(i))
+\end{codice}
+\mini{È \f{perdita_attesa_fuori}: la multa che \textbf{mi aspetto} se resto fuori.}
+\etcod
+\begin{codice}
+if perdita > c:
+    return 1
+if perdita < c:
+    return 0
+\end{codice}
+\mini{È \f{risposta_alle_credenze}: se la multa attesa supera il prezzo della guardia, entro.}
+\column{0.46\textwidth}
+\begin{exbox}[il quaderno del Mulino, dopo 4 turni]
+\centering\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+turno & 1 & 2 & 3 & 4 & frequenza\\
+\midrule
+Piazza & 1 & 1 & 0 & 1 & $\tfrac34$\\[0.5mm]
+Forno & 0 & 1 & 0 & 0 & $\tfrac14$\\
+\bottomrule
+\end{tabular}\\[2mm]
+multa attesa $=\alpha\left[(1-\tfrac34)+(1-\tfrac14)\right]=1$\\[1mm]
+$1 > c = 0{,}5$, quindi il Mulino \textbf{entra}
+\end{exbox}
+\mini{Differenze dalla BRD: conta il \textbf{passato} e non solo adesso, e decidono \textbf{tutti insieme}.}
+\end{columns}
+\necessaria{È uno dei tre algoritmi che la traccia suggerisce di confrontare. Ricordare il passato lo rallenta, ma su Erd\H{o}s--R\'enyi e Barab\'asi--Albert trova insiemi più piccoli della BRD.}
+\end{frame}
+
+\begin{frame}[fragile]{4. \texttt{fictitious\_play}: perché serve l'inerzia}
+\centering
+\includegraphics[width=0.52\linewidth]{strat_inerzia.pdf}\\[-1mm]
+{\scriptsize La rete della traccia. A sinistra i 20 nodi, tutti uguali, entrano ed escono sempre insieme.}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\etcod
+\begin{codice}
+s = {i: (s[i] if rng.random() < inerzia else risposta_alle_credenze(i, s[i]))
+\end{codice}
+\mini{\textbf{Inerzia}: a ogni turno ogni nodo lancia una moneta. Se esce testa ripete la scelta di prima, altrimenti la aggiorna: così non si muovono più tutti insieme.}
+\column{0.46\textwidth}
+\etprova
+\begin{prova}
+>>> r = fictitious_play(citta, seed=2)
+>>> r.convergito, r.iterazioni
+(True, 6)
+>>> sorted(r.insieme)
+['Mulino', 'Piazza', 'Porto']
+\end{prova}
+\mini{Il limite \f{iterazioni} vale 10\,000 turni: negli esperimenti ne sono bastati al massimo 43.}
+\end{columns}
+\necessaria{Il Fictitious Play classico può oscillare per sempre. Con l'inerzia, nei nostri esperimenti, si è fermato in un equilibrio in 80 prove su 80.}
+\end{frame}
+
+\begin{frame}[fragile]{4. \texttt{regret\_matching}: il rimpianto}
+\begin{columns}[T]
+\column{0.52\textwidth}
+Dopo ogni turno ogni nodo si chiede: ``quanto avrei guadagnato a fare \textbf{l'altra cosa}?''. Il \textbf{rimpianto} è la somma di queste differenze.
+\etcod
+\begin{codice}
+rimpianto[i][k] += (payoff_azione(G, s, i, 1 - k, c, alfa)
+                    - payoff_azione(G, s, i, k, c, alfa))
+\end{codice}
+\mini{Più rimpianto ho, più è probabile che cambi:}
+\[\text{probabilità di cambiare}=\frac{\max(\text{rimpianto},0)}{\mu\cdot t}\]
+\mini{$t$ è il turno. $\mu$ è un freno, calcolato da solo: la probabilità non supera mai $\tfrac12$.}
+\column{0.44\textwidth}
+\begin{exbox}[la Piazza al primo turno]
+\small Tutti fuori: la Piazza ha 4 vicini fuori.\\
+Fuori paga $4$, dentro pagherebbe $0{,}5$.\\
+Rimpianto: $-0{,}5-(-4)=3{,}5$.\\
+Con $\mu=9$: cambia con probabilità $\frac{3{,}5}{9}\approx 39\%$.
+\end{exbox}
+\etprova
+\begin{prova}
+>>> r = regret_matching(citta, iterazioni=1, seed=5)
+>>> r.extra["rimpianti"]["Piazza"]
+[3.5, 0.0]
+>>> r.extra["mu"]
+9.0
+\end{prova}
+\end{columns}
+\necessaria{È il terzo algoritmo suggerito dalla traccia. Un nodo non deve sapere che cosa faranno gli altri: gli basta ricordare quanto gli è costata la scelta sbagliata.}
+\end{frame}
+
+\begin{frame}[fragile]{4. \texttt{regret\_matching}: quando il rimpianto finisce}
+\centering
+\includegraphics[width=0.5\linewidth]{strat_rimpianto.pdf}\\[-1mm]
+{\scriptsize La cittadina con seed 5. Quando nessuno ha più rimpianti per ciò che sta facendo, nessuno cambia più.}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\etcod
+\begin{codice}
+return (is_pure_nash(G, s, c, alfa)
+        and all(rimpianto[i][s[i]] <= 0 for i in G.nodes))
+\end{codice}
+\mini{È \f{assorbente}, il criterio d'arresto: è un equilibrio \textbf{e} nessuno ha voglia di cambiare.}
+\column{0.46\textwidth}
+\etprova
+\begin{prova}
+>>> r = regret_matching(citta, seed=5)
+>>> r.convergito, r.iterazioni
+(True, 20)
+>>> sorted(r.insieme)
+['Mulino', 'Piazza', 'Porto']
+\end{prova}
+\mini{Anche \f{fictitious_play} ha la sua versione di \f{assorbente}, con le credenze al posto dei rimpianti.}
+\end{columns}
+\necessaria{Trovarsi in un equilibrio per caso non basta: un vecchio rimpianto potrebbe far uscire un nodo. \f{assorbente} garantisce che lo stato finale non cambierà più.}
+\end{frame}
+
+\begin{frame}{4. I tre algoritmi a confronto}
+\centering
+\includegraphics[width=0.86\linewidth]{strat_confronto.pdf}\\[1mm]
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & Best Response Dynamics & Fictitious Play & Regret Matching\\
+\midrule
+Che cosa guarda & la situazione di adesso & la frequenza passata dei vicini & i propri rimpianti\\
+Chi si muove & uno alla volta & tutti insieme, con inerzia & tutti insieme, a caso\\
+Pregio & velocissima & insiemi più piccoli su ER e BA & come FP, ma sa meno degli altri\\
+Difetto & su ER e BA più guardie & più lento & il più lento\\
+\bottomrule
+\end{tabular}\\[1.5mm]
+\mini{Medie su 20 seed per rete. Tutte le 240 esecuzioni sono finite in un minimal security set.}
+\end{frame}
+
+% ============================================================
+\section{Riassunto}
+\begin{frame}{5. Tutto in una pagina}
+\centering\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Nome & Che cosa fa & Che cosa restituisce\\
+\midrule
+\f{Nodo}, \f{Profilo} & il tipo di un nodo; le scelte di tutti & (etichette)\\
+\f{C}, \f{ALFA} & prezzo della guardia; multa per strada al buio & (0,5 e 1)\\
+\f{Risultato} & la scheda finale, con \f{iterazioni} e \f{insieme} & (un oggetto)\\
+\f{profilo_da_insieme(G, S)} & da insieme a profilo & un profilo\\
+\f{insieme_da_profilo(s)} & da profilo a insieme & un insieme di nodi\\
+\f{_profilo_iniziale(G, s0)} & prepara la partenza & un profilo\\
+\f{_controlla_parametri(c, alfa)} & controlla $0<c<\alpha$ & niente, o un errore\\
+\midrule
+\f{_vicini_a_zero(G, s, i)} & quanti vicini sono fuori? & un numero\\
+\f{payoff_azione(G, s, i, a)} & quanto otterrei facendo $a$? & un numero\\
+\f{payoff(G, s, i)} & quanto ottengo adesso? & un numero\\
+\f{best_response(G, s, i)} & che cosa mi conviene? & $0$ oppure $1$\\
+\midrule
+\f{is_pure_nash(G, s)} & nessuno vuole cambiare? & \f{True} / \f{False}\\
+\f{potenziale(G, s)} & il punteggio $\Phi$ della città & un numero\\
+\f{tutti_i_pne(G)} & tutti gli equilibri, su grafi piccoli & un elenco di insiemi\\
+\midrule
+\f{best_response_dynamics(G)} & uno alla volta, guardando adesso & un \f{Risultato}\\
+\f{fictitious_play(G)} & tutti insieme, guardando il passato & un \f{Risultato}\\
+\f{regret_matching(G)} & tutti insieme, seguendo il rimpianto & un \f{Risultato}\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{5. Se il prof chiede\dots}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{panel}{``Perché $0<c<\alpha$?''}
+\small Se $c\ge\alpha$, con un solo vicino fuori non conviene entrare e una strada può restare al buio. Se $c=0$, uscire non farebbe risparmiare: resterebbero guardie inutili.
+\end{panel}
+\begin{panel}{``Un equilibrio esiste sempre?''}
+\small Sì. È un exact potential game: il profilo con $\Phi$ massimo è un equilibrio.
+\end{panel}
+\column{0.48\textwidth}
+\begin{panel}{``Trovate l'insieme più piccolo?''}
+\small Non sempre, e la traccia non lo chiede: chiede un insieme \textbf{minimale}. Equilibri diversi possono avere numeri diversi di guardie.
+\end{panel}
+\begin{panel}{``Perché il Fictitious Play ha l'inerzia?''}
+\small Perché quello classico, quando tutti si muovono insieme, può oscillare senza fermarsi mai.
+\end{panel}
+\end{columns}
+\vspace{1.5mm}
+\begin{exbox}[in una frase]
+\f{strategico.py} definisce un gioco in cui ogni nodo pensa solo a sé, e i suoi equilibri sono proprio i minimal network security set.
+\end{exbox}
+\end{frame}
+\end{document}

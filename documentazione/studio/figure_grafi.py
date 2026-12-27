@@ -2,80 +2,18 @@
 
     ../../progetto/.venv/Scripts/python figure_grafi.py      (lo lancia compila.sh)
 
-Le figure usano le vere funzioni di progetto/src/grafi.py. Prima si controlla che:
-- il codice nei blocchi \\begin{codice} sia davvero in grafi.py, riga per riga;
-- gli esempi nei blocchi \\begin{prova} diano proprio il risultato scritto (doctest).
+Le figure usano le vere funzioni di progetto/src/grafi.py. Prima si controllano
+codice ed esempi delle slide (vedi comune.py).
 """
-import doctest
-import re
-import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import networkx as nx
 
-QUI = Path(__file__).resolve().parent
-sys.path.insert(0, str(QUI.parents[1] / "progetto"))
-from src import grafi as g  # noqa: E402
-
-ROSSO, VERDE, ARANCIO, BLU, GRIGIO = "#D62728", "#2E8B57", "#E08A00", "#3333B3", "#8A8A8A"
-plt.rcParams.update({"font.size": 11, "axes.titlesize": 12})
-
-# La cittadina dei video: sei posti e sette strade
-POS = {"Mulino": (0, 2), "Piazza": (1.6, 1.1), "Ponte": (3.2, 2), "Forno": (0, 0), "Scuola": (1.8, -0.4), "Porto": (3.4, 0.3)}
-CITTA = nx.Graph([("Mulino", "Piazza"), ("Piazza", "Ponte"), ("Piazza", "Forno"), ("Piazza", "Scuola"),
-                  ("Mulino", "Forno"), ("Ponte", "Porto"), ("Scuola", "Porto")])
-
-
-def controlla():
-    tex = (QUI / "Slide_grafi.tex").read_text(encoding="utf-8")
-    righe = {r.strip() for r in Path(g.__file__).read_text(encoding="utf-8").splitlines()}
-    for blocco in re.findall(r"\\begin\{codice\}\n(.*?)\\end\{codice\}", tex, re.S):
-        for r in blocco.splitlines():
-            assert not r.strip() or r.strip() in righe, f"non è in grafi.py: {r}"
-    rete = Path(tempfile.mkdtemp()) / "rete.txt"
-    rete.write_text("# da  a\n1 2\n2 1\n2 3\n3 3\n3 4\n", encoding="utf-8")
-    prove = re.findall(r"\\begin\{prova\}\n(.*?)\\end\{prova\}", tex, re.S)
-    esegui = doctest.DocTestRunner(optionflags=doctest.NORMALIZE_WHITESPACE)
-    for k, p in enumerate(prove):
-        p = p.replace('"rete.txt"', repr(str(rete)))
-        spazio = {**vars(g), "citta": CITTA.copy(), "nx": nx}
-        esegui.run(doctest.DocTestParser().get_doctest(p, spazio, f"prova {k + 1}", None, 0))
-    assert esegui.failures == 0 and prove
-    print(f"codice uguale a grafi.py, {esegui.tries} esempi eseguiti")
-
-
-def salva(nome):
-    plt.savefig(QUI / "figure" / f"{nome}.pdf", bbox_inches="tight")
-    plt.close("all")
-
-
-def citta(ax, S=(), titolo=None, col="black", evidenzia=(), neutra=False):
-    """La cittadina: rosso = guardia, strade verdi = controllate, arancioni tratteggiate = scoperte."""
-    S = set(S)
-    scoperti = {frozenset(e) for e in g.archi_scoperti(CITTA, S)}
-    for u, v in CITTA.edges:
-        buio = frozenset((u, v)) in scoperti
-        buio = buio and not neutra
-        ax.plot(*zip(POS[u], POS[v]), color=GRIGIO if neutra else ARANCIO if buio else VERDE, lw=3.5 if buio else 2.5, ls=(0, (2, 1.2)) if buio else "-", zorder=1)
-    for n, (x, y) in POS.items():
-        if n in evidenzia:
-            ax.scatter(x, y, s=1050, facecolors="none", edgecolors=ARANCIO, linewidths=3.5, zorder=2)
-        ax.scatter(x, y, s=480, c=ROSSO if n in S else "white", edgecolors="black", linewidths=1.3, zorder=3)
-        ax.text(x, y - 0.42, n, ha="center", va="top", fontsize=11, bbox=dict(fc="white", ec="none", pad=0.6, alpha=0.85), zorder=4)
-    ax.set_xlim(-0.6, 4.0), ax.set_ylim(-1.15, 2.45), ax.set_aspect("equal"), ax.axis("off")
-    if titolo:
-        ax.set_title(titolo, color=col, fontweight="bold")
-
-
-def rete(ax, G, pos, titolo=None, size=170, **k):
-    nx.draw(G, pos, ax=ax, node_size=size, edgecolors="black", linewidths=0.9, **{"node_color": "white", "edge_color": GRIGIO, "width": 1.3, **k})
-    if titolo:
-        ax.set_title(titolo)
+from comune import ARANCIO, BLU, CITTA, GRIGIO, ROSSO, VERDE, citta, controlla, rete, salva
+from src import grafi as g
 
 
 def figure():
@@ -200,5 +138,7 @@ def figure():
 
 
 if __name__ == "__main__":
-    controlla()
+    file = Path(tempfile.mkdtemp()) / "rete.txt"
+    file.write_text("# da  a\n1 2\n2 1\n2 3\n3 3\n3 4\n", encoding="utf-8")
+    controlla("Slide_grafi.tex", g, {'"rete.txt"': repr(str(file))})
     figure()

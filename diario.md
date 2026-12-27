@@ -364,3 +364,9 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Aggiunto su richiesta (27/12):** in fondo alla slide di ogni pezzo il riquadro «Perché è necessaria», con il motivo preso da dove il codice la usa davvero (`leggi_edgelist` non lo è: la usano solo i test).
 - Sono solo per studiare: fuori dallo zip, le slide di consegna non cambiano.
 - [figure_grafi.py](documentazione/studio/figure_grafi.py) disegna le figure con le vere funzioni e, prima di compilare, controlla che il codice mostrato sia in `grafi.py` e che i 18 esempi diano il risultato scritto. Se `grafi.py` cambia, la compilazione si ferma e segnala la riga.
+
+### 34. Slide di studio su strategico.py
+- **Richiesta (27/12):** le stesse slide anche per [strategico.py](progetto/src/strategico.py).
+- **Fatto:** [documentazione/pdf/slide-strategico.pdf](documentazione/pdf/slide-strategico.pdf), 26 slide in italiano con figure, 48 esempi eseguiti davvero e riquadro «Perché è necessaria». La BRD si vede mossa per mossa, il Fictitious Play con e senza inerzia, il Regret Matching con il rimpianto che scende a zero.
+- Nei riquadri è scritto che `payoff`, `potenziale` e `tutti_i_pne` non servono agli algoritmi: le usano solo i test, per verificare la teoria.
+- Parti comuni alle due presentazioni in [stile_studio.tex](documentazione/studio/stile_studio.tex) e [comune.py](documentazione/studio/comune.py); `sh compila.sh` le compila tutte, `sh compila.sh strategico` solo una. Il testo delle slide su `grafi.py` è rimasto identico.
