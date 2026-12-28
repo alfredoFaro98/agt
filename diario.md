@@ -405,3 +405,4 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 ### 42. Slide di consegna: perché l'inerzia nel Fictitious Play
 - **Osservazione dell'utente (28/12):** l'inerzia è una nostra aggiunta, quindi nelle slide finali va spiegata. Prima c'era solo «inerzia 0.5», senza dire che cos'è.
 - **Fatto** nella slide «Tre algoritmi iterativi», in inglese e in italiano: riquadro «Una nostra scelta» con problema, che cos'è (la moneta) ed effetto. Le slide restano 14. Nel report la scelta era già spiegata (§2.3).
+- **Aggiunto su richiesta (28/12):** nella stessa slide il riferimento alla lezione del prof in cui si dice che il FP non garantisce la convergenza (Lesson 4, slide 78), nel riquadro e tra le fonti.
