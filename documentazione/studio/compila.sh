@@ -5,7 +5,7 @@
 export PATH="$LOCALAPPDATA/Programs/MiKTeX/miktex/bin/x64:$PATH"
 cd "$(dirname "$0")" || exit 1
 mkdir -p build figure ../pdf
-[ $# -eq 0 ] && set -- grafi strategico
+[ $# -eq 0 ] && set -- grafi strategico algoritmi
 
 compila() {
   PYTHONUTF8=1 ../../progetto/.venv/Scripts/python "figure_$1.py" || return 1

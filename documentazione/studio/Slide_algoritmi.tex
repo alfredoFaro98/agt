@@ -1,0 +1,282 @@
+% ============================================================
+%  Slide di studio: i tre algoritmi del punto 1 su tre nodi in fila, con tutti i conti.
+%  Solo per ripassare: non fanno parte della consegna, quindi solo in italiano.
+%  Compilazione: sh compila.sh algoritmi   (stile in stile_studio.tex)
+%  Le tabelle algo_*.tex e le figure vengono da partite vere (figure_algoritmi.py).
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\input{stile_studio}
+\newcommand{\dafuori}[1]{\par\vspace{1.5mm}\begin{panel}{Da dire all'esame}\footnotesize #1\end{panel}}
+
+\title[I tre algoritmi]{I tre algoritmi, con tre nodi}
+\subtitle{Best Response Dynamics, Fictitious Play e Regret Matching con i conti fatti a mano}
+\author{Alfredo Farò}
+\institute[Unical]{Algorithmic Game Theory -- slide di studio, non da consegnare}
+\date{28 dicembre 2026}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{1. La rete più semplice possibile}
+\begin{columns}[T]
+\column{0.52\textwidth}
+Tre nodi in fila e due strade. B sta in mezzo.\\[1mm]
+\centering\includegraphics[width=0.8\linewidth]{algo_rete.pdf}\\
+{\scriptsize Bianco = senza guardia. Strada tratteggiata = scoperta.}\\[2mm]
+\raggedright
+Ogni nodo sceglie da solo:
+\begin{itemize}
+\item \textbf{dentro}: prendo la guardia e pago $0{,}5$
+\item \textbf{fuori}: pago $1$ di multa per ogni vicino che è fuori anche lui
+\end{itemize}
+\column{0.45\textwidth}
+\begin{panel}{I conti del nodo B}
+\footnotesize\centering
+\begin{tabular}{@{}cccl@{}}
+\toprule
+Vicini fuori & dentro & fuori & conviene\\
+\midrule
+0 & $-0{,}5$ & $0$ & fuori\\
+1 & $-0{,}5$ & $-1$ & \textbf{dentro}\\
+2 & $-0{,}5$ & $-2$ & \textbf{dentro}\\
+\bottomrule
+\end{tabular}
+\end{panel}
+\begin{panel}{I conti di A e di C}
+\footnotesize Hanno un solo vicino, B.\\
+B è fuori: conviene stare \textbf{dentro}.\\
+B è dentro: conviene stare \textbf{fuori}.
+\end{panel}
+\end{columns}
+\vspace{2mm}
+\begin{exbox}[la regola in una riga]
+\footnotesize Se almeno un vicino è fuori mi conviene entrare; se sono tutti dentro mi conviene restare fuori.
+\end{exbox}
+\end{frame}
+
+\begin{frame}{2. Dove si può arrivare}
+\centering
+\includegraphics[width=0.98\linewidth]{algo_situazioni.pdf}\\
+{\scriptsize Rosso = ha la guardia. Cerchiato = vorrebbe cambiare.}\\[2mm]
+\raggedright\footnotesize
+\begin{tabular}{@{}p{3cm}p{10.8cm}@{}}
+\toprule
+\textbf{Solo B} & Copre le due strade da solo. Nessuno vuole cambiare: \textbf{equilibrio}, con 1 guardia.\\[1mm]
+\textbf{A e C} & Una strada a testa. B ha i vicini tutti dentro e sta bene fuori: \textbf{equilibrio}, con 2 guardie.\\[1mm]
+\textbf{A e B} & Le strade sono coperte, ma la guardia di A è \textbf{di troppo}: A vuole uscire.\\[1mm]
+\textbf{Solo A} & La strada tra B e C è \textbf{scoperta}: B e C vogliono entrare tutti e due.\\
+\bottomrule
+\end{tabular}
+\normalsize\vspace{2mm}
+\begin{exbox}[da notare]
+\footnotesize Gli equilibri sono due e non hanno lo stesso numero di guardie. Tutti e tre gli algoritmi arrivano a uno di questi due; \textbf{quale}, dipende dalla partita.
+\end{exbox}
+\end{frame}
+
+\begin{frame}{3. Tre modi di decidere: prendo l'ombrello?}
+Prima del gioco, un esempio di tutti i giorni. Esco di casa: prendo l'ombrello?
+\vspace{2mm}
+\begin{columns}[T]
+\column{0.32\textwidth}
+\begin{panel}{Best Response Dynamics}
+\footnotesize Guardo dalla finestra.\\[1mm] Piove \textbf{adesso}? Lo prendo. Non piove? Non lo prendo.\\[1mm] Ieri non conta.
+\end{panel}
+\column{0.32\textwidth}
+\begin{panel}{Fictitious Play}
+\footnotesize Guardo il quaderno.\\[1mm] Finora ha piovuto 8 giorni su 10: \textbf{di solito} piove, lo prendo.\\[1mm] Conta tutto il passato.
+\end{panel}
+\column{0.32\textwidth}
+\begin{panel}{Regret Matching}
+\footnotesize Penso a quante volte mi sono \textbf{pentito}.\\[1mm] Mi sono bagnato spesso senza ombrello: è più probabile che oggi cambi abitudine.
+\end{panel}
+\end{columns}
+\vspace{3mm}
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Algoritmo & La domanda che si fa ogni nodo & Chi si muove\\
+\midrule
+BRD & Che cosa fanno i miei vicini \textbf{adesso}? & uno alla volta\\
+Fictitious Play & Che cosa hanno fatto \textbf{di solito}? & tutti insieme\\
+Regret Matching & Quanto mi sono \textbf{pentito} di stare dove sto? & tutti insieme\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{4. Best Response Dynamics: una partita intera}
+\centering
+\includegraphics[width=0.98\linewidth]{algo_film_brd.pdf}\\[1mm]
+\scriptsize\input{figure/algo_brd}\\[1.5mm]
+\raggedright\footnotesize
+\begin{itemize}
+\item \textbf{Giro 1}: A vede B fuori ed entra. B vede \textbf{C ancora fuori} ed entra anche lui. C ha B dentro: resta fuori.
+\item \textbf{Giro 2}: adesso A ha B dentro, quindi la sua guardia è inutile: \textbf{esce subito}.
+\item \textbf{Giro 3}: nessuno cambia, quindi è un equilibrio. Fine.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{5. Stessa rete, altro ordine: un altro equilibrio}
+\centering
+\includegraphics[width=0.86\linewidth]{algo_film_brd2.pdf}\\[1mm]
+\scriptsize\input{figure/algo_brd2}\\[2mm]
+\raggedright\footnotesize
+Questa volta dopo A tocca a \textbf{C}, non a B. C vede B fuori ed entra. Quando tocca a B i suoi vicini sono già tutti dentro: resta fuori. Nel giro 2 nessuno cambia: è finita, con \textbf{2 guardie} invece di 1.
+\dafuori{``Nella BRD la decisione di ogni nodo è automatica. Il caso sta solo nell'\textbf{ordine} dei nodi, e un ordine diverso può portare a un equilibrio diverso, anche con più guardie.''}
+\end{frame}
+
+\begin{frame}{6. Fictitious Play: una partita intera}
+\centering
+\includegraphics[width=0.8\linewidth]{algo_film_fp.pdf}\\[1mm]
+\scriptsize\input{figure/algo_fp}\\[1.5mm]
+\raggedright\footnotesize
+\textbf{Il quaderno}: ``B 2 su 3'' vuol dire che B è stato dentro 2 volte su 3 (la partenza conta come una). \textbf{Multa attesa}: per ogni vicino, la frazione di volte in cui è stato \textbf{fuori}. Con B 2 su 3 è $1-\frac23\approx0{,}33$. \textbf{Moneta}: ``ferma'' = ripeto la mossa di prima.
+\end{frame}
+
+\begin{frame}{7. Fictitious Play: perché A ci mette di più a uscire?}
+Dopo il turno 1 la guardia di A è già inutile, perché B è dentro. Con la BRD A sarebbe uscito al suo turno successivo. Qui invece aspetta, perché \textbf{si fida del quaderno}:\par
+\vspace{2mm}
+\centering\footnotesize
+\begin{tabular}{@{}clll@{}}
+\toprule
+Turno & Che cosa c'è scritto su B & Multa che A si aspetta stando fuori & Che cosa pensa A\\
+\midrule
+1 & dentro 0 volte su 1 & $1-\frac01=1$ & ``B non c'è mai: entro''\\[1mm]
+2 & dentro 1 volta su 2 & $1-\frac12=0{,}5$ & ``metà e metà: non cambio''\\[1mm]
+3 & dentro 2 volte su 3 & $1-\frac23\approx0{,}33$ & ``di solito c'è: posso uscire''\\
+\bottomrule
+\end{tabular}\\[3mm]
+\raggedright\normalsize
+Quando la multa attesa scende sotto $0{,}5$, il prezzo della guardia, ad A conviene uscire.
+\dafuori{``Nel Fictitious Play ogni nodo risponde alla \textbf{frequenza} con cui i vicini sono entrati finora, non a quello che stanno facendo adesso. Per questo reagisce più lentamente della BRD.''}
+\end{frame}
+
+\begin{frame}{8. A che cosa serve la moneta (l'inerzia)}
+Bastano \textbf{due nodi} per vedere il problema: A e B, una strada, tutti e due fuori.\\[1mm]
+\centering
+\includegraphics[width=0.62\linewidth]{algo_moneta.pdf}\\
+\raggedright\footnotesize
+\begin{itemize}
+\item \textbf{Senza moneta}: A e B sono in tutto uguali e hanno lo stesso quaderno. Entrano insieme, dopo un po' escono insieme, poi rientrano insieme\dots\ per sempre. Una sola guardia basterebbe, ma nessuno dei due fa mai una cosa diversa dall'altro.
+\item \textbf{Con la moneta}: a ogni turno ogni nodo, con probabilità $\frac12$, ripete la mossa di prima. Prima o poi uno si muove e l'altro no: i quaderni diventano diversi e la partita si ferma.
+\end{itemize}
+\dafuori{``L'inerzia rompe la simmetria: senza, nodi uguali che si muovono insieme possono oscillare per sempre.''}
+\end{frame}
+
+\begin{frame}{9. Regret Matching: una partita intera}
+\centering
+\includegraphics[width=0.8\linewidth]{algo_film_rm.pdf}\\[1mm]
+\scriptsize\input{figure/algo_rm}\\[1.5mm]
+\raggedright\footnotesize
+\textbf{Rimpianto}: a ogni turno aggiungo quanto avrei guadagnato con l'\textbf{altra} mossa. Positivo = mi pento, negativo = ho fatto bene. Ogni nodo ne ha due, uno per ``dentro'' e uno per ``fuori'': conta quello del posto in cui sta. \textbf{Probabilità}: $\frac{\text{rimpianto}}{5\cdot\text{turno}}$, e $0$ se il rimpianto non è positivo. Il $5$ è $\mu=2(1\cdot2+0{,}5)$, perché il nodo con più vicini, B, ne ha 2.
+\end{frame}
+
+\begin{frame}{10. Regret Matching: il rimpianto di A, passo per passo}
+\centering\footnotesize
+\begin{tabular}{@{}cllll@{}}
+\toprule
+Turno & Situazione & Pago & Con l'altra mossa & Che cosa pensa A\\
+\midrule
+1 & A fuori, B fuori & $1$ & $0{,}5$ & ``ho perso $0{,}5$: mi pento di stare \textbf{fuori}''\\[1mm]
+2 & A dentro, B dentro & $0{,}5$ & $0$ & ``guardia inutile: mi pento di stare \textbf{dentro}''\\[1mm]
+3 & A dentro, B dentro & $0{,}5$ & $0$ & ``ancora! Il rimpianto è salito a $1$''\\
+\bottomrule
+\end{tabular}\\[3mm]
+\raggedright\normalsize
+\begin{itemize}
+\item Pentirsi \textbf{non basta} per cambiare: rende il cambio solo più probabile. Al turno 2 A è pentito, ma resta dentro.
+\item Al turno 3 esce con una probabilità del 7\% appena: in questa partita è andata bene. Di solito ci vogliono più turni.
+\item B invece non si pente mai di stare dentro: senza di lui la strada con C sarebbe scoperta. La sua probabilità è 0.
+\end{itemize}
+\dafuori{``Nel Regret Matching ogni nodo cambia mossa con una probabilità proporzionale al rimpianto accumulato. Se il rimpianto non è positivo, non cambia.''}
+\end{frame}
+
+\begin{frame}{11. La stessa storia, tre motivi diversi}
+\centering
+\includegraphics[width=0.72\linewidth]{algo_stessa_storia.pdf}\\[1mm]
+\raggedright\footnotesize
+In tutte e tre le partite entrano A e B, poi A esce. Cambia il \textbf{perché} A esce:\\[1.5mm]
+\begin{tabular}{@{}lll@{}}
+\toprule
+Algoritmo & Che cosa pensa A quando esce & È sicuro che esca?\\
+\midrule
+BRD & ``B è dentro \textbf{adesso}: la mia guardia non serve'' & sì, al suo turno\\
+Fictitious Play & ``B è stato dentro 2 volte su 3: \textbf{di solito} c'è'' & sì, se la moneta lo lascia libero\\
+Regret Matching & ``Sto pagando per niente da due turni: sono \textbf{pentito}'' & no, è solo una probabilità\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{12. Mille partite a testa sulla stessa rete}
+\centering\footnotesize
+\input{figure/algo_mille}\\[3mm]
+\raggedright\normalsize
+\begin{itemize}
+\item \textbf{Velocità}: la BRD finisce quasi subito, il Regret Matching è il più lento.
+\item \textbf{Guardie}: FP e RM finiscono più spesso nella soluzione con una sola guardia. B ha due vicini fuori, quindi una multa doppia: la sua spinta a entrare è più forte, e chi accumula il passato la sente di più. Nella BRD invece conta solo chi viene chiamato per primo.
+\item \textbf{Tutte} le 3000 partite sono finite in un equilibrio.
+\end{itemize}
+\begin{exbox}[succede anche sulle reti grandi]
+\footnotesize Sulla rete Barab\'asi--Albert con 100 nodi, in media: BRD 50,5 guardie in 2 giri, FP 44,8 in 24 turni, RM 45,5 in 719 turni.
+\end{exbox}
+\end{frame}
+
+\begin{frame}{13. Le differenze in una pagina}
+\centering\footnotesize
+\begin{tabular}{@{}p{3cm}>{\raggedright}p{3.4cm}>{\raggedright}p{3.6cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+ & BRD & Fictitious Play & Regret Matching\\
+\midrule
+Che cosa guarda & i vicini \textbf{adesso} & le \textbf{abitudini} dei vicini & il proprio \textbf{rimpianto}\\[1mm]
+Ha memoria? & no & sì, il quaderno & sì, i rimpianti\\[1mm]
+Chi si muove & uno alla volta & tutti insieme & tutti insieme\\[1mm]
+Dove c'è il caso & nell'ordine dei nodi & nella moneta & nella decisione di cambiare\\[1mm]
+Si ferma quando & un giro senza cambi & equilibrio confermato dal quaderno & equilibrio e nessun rimpianto\\[1mm]
+Arriva all'equilibrio? & sempre, è dimostrato & sì in teoria, ma non si sa in quanti turni & non è garantito, nelle prove sempre\\[1mm]
+Pregio & velocissima & spesso meno guardie & spesso meno guardie\\[1mm]
+Difetto & può usare più guardie & più lento & il più lento\\
+\bottomrule
+\end{tabular}
+\normalsize\vspace{2mm}
+\begin{exbox}[che cosa invece è uguale]
+\footnotesize Il gioco: stessi costi, stessi equilibri. Cambia solo il modo di arrivarci.
+\end{exbox}
+\end{frame}
+
+\begin{frame}{14. Prova tu (risposte nella prossima slide)}
+\begin{enumerate}
+\item \textbf{BRD.} Sono tutti fuori e il primo a essere chiamato è \textbf{B}. Come va a finire?
+\vspace{2.5mm}
+\item \textbf{Fictitious Play.} Nel quaderno di C c'è scritto: ``B dentro 3 volte su 4''. C è dentro e la moneta lo lascia libero. Che cosa fa?
+\vspace{2.5mm}
+\item \textbf{Regret Matching.} Al turno 2 il nodo B è fuori e il suo rimpianto per stare fuori è 3. Con quale probabilità entra?
+\vspace{2.5mm}
+\item \textbf{Chi è?} Un nodo ha la guardia inutile, lo sa, eppure per qualche turno non esce. Quale dei tre algoritmi \textbf{non} può essere?
+\vspace{2.5mm}
+\item \textbf{Vero o falso?} ``Il Regret Matching cerca un equilibrio diverso da quello della BRD, perché i costi sono diversi.''
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{15. Risposte, e come rifare le partite}
+\footnotesize
+\begin{enumerate}
+\item B entra, perché ha due vicini fuori. Poi A e C hanno B dentro e restano fuori. Finisce con \textbf{solo B}.
+\item Multa attesa $1-\frac34=0{,}25$, meno di $0{,}5$: \textbf{esce}.
+\item $\frac{3}{5\cdot2}=0{,}3$, cioè il \textbf{30\%}.
+\item Non può essere la \textbf{BRD}: lì, appena tocca a lui, il nodo esce di sicuro.
+\item \textbf{Falso}: il gioco è lo stesso, con gli stessi costi e gli stessi equilibri. Cambia il modo di decidere.
+\end{enumerate}
+\vspace{1mm}
+{\scriptsize\color{verdecod}\textbf{Le tre partite di queste slide, da rifare in Python (dalla cartella progetto)}}
+\begin{prova}
+>>> import networkx as nx
+>>> from src.strategico import best_response_dynamics, fictitious_play, regret_matching
+>>> G = nx.path_graph(["A", "B", "C"])
+>>> [sorted(S) for S in best_response_dynamics(G, seed=5).storia]
+[[], ['A', 'B'], ['B']]
+>>> [sorted(S) for S in fictitious_play(G, seed=0).storia]
+[[], ['A', 'B'], ['A', 'B'], ['B']]
+>>> [sorted(S) for S in regret_matching(G, seed=200).storia]
+[[], ['A', 'B'], ['A', 'B'], ['B']]
+\end{prova}
+\end{frame}
+\end{document}

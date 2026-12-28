@@ -394,3 +394,8 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 ### 40. Commenti sopra le funzioni di strategico.py
 - **Richiesta (28/12):** usare nel codice la spiegazione in italiano semplice, perché le funzioni erano difficili da capire. Sopra ogni funzione di [strategico.py](progetto/src/strategico.py) c'è ora un commento: che cosa fa («È una funzione che...»), che cosa NON fa e un esempio. Il codice eseguito è identico.
 - Le righe sono passate da 393 a 462: aggiornati i numeri di riga nelle slide di studio e i link in `VIDEO_E_TRACCIA.md`.
+
+### 41. Slide sui tre algoritmi con tre nodi
+- **Richiesta (28/12):** un PDF con esempi di nodi semplici per capire meglio i tre algoritmi e le differenze.
+- **Fatto:** [slide-algoritmi.pdf](documentazione/pdf/slide-algoritmi.pdf), 16 slide. Rete A – B – C, con due soli equilibri ({B} e {A, C}). Con i seed scelti (BRD 5, FP 0, RM 200) i tre algoritmi vivono la stessa storia (entrano A e B, poi A esce), ognuno per un motivo diverso. Ci sono anche l'oscillazione del Fictitious Play su due nodi, 1000 partite a testa e un quiz con le risposte.
+- Le tabelle vengono da partite vere: [figure_algoritmi.py](documentazione/studio/figure_algoritmi.py) controlla che la storia sia uguale a quella delle funzioni di `strategico.py`. Si compila con `sh compila.sh algoritmi`.
