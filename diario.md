@@ -375,3 +375,9 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Richiesta (28/12):** il PDF non era lineare; doveva spiegare il codice, oltre ai concetti, per poterlo imparare.
 - **Fatto:** [slide-strategico.pdf](documentazione/pdf/slide-strategico.pdf) riscritto, 35 slide. Segue il file dall'alto in basso e mostra tutte le 170 righe di codice con il loro numero vero, ognuna con la spiegazione accanto o sotto. Ci sono poi i tre algoritmi in esecuzione con i valori delle variabili, il confronto dello scheletro, un esercizio da completare con le soluzioni e le domande «riga per riga».
 - [figure_strategico.py](documentazione/studio/figure_strategico.py): ora controlla anche che nessuna riga di codice manchi o sia fuori ordine, e ricava le tabelle di esecuzione rifacendo gli algoritmi (stessa storia delle funzioni vere, altrimenti si ferma).
+
+### 36. Guida per avviare il progetto dal Desktop
+- **Richiesta (28/12):** una slide PDF su come far partire il progetto avendo la cartella di consegna sul Desktop.
+- **Fatto:** [slide-avvio.pdf](documentazione/pdf/slide-avvio.pdf), 8 slide, solo per uso personale; sorgente [Slide_avvio.tex](documentazione/studio/Slide_avvio.tex) (istruzioni di compilazione in testa al file).
+- Comandi provati su una copia temporanea della consegna, da zero, con Python 3.13.1: installazione in circa 5 minuti, 254 test passati, esperimenti e app funzionanti.
+- **Da sistemare prima dello zip:** `consegna/` è ferma al 25/12 (va rilanciato `prepara_consegna.sh`); il README dice «Dalla cartella `progetto`», che nella consegna non esiste, e usa `activate`, che Windows può bloccare.

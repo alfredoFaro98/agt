@@ -1,0 +1,247 @@
+% ============================================================
+%  Guida: come far partire il progetto dalla cartella di consegna sul Desktop (Windows).
+%  Solo per uso personale, non fa parte della consegna: quindi solo in italiano.
+%  Blocchi "comando" = da scrivere in PowerShell; blocchi "schermo" = output visto davvero.
+%  Tutti i comandi, i tempi e gli output sono stati provati il 28/12/2026 su una copia
+%  della cartella di consegna, partendo senza .venv (Python 3.13.1).
+%  avvio_app.png = schermata dell'app durante la prova.
+%  Compilazione (due volte), da questa cartella:
+%     pdflatex -output-directory=build Slide_avvio.tex
+%  poi copiare build/Slide_avvio.pdf in ../pdf/slide-avvio.pdf
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\input{stile_studio}
+
+\lstnewenvironment{comando}{\lstset{language={},basicstyle=\ttfamily\small\bfseries,
+  backgroundcolor=\color{blue!5},frame=l,framerule=2pt,rulecolor=\color{blue!50}}}{}
+\lstnewenvironment{schermo}{\lstset{language={},basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{green!6},frame=l,framerule=2pt,rulecolor=\color{verdecod}}}{}
+\newcommand{\scrivi}{\par\vspace{1mm}{\scriptsize\color{blue!60!black}\textbf{Scrivi e premi Invio}}\par}
+\newcommand{\vedi}{\par\vspace{1mm}{\scriptsize\color{verdecod}\textbf{Devi vedere}}\par}
+
+\title[Avvio del progetto]{Far partire il progetto dal Desktop}
+\subtitle{Dalla cartella di consegna all'app aperta, un comando per volta}
+\author{Alfredo Farò}
+\institute[Unical]{Algorithmic Game Theory -- guida personale, non da consegnare}
+\date{28 dicembre 2026}
+
+\begin{document}
+\frame{\titlepage}
+
+% ------------------------------------------------------------
+\begin{frame}[fragile]{1. Apri il terminale nella cartella giusta}
+\begin{columns}[T]
+\column{0.56\textwidth}
+Metti la cartella \f{Alfredo_Faro_AGT_Project} sul Desktop (nel progetto è dentro \f{AGT}, sottocartella \f{consegna}: \textbf{copiala}, non spostarla).\par\vspace{1mm}
+Apri il menu Start, scrivi \textbf{PowerShell} e premi Invio. Poi entra nella cartella:
+\scrivi
+\begin{comando}
+cd "$HOME\Desktop\Alfredo_Faro_AGT_Project"
+\end{comando}
+Controlla di essere nel posto giusto:
+\scrivi
+\begin{comando}
+dir
+\end{comando}
+\vedi
+Nell'elenco ci sono \f{app}, \f{src}, \f{tests}, \f{esperimenti.py} e \f{requirements.txt}.
+\column{0.4\textwidth}
+\begin{panel}{Controlla che ci sia Python}
+\begin{comando}
+py --version
+\end{comando}
+\begin{schermo}
+Python 3.13.1
+\end{schermo}
+Il progetto è stato provato con Python 3.13 e 3.14.
+\end{panel}
+\begin{warnbox}[la cartella]
+Tutti i comandi delle prossime slide si scrivono \textbf{da qui}. Se chiudi il terminale, al prossimo giro si riparte da \f{cd}.
+\end{warnbox}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[fragile]{2. Installa quello che serve (solo la prima volta)}
+Serve \textbf{internet} e circa \textbf{600 MB} liberi. Fallo a casa, non la mattina dell'esame.
+\par\vspace{1.5mm}
+\textbf{a) Crea l'ambiente}: una cartella \f{.venv} con un Python solo per questo progetto.
+\begin{comando}
+py -m venv .venv
+\end{comando}
+Non compare niente: dopo una decina di secondi torna la riga dove si scrive. Per controllare:
+\begin{comando}
+.\.venv\Scripts\python --version
+\end{comando}
+\begin{schermo}
+Python 3.13.1
+\end{schermo}
+\vspace{1.5mm}
+\textbf{b) Installa le librerie} elencate in \f{requirements.txt} (nella prova: quasi 5 minuti).
+\begin{comando}
+.\.venv\Scripts\python -m pip install -r requirements.txt
+\end{comando}
+Compaiono tante righe \f{Downloading}, poi, verso la fine:
+\begin{schermo}
+Successfully installed MarkupSafe-3.0.4 altair-6.4.0 ...
+\end{schermo}
+L'avviso \f{A new release of pip is available} si può ignorare.
+\begin{panel}{Perché tutti i comandi iniziano con \texttt{.\textbackslash.venv\textbackslash Scripts\textbackslash python}}
+Vuol dire «usa il Python di questo progetto», quello che ha le librerie. Così non serve «attivare» l'ambiente, un passo che Windows a volte blocca.
+\end{panel}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[fragile]{3. Avvia l'app}
+\scrivi
+\begin{comando}
+.\.venv\Scripts\python -m streamlit run app/app.py
+\end{comando}
+\begin{columns}[T]
+\column{0.47\textwidth}
+\textbf{Solo la prima volta} chiede una email:
+\begin{schermo}
+Welcome to Streamlit!
+...
+leave this field blank.
+
+Email:
+\end{schermo}
+Non scrivere niente: premi \textbf{Invio}.
+\begin{warnbox}[sembra bloccato?]
+Se il browser non si apre, guarda il terminale: forse sta aspettando questo Invio.
+\end{warnbox}
+\column{0.49\textwidth}
+\textbf{Poi, ogni volta}, dopo pochi secondi:
+\begin{schermo}
+You can now view your Streamlit app in your browser.
+
+Local URL: http://localhost:8501
+Network URL: ...
+\end{schermo}
+Il browser si apre da solo. Se non si apre, scrivi tu l'indirizzo \f{http://localhost:8501}.
+\begin{panel}{Non chiudere il terminale}
+È lui che fa girare l'app: finché la usi deve restare aperto.
+\end{panel}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[fragile]{4. Usa l'app, chiudila, riaprila}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\linewidth]{./avvio_app.png}\\
+{\scriptsize La scheda «Punto 1». A sinistra si sceglie il grafo, in alto la scheda.\\I colori possono essere chiari o scuri, secondo le impostazioni del PC.}
+\column{0.42\textwidth}
+\begin{panel}{Per chiudere}
+Chiudere la scheda del browser \textbf{non basta}. Clicca sul terminale e premi \textbf{Ctrl + C}.
+\begin{schermo}
+Stopping...
+\end{schermo}
+\end{panel}
+\begin{panel}{Per riaprire, le volte dopo}
+Non si reinstalla niente: apri PowerShell e scrivi solo i due comandi qui sotto, uno alla volta.
+\end{panel}
+\end{columns}
+\vspace{2mm}
+\begin{comando}
+cd "$HOME\Desktop\Alfredo_Faro_AGT_Project"
+\end{comando}
+\begin{comando}
+.\.venv\Scripts\python -m streamlit run app/app.py
+\end{comando}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[fragile]{5. Test ed esperimenti}
+Se l'app è aperta, fermala prima con \textbf{Ctrl + C} (oppure apri un secondo terminale e rifai \f{cd}).
+\begin{columns}[T]
+\column{0.47\textwidth}
+\textbf{I test}: controllano che il codice sia giusto.
+\scrivi
+\begin{comando}
+.\.venv\Scripts\python -m pytest
+\end{comando}
+\vedi
+Una fila di puntini (ogni puntino è un test passato), poi:
+\begin{schermo}
+===== 254 passed in 54.09s =====
+\end{schermo}
+Circa un minuto. Se c'è scritto \f{failed}, qualcosa non va.
+\column{0.49\textwidth}
+\textbf{Gli esperimenti}: rifanno tabelle e figure del report.
+\scrivi
+\begin{comando}
+.\.venv\Scripts\python esperimenti.py
+\end{comando}
+\vedi
+Le tabelle dei tre punti, una dopo l'altra. Le prime righe:
+\begin{schermo}
+Grafo della traccia: 20 nodi, 30 archi
+Insieme rosso della figura minimale: True
+BRD sulla traccia: 2 iterazioni, |S| = 13, minimale: True
+\end{schermo}
+Nella prova: 45 secondi.
+\end{columns}
+\begin{panel}{Che cosa cambia nella cartella}
+Gli esperimenti riscrivono i file in \f{results} e \f{figure}. I risultati vengono \textbf{uguali}, perché i seed sono fissati: cambiano solo i tempi di calcolo (colonne \f{ms_medi}, \f{secondi} e \f{secondi_esatto}).
+\end{panel}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[fragile]{6. Se qualcosa non va}
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.35\textwidth}>{\raggedright\arraybackslash}p{0.61\textwidth}@{}}
+\toprule
+\textbf{Che cosa vedi} & \textbf{Che cosa fare}\\
+\midrule
+\f{cd} non trova la cartella & Il Desktop può essere dentro OneDrive. Usa il primo comando qui sotto.\\
+\f{dir} mostra solo un'altra cartella con lo stesso nome & Succede estraendo uno zip. Entra ancora: \f{cd Alfredo_Faro_AGT_Project}\\
+\texttt{.\textbackslash.venv\textbackslash Scripts\textbackslash python} «non riconosciuto» & Sei nella cartella sbagliata (rifai \f{cd}) oppure manca il passo 2.\\
+\f{py} «non riconosciuto» & Python non c'è: installalo da \f{python.org}, poi riapri il terminale.\\
+\f{No module named streamlit} & Hai usato il Python del PC, o il passo 2b non è finito: rifai 2b.\\
+«L'esecuzione di script è disabilitata» & Hai provato ad attivare l'ambiente. Non serve: usa i comandi di questa guida.\\
+\f{Local URL} finisce con \f{8502} & Un'altra app è già aperta. Va bene lo stesso: usa l'indirizzo che leggi lì.\\
+L'ambiente è rotto & Cancellalo con il secondo comando qui sotto e rifai il passo 2.\\
+\bottomrule
+\end{tabular}
+\vspace{1mm}
+\begin{comando}
+cd "$([Environment]::GetFolderPath('Desktop'))\Alfredo_Faro_AGT_Project"
+\end{comando}
+\begin{comando}
+Remove-Item -Recurse -Force .venv
+\end{comando}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[fragile]{Tutto in una pagina}
+\textbf{Sempre, appena apri PowerShell}
+\begin{comando}
+cd "$HOME\Desktop\Alfredo_Faro_AGT_Project"
+\end{comando}
+\vspace{1mm}
+\textbf{Solo la prima volta} (con internet, circa 5 minuti)
+\begin{comando}
+py -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+\end{comando}
+\vspace{1mm}
+\textbf{L'app} (la prima volta, alla domanda sulla email: Invio) \hfill si chiude con \textbf{Ctrl + C}
+\begin{comando}
+.\.venv\Scripts\python -m streamlit run app/app.py
+\end{comando}
+\vspace{1mm}
+\textbf{I test} \hfill alla fine: \f{254 passed}
+\begin{comando}
+.\.venv\Scripts\python -m pytest
+\end{comando}
+\vspace{1mm}
+\textbf{Gli esperimenti} \hfill riscrivono \f{results} e \f{figure}
+\begin{comando}
+.\.venv\Scripts\python esperimenti.py
+\end{comando}
+\end{frame}
+\end{document}
