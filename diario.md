@@ -141,7 +141,7 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
   - **PNE = minimal network security set**. (⇒) In un PNE chi è fuori ha tutti i vicini dentro, quindi ogni arco è coperto; chi è dentro ha un vicino fuori, quindi non è superfluo. (⇐) In un minimal set chi è fuori ha tutti i vicini dentro (best response 0) e chi è dentro non è superfluo, quindi ha un vicino fuori (best response 1);
   - **exact potential game**: `Phi(s) = -c·|S| - alfa·#archi scoperti`. Un PNE esiste sempre (il massimo di Phi) e la BRD termina, perché ogni mossa alza Phi di almeno `min(c, alfa-c)`;
   - con `c >= alfa` la proprietà si rompe: le funzioni rifiutano questi parametri.
-- **I tre algoritmi** (tutti restituiscono un `Risultato` con profilo finale, storia degli insiemi, iterazioni e flag `convergito`):
+- **I tre algoritmi** (tutti restituiscono un `Risultato` con profilo finale, storia degli insiemi, iterazioni e flag `convergenza`):
   - **Best Response Dynamics**: asincrona, ordine dei nodi rimescolato a ogni giro, partenza da tutti fuori come nella figura della traccia. Un'iterazione è un giro completo. Si ferma al primo giro senza cambiamenti (= PNE);
   - **Fictitious Play con inerzia**: ogni nodo risponde alla frequenza con cui i vicini hanno giocato 1 e, con probabilità 0.5, ripete l'azione precedente. **Scelta motivata da una prova:** la versione classica simultanea oscilla (tutti entrano ed escono insieme, 10 convergenze su 70); con l'inerzia (Marden, Arslan e Shamma 2009) le convergenze sono 90 su 90;
   - **Regret Matching** di Hart e Mas-Colell (2000): si cambia azione con probabilità `rimpianto+ / (mu·t)`, con `mu = 2(alfa·grado_max + c)`.
@@ -384,3 +384,6 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 
 ### 37. Slide su strategico.py: perché 0 < c < alfa
 - **Richiesta (28/12):** spiegare bene la condizione nelle slide. Aggiunte due slide (10 e 11, ora sono 37): il conto che fa ogni nodo, e che cosa si rompe con c troppo alto o nullo. La figura mostra tre situazioni stabili, verificate con `payoff_azione`.
+
+### 38. Il campo «convergito» diventa «convergenza»
+- **Richiesta (28/12):** «convergito» non è italiano. Rinominato in `convergenza` in codice, test, app, README, slide di studio, sorgenti dei video e nell'intestazione di `strategico_esecuzioni.csv`. Il funzionamento non cambia.

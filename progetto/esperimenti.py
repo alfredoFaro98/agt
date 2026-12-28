@@ -110,7 +110,7 @@ def confronto_algoritmi_strategici():
                 r = alg(G, seed=seed)
                 righe.append({
                     "grafo": nome_grafo, "algoritmo": nome_alg, "seed": seed,
-                    "convergito": r.convergito,
+                    "convergenza": r.convergenza,
                     "minimale": is_minimal(G, r.insieme),
                     "iterazioni": r.iterazioni,
                     "dimensione": len(r.insieme),
@@ -121,7 +121,7 @@ def confronto_algoritmi_strategici():
     dati.drop(columns="insieme").to_csv(RISULTATI / "strategico_esecuzioni.csv", index=False)
 
     riassunto = (dati.groupby(["grafo", "algoritmo"], sort=False)
-                 .agg(convergenze=("convergito", "sum"),
+                 .agg(convergenze=("convergenza", "sum"),
                       minimali=("minimale", "sum"),
                       iter_media=("iterazioni", "mean"),
                       iter_max=("iterazioni", "max"),

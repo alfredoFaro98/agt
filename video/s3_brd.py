@@ -42,7 +42,7 @@ def registra_brd():
         r = st.best_response_dynamics(G, seed=SEED)
     finally:
         st.best_response = originale
-    assert r.convergito and len(turni) % len(G) == 0
+    assert r.convergenza and len(turni) % len(G) == 0
     return r, turni
 
 

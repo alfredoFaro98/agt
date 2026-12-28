@@ -263,7 +263,7 @@ class Storia2(Racconto):
         self.narra("La guardia torna a casa, e nessuna strada si spegne.")
         self.play(*[FadeOut(x) for x in (a, c, righe, v)], run_time=0.3)
 
-        assert ris.convergito and set(ris.insieme) == self.S and is_minimal(CITTA, self.S)
+        assert ris.convergenza and set(ris.insieme) == self.S and is_minimal(CITTA, self.S)
         self.narra("E adesso? Chiediamo a tutti: «se cambi idea solo tu, spendi meno?»")
         c = self.cartello("Se cambio idea...")
         self.play(FadeIn(c), run_time=0.3)

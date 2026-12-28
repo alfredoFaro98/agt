@@ -43,7 +43,7 @@ def test_app_algoritmi_del_punto_1():
             widget(at.radio, "Partenza").set_value(partenza)
             at.run()
             assert not at.exception, (algoritmo, partenza)
-            assert any(s.value.startswith("Convergito") for s in at.success), (algoritmo, partenza)
+            assert any(s.value.startswith("Convergenza raggiunta") for s in at.success), (algoritmo, partenza)
 
 
 def _widget(lista, etichetta):

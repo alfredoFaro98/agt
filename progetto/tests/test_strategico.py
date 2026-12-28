@@ -106,7 +106,7 @@ GRAFI_ALGORITMI = [
 def test_algoritmo_converge_a_un_minimal_set(algoritmo, G):
     for seed in range(5):
         r = algoritmo(G, seed=seed)
-        assert r.convergito, (algoritmo.__name__, seed)
+        assert r.convergenza, (algoritmo.__name__, seed)
         assert is_pure_nash(G, r.profilo)
         assert is_minimal(G, r.insieme)
         assert r.storia[-1] == r.insieme
@@ -122,7 +122,7 @@ def test_seed_rende_ripetibile(algoritmo):
 def test_partendo_da_un_equilibrio_non_si_muove(algoritmo):
     G = grafo_traccia()
     r = algoritmo(G, s0=S_TRACCIA, seed=0)
-    assert r.convergito
+    assert r.convergenza
     assert r.insieme == S_TRACCIA
     assert r.iterazioni == 0
 
@@ -131,7 +131,7 @@ def test_partendo_da_un_equilibrio_non_si_muove(algoritmo):
 def test_partendo_da_tutti_dentro(algoritmo):
     G = grafo_regolare(3, 20, seed=8)
     r = algoritmo(G, s0=set(G.nodes), seed=0)
-    assert r.convergito and is_minimal(G, r.insieme)
+    assert r.convergenza and is_minimal(G, r.insieme)
 
 
 def test_profilo_iniziale_incompleto_rifiutato():
@@ -157,6 +157,6 @@ def test_brd_come_nella_figura_della_traccia():
     # un vicino fuori.
     for S in r.storia[1:]:
         assert is_security_set(G, S)
-    assert r.convergito and is_minimal(G, r.insieme)
+    assert r.convergenza and is_minimal(G, r.insieme)
     assert r.iterazioni <= 4
     assert insieme_da_profilo(r.profilo) == r.insieme

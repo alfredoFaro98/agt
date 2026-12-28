@@ -44,7 +44,7 @@ class Modi1(Puntata):
         self.narra("E stavolta decidono tutti nello stesso momento, senza aspettare il proprio turno.")
 
         secco = st.fictitious_play(CITTA, seed=1, inerzia=0.0, iterazioni=500)
-        assert not secco.convergito
+        assert not secco.convergenza
         h = secco.storia
         assert all(set(S) == set(CITTA) for S in h[1:5]) and set(h[5]) == {"Piazza"}
         self.vai(h[1])
@@ -63,7 +63,7 @@ class Modi1(Puntata):
 
         ris = st.fictitious_play(CITTA, seed=SEED_FP)
         h = ris.storia
-        assert ris.convergito and ris.iterazioni == 5 and [len(S) for S in h] == [0, 5, 6, 6, 6, 3]
+        assert ris.convergenza and ris.iterazioni == 5 and [len(S) for S in h] == [0, 5, 6, 6, 6, 3]
         for k in range(1, 5):
             self.vai(h[k])
             q = self.conti(h, k + 1)
@@ -112,7 +112,7 @@ class Modi2(Puntata):
     def construct(self):
         ris = st.regret_matching(CITTA, seed=SEED_RM)
         h = ris.storia
-        assert ris.convergito and [len(S) for S in h] == [0, 4, 4, 4, 3, 3, 3]
+        assert ris.convergenza and [len(S) for S in h] == [0, 4, 4, 4, 3, 3, 3]
         # rimpianti ricostruiti notte per notte e confrontati con quelli dell'algoritmo
         D, passi = {n: [0.0, 0.0] for n in CITTA}, []
         for S in h:

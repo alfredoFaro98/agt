@@ -223,8 +223,8 @@ with scheda_1:
     c = st.slider("Costo c di entrare (con α = 1)", 0.05, 0.95, 0.5, step=0.05)
 
     risultato = ALGORITMI[nome_alg](G, s0=s0, seed=int(seed_alg), c=c, alfa=1.0)
-    if risultato.convergito:
-        st.success(f"Convergito in {risultato.iterazioni} iterazioni a un minimal security set "
+    if risultato.convergenza:
+        st.success(f"Convergenza raggiunta in {risultato.iterazioni} iterazioni: trovato un minimal security set "
                    f"di {len(risultato.insieme)} nodi: {sorted(risultato.insieme)}")
     else:
         st.error(f"Nessuna convergenza in {risultato.iterazioni} iterazioni")

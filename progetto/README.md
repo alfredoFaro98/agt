@@ -100,7 +100,7 @@ is_minimal(G, S_TRACCIA)          # True: l'insieme rosso della figura
 from src.strategico import best_response_dynamics, fictitious_play, regret_matching
 
 r = best_response_dynamics(G, seed=0)    # parte da tutti fuori, come la figura
-r.convergito, r.iterazioni, r.insieme    # True, 2, frozenset({...})
+r.convergenza, r.iterazioni, r.insieme    # True, 2, frozenset({...})
 r.storia                                 # insieme dopo ogni iterazione (storia[0] = partenza)
 fictitious_play(G, seed=0, inerzia=0.5)  # stessi campi; anche r.extra["credenze"]
 regret_matching(G, seed=0)               # stessi campi; anche r.extra["rimpianti"]

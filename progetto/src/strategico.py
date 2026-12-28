@@ -43,7 +43,7 @@ I TRE ALGORITMI
 ---------------
 Tutti restituiscono un `Risultato`: il profilo finale, la storia (l'insieme
 dei nodi a 1 dopo ogni iterazione, storia[0] = profilo iniziale), il numero
-di iterazioni e il flag `convergito`. Il flag è True solo quando l'algoritmo
+di iterazioni e il flag `convergenza`. Il flag è True solo quando l'algoritmo
 è entrato in uno stato da cui non può più uscire, e quello stato è un PNE
 (il criterio esatto è spiegato in ogni funzione).
 
@@ -82,13 +82,13 @@ class Risultato:
     profilo     profilo finale (nodo -> 0/1)
     storia      insieme dei nodi che giocano 1 dopo ogni iterazione;
                 storia[0] è il profilo iniziale (come "Iteration 0" nella traccia)
-    convergito  True se l'algoritmo si è fermato in un PNE da cui non esce più
+    convergenza True se l'algoritmo si è fermato in un PNE da cui non esce più
     algoritmo   nome dell'algoritmo, per tabelle e figure
     extra       dati propri dell'algoritmo (credenze finali, rimpianti, ...)
     """
     profilo: Profilo
     storia: list[frozenset]
-    convergito: bool
+    convergenza: bool
     algoritmo: str
     extra: dict = field(default_factory=dict)
 
@@ -233,7 +233,7 @@ def best_response_dynamics(G: nx.Graph, s0=None, seed: int | None = None,
     nodi = list(G.nodes)
     mosse = 0  # numero totale di cambi di azione, utile nei confronti
 
-    convergito = False
+    convergenza = False
     for _ in range(max_iterazioni):
         if ordine_casuale:
             rng.shuffle(nodi)
@@ -248,11 +248,11 @@ def best_response_dynamics(G: nx.Graph, s0=None, seed: int | None = None,
             # Giro a vuoto: è un PNE. Non lo aggiungiamo alla storia, perché
             # è identico all'ultimo profilo (la figura della traccia si ferma
             # a "Iteration 2" per lo stesso motivo).
-            convergito = True
+            convergenza = True
             break
         storia.append(insieme_da_profilo(s))
 
-    return Risultato(s, storia, convergito, "Best Response Dynamics", {"mosse": mosse})
+    return Risultato(s, storia, convergenza, "Best Response Dynamics", {"mosse": mosse})
 
 
 # ---------------------------------------------------------------------------
@@ -319,8 +319,8 @@ def fictitious_play(G: nx.Graph, iterazioni: int = 10_000, seed: int | None = No
                 return False
         return True
 
-    convergito = assorbente()
-    while not convergito and turni <= iterazioni:
+    convergenza = assorbente()
+    while not convergenza and turni <= iterazioni:
         # tutti decidono insieme, guardando le credenze del turno precedente
         s = {i: (s[i] if rng.random() < inerzia else risposta_alle_credenze(i, s[i]))
              for i in G.nodes}
@@ -328,10 +328,10 @@ def fictitious_play(G: nx.Graph, iterazioni: int = 10_000, seed: int | None = No
             volte_uno[i] += s[i]
         turni += 1
         storia.append(insieme_da_profilo(s))
-        convergito = assorbente()
+        convergenza = assorbente()
 
     credenze = {i: volte_uno[i] / turni for i in G.nodes}
-    return Risultato(s, storia, convergito, "Fictitious Play", {"credenze": credenze})
+    return Risultato(s, storia, convergenza, "Fictitious Play", {"credenze": credenze})
 
 
 # ---------------------------------------------------------------------------
@@ -374,7 +374,7 @@ def regret_matching(G: nx.Graph, iterazioni: int = 10_000, seed: int | None = No
         return (is_pure_nash(G, s, c, alfa)
                 and all(rimpianto[i][s[i]] <= 0 for i in G.nodes))
 
-    convergito = False
+    convergenza = False
     for t in range(1, iterazioni + 1):
         # 1) aggiorno i rimpianti con il profilo appena giocato
         for i in G.nodes:
@@ -382,12 +382,12 @@ def regret_matching(G: nx.Graph, iterazioni: int = 10_000, seed: int | None = No
             rimpianto[i][k] += (payoff_azione(G, s, i, 1 - k, c, alfa)
                                 - payoff_azione(G, s, i, k, c, alfa))
         if assorbente():
-            convergito = True
+            convergenza = True
             break
         # 2) ognuno decide se cambiare, in proporzione al rimpianto positivo
         s = {i: (1 - s[i] if rng.random() < max(rimpianto[i][s[i]], 0) / (mu * t) else s[i])
              for i in G.nodes}
         storia.append(insieme_da_profilo(s))
 
-    return Risultato(s, storia, convergito, "Regret Matching",
+    return Risultato(s, storia, convergenza, "Regret Matching",
                      {"rimpianti": rimpianto, "mu": mu})

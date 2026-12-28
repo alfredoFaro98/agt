@@ -204,7 +204,7 @@ class Intro2(Cornice):
 
 class Fine2(Cornice):
     def construct(self):
-        assert RIS.iterazioni == 2 and len(RIS.insieme) == 13 and RIS.convergito and is_minimal(G_TRACCIA, RIS.insieme)
+        assert RIS.iterazioni == 2 and len(RIS.insieme) == 13 and RIS.convergenza and is_minimal(G_TRACCIA, RIS.insieme)
         self.imparato([
             ("Bastano due giri di decisioni", "Da 0 a 15 guardie, poi a 13. Un terzo giro serve solo a controllare che nessuno cambi più."),
             ("È un equilibrio", "Nessuno dei 20 nodi spende meno cambiando idea da solo."),

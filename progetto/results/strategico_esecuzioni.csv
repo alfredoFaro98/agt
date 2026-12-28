@@ -1,4 +1,4 @@
-grafo,algoritmo,seed,convergito,minimale,iterazioni,dimensione,secondi
+grafo,algoritmo,seed,convergenza,minimale,iterazioni,dimensione,secondi
 "Assignment (3-regular, 20 nodes)",BRD,0,True,True,2,13,0.0002445999998599291
 "Assignment (3-regular, 20 nodes)",BRD,1,True,True,2,13,0.00033569999959581764
 "Assignment (3-regular, 20 nodes)",BRD,2,True,True,2,12,0.0001483999994889018

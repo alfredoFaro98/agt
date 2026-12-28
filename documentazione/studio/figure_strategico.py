@@ -134,7 +134,7 @@ def figure():
     f, a = plt.subplots(1, 2, figsize=(9.4, 2.9), sharey=True)
     for ax, inerzia, titolo in ((a[0], 0.0, "senza inerzia: non si ferma"), (a[1], 0.5, "con inerzia: si ferma")):
         r = st.fictitious_play(T, seed=0, inerzia=inerzia, iterazioni=10_000 if inerzia else 24)
-        assert r.convergito == bool(inerzia)
+        assert r.convergenza == bool(inerzia)
         ax.plot([len(S) for S in r.storia], color=VERDE if inerzia else ROSSO, marker="o", ms=4, lw=2)
         ax.set_title(titolo), ax.set_xlabel("turno"), ax.set_xlim(-0.8, 24.8), ax.spines[["top", "right"]].set_visible(False)
     a[0].set_ylabel("guardie (su 20 nodi)")
@@ -149,7 +149,7 @@ def figure():
         D = st.regret_matching(CITTA, iterazioni=t, seed=SEED_RM).extra["rimpianti"]
         for i in CITTA:
             curve[i].append(D[i][int(i in r.storia[t - 1])])
-    assert r.convergito and all(c[-1] <= 0 for c in curve.values())
+    assert r.convergenza and all(c[-1] <= 0 for c in curve.values())
     f, a = plt.subplots(1, 2, figsize=(9.4, 3.0))
     a[0].plot(range(1, n + 1), [sum(max(c[t], 0) for c in curve.values()) for t in range(n)], color=ARANCIO, lw=2.5, marker="o", ms=4)
     a[0].set_title("rimpianto positivo, sommato su tutti"), a[0].set_xlabel("turno")
@@ -250,7 +250,7 @@ def passi():
         s = nuovo
         volte = {i: volte[i] + s[i] for i in CITTA}
         storia.append(st.insieme_da_profilo(s))
-    assert storia == vera.storia and vera.convergito
+    assert storia == vera.storia and vera.convergenza
     tabella("passi_fp", "ccccccccc", [tt("turni"), "volte Piazza", "volte Forno", tt("perdita"), "risposta", "dado",
                                       "che cosa fa", tt("s[Mulino]"), "guardie in città"], righe)
 
