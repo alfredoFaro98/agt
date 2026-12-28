@@ -3,10 +3,14 @@
     ../../progetto/.venv/Scripts/python figure_strategico.py      (lo lancia compila.sh)
 
 Le figure usano le vere funzioni di progetto/src/strategico.py; il confronto finale
-legge progetto/results/strategico_confronto.csv.
+legge progetto/results/strategico_confronto.csv. Le tabelle "in esecuzione" (figure/passi_*.tex)
+rifanno i tre algoritmi annotando le variabili, e controllano di ottenere la stessa storia.
 """
+import ast
 import csv
 import random
+import re
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 
@@ -14,7 +18,7 @@ from comune import ARANCIO, BLU, CITTA, POS, QUI, ROSSO, VERDE, citta, controlla
 from src import strategico as st
 from src.grafi import grafo_traccia
 
-SEED_BRD, SEED_RM = 6, 5
+SEED_BRD, SEED_FP, SEED_RM = 6, 2, 5
 
 
 def mosse_brd():
@@ -51,13 +55,6 @@ def figure():
     figura_payoff(ax, st.C, "c = 0,5 e α = 1")
     salva("strat_payoff")
 
-    # il vincolo 0 < c < alfa
-    f, a = plt.subplots(1, 2, figsize=(9, 3.1))
-    figura_payoff(a[0], 0.5, "c = 0,5: con 1 vicino fuori conviene entrare")
-    figura_payoff(a[1], 1.5, "c = 1,5: con 1 vicino fuori conviene restare fuori")
-    f.tight_layout()
-    salva("strat_vincolo")
-
     # un profilo: ogni nodo con la sua azione
     S = {"Piazza"}
     s = st.profilo_da_insieme(CITTA, S)
@@ -66,14 +63,6 @@ def figure():
     for n, (x, y) in POS.items():
         ax.text(x, y, s[n], ha="center", va="center", fontsize=13, fontweight="bold", color="white" if s[n] else "black", zorder=5)
     salva("strat_profilo")
-
-    # i payoff di tutti in quel profilo
-    f, ax = plt.subplots(figsize=(4.6, 3.7))
-    citta(ax, S)
-    for n, (x, y) in POS.items():
-        ax.text(x, y + 0.27, f"{st.payoff(CITTA, s, n) + 0:.1f}".replace("-", "−").replace(".", ","), ha="center", va="bottom", fontsize=12, fontweight="bold", color=BLU, bbox=dict(fc="white", ec="none", pad=0.8), zorder=5)
-    ax.set_ylim(-1.15, 2.75)
-    salva("strat_payoff_citta")
 
     # best response: i due casi
     f, a = plt.subplots(1, 2, figsize=(8.2, 3.3))
@@ -180,6 +169,103 @@ def figure():
     salva("strat_confronto")
 
 
+def controlla_righe(slide):
+    """Le slide mostrano tutto il codice del file, una volta sola e in ordine, e le
+    spiegazioni (\\riga) parlano solo di righe mostrate nella stessa slide."""
+    sorgente = Path(st.__file__).read_text(encoding="utf-8")
+    docstring = set()
+    for n in ast.walk(ast.parse(sorgente)):
+        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and ast.get_docstring(n):
+            docstring |= set(range(n.body[0].lineno, n.body[0].end_lineno + 1))
+    attese = [k for k, r in enumerate(sorgente.splitlines(), 1)
+              if r.strip() and k not in docstring and not r.startswith("#")]
+    tex = (QUI / slide).read_text(encoding="utf-8")
+    mostrate = []
+    for frame in re.findall(r"\\begin\{frame\}.*?\\end\{frame\}", tex, re.S):
+        qui = [k for a, b in re.findall(r"\\righe\{(\d+)\}\{(\d+)\}", frame) for k in range(int(a), int(b) + 1)]
+        for a, b in re.findall(r"\\riga\{(\d+)(?:-(\d+))?\}", frame):
+            assert int(a) in qui and int(b or a) in qui, f"riga {a}-{b} spiegata ma non mostrata"
+        mostrate += qui
+    assert mostrate == sorted(set(mostrate)), "righe ripetute o fuori ordine"
+    mancano = sorted(set(attese) - set(mostrate))
+    assert not mancano, f"righe di codice mai mostrate: {mancano}"
+    print(f"{slide}: mostrate tutte le {len(attese)} righe di codice")
+
+
+def num(x):
+    return f"{x + 0:.2f}".rstrip("0").rstrip(".").replace("-", "$-$").replace(".", "{,}")
+
+
+def tabella(nome, colonne, intestazione, righe):
+    """Scrive figure/<nome>.tex; una riga None diventa una linea di separazione."""
+    corpo = "\n".join("\\midrule" if r is None else " & ".join(map(str, r)) + r"\\" for r in righe)
+    (QUI / "figure" / f"{nome}.tex").write_text(
+        f"\\begin{{tabular}}{{@{{}}{colonne}@{{}}}}\n\\toprule\n{' & '.join(intestazione)}\\\\\n\\midrule\n"
+        f"{corpo}\n\\bottomrule\n\\end{{tabular}}\n", encoding="utf-8")
+
+
+def tt(x):
+    return r"\f{" + str(x) + "}"
+
+
+def passi():
+    """I tre algoritmi rifatti riga per riga, annotando le variabili."""
+    # BRD: due giri completi (il terzo è a vuoto)
+    film, vera = mosse_brd()
+    righe, mosse, s = [], 0, {i: 0 for i in CITTA}
+    for k, (giro, i, prima, dopo, nuovo) in enumerate(film):
+        if k and film[k - 1][0] != giro:
+            righe.append(None)
+        mosse += prima != dopo
+        righe.append((giro, i, prima, st._vicini_a_zero(CITTA, s, i), num(st.payoff_azione(CITTA, s, i, 1)),
+                      num(st.payoff_azione(CITTA, s, i, 0)), dopo,
+                      r"\textbf{sì}" if prima != dopo else "no", mosse))
+        s = nuovo
+    assert mosse == vera.extra["mosse"] and st.is_pure_nash(CITTA, s)
+    tabella("passi_brd", "clccccccc", ["giro", tt("i"), tt("s[i]"), "vicini a 0", "se entro", "se resto fuori",
+                                       tt("br"), "cambia?", tt("mosse")], righe)
+
+    # Fictitious Play: che cosa vede il Mulino
+    vera, io = st.fictitious_play(CITTA, seed=SEED_FP), "Mulino"
+    rng, s = random.Random(SEED_FP), {i: 0 for i in CITTA}
+    volte, righe, storia = dict(s), [], [frozenset()]
+    for turni in range(1, vera.iterazioni + 1):
+        perdita = {i: sum(1 - volte[j] / turni for j in CITTA[i]) for i in CITTA}
+        dado = {i: rng.random() for i in CITTA}
+        risposta = {i: 1 if perdita[i] > st.C else 0 if perdita[i] < st.C else s[i] for i in CITTA}
+        nuovo = {i: s[i] if dado[i] < 0.5 else risposta[i] for i in CITTA}
+        righe.append((turni, volte["Piazza"], volte["Forno"], num(perdita[io]), risposta[io], num(dado[io]),
+                      "ripete" if dado[io] < 0.5 else "aggiorna", f"{s[io]} $\\to$ {nuovo[io]}", sum(nuovo.values())))
+        s = nuovo
+        volte = {i: volte[i] + s[i] for i in CITTA}
+        storia.append(st.insieme_da_profilo(s))
+    assert storia == vera.storia and vera.convergito
+    tabella("passi_fp", "ccccccccc", [tt("turni"), "volte Piazza", "volte Forno", tt("perdita"), "risposta", "dado",
+                                      "che cosa fa", tt("s[Mulino]"), "guardie in città"], righe)
+
+    # Regret Matching: che cosa vede la Piazza
+    vera, io = st.regret_matching(CITTA, seed=SEED_RM), "Piazza"
+    rng, s, mu = random.Random(SEED_RM), {i: 0 for i in CITTA}, vera.extra["mu"]
+    D, righe, storia = {i: [0.0, 0.0] for i in CITTA}, [], [frozenset()]
+    for t in range(1, vera.iterazioni + 1):
+        diff = {i: st.payoff_azione(CITTA, s, i, 1 - s[i]) - st.payoff_azione(CITTA, s, i, s[i]) for i in CITTA}
+        for i in CITTA:
+            D[i][s[i]] += diff[i]
+        prob = {i: max(D[i][s[i]], 0) / (mu * t) for i in CITTA}
+        dado = {i: rng.random() for i in CITTA}
+        nuovo = {i: 1 - s[i] if dado[i] < prob[i] else s[i] for i in CITTA}
+        if t <= 7:
+            righe.append((t, s[io], num(diff[io]), num(D[io][0]), num(D[io][1]), num(prob[io]), num(dado[io]),
+                          f"{s[io]} $\\to$ {nuovo[io]}", sum(nuovo.values())))
+        s = nuovo
+        storia.append(st.insieme_da_profilo(s))
+    assert storia == vera.storia
+    tabella("passi_rm", "ccccccccc", [tt("t"), tt("k"), "differenza", tt("rimpianto[0]"), tt("rimpianto[1]"),
+                                      "probabilità", "dado", tt("s[Piazza]"), "guardie in città"], righe)
+
+
 if __name__ == "__main__":
     controlla("Slide_strategico.tex", st)
+    controlla_righe("Slide_strategico.tex")
+    passi()
     figure()

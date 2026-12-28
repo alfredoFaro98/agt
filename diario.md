@@ -370,3 +370,8 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Fatto:** [documentazione/pdf/slide-strategico.pdf](documentazione/pdf/slide-strategico.pdf), 26 slide in italiano con figure, 48 esempi eseguiti davvero e riquadro «Perché è necessaria». La BRD si vede mossa per mossa, il Fictitious Play con e senza inerzia, il Regret Matching con il rimpianto che scende a zero.
 - Nei riquadri è scritto che `payoff`, `potenziale` e `tutti_i_pne` non servono agli algoritmi: le usano solo i test, per verificare la teoria.
 - Parti comuni alle due presentazioni in [stile_studio.tex](documentazione/studio/stile_studio.tex) e [comune.py](documentazione/studio/comune.py); `sh compila.sh` le compila tutte, `sh compila.sh strategico` solo una. Il testo delle slide su `grafi.py` è rimasto identico.
+
+### 35. Slide su strategico.py riscritte riga per riga
+- **Richiesta (28/12):** il PDF non era lineare; doveva spiegare il codice, oltre ai concetti, per poterlo imparare.
+- **Fatto:** [slide-strategico.pdf](documentazione/pdf/slide-strategico.pdf) riscritto, 35 slide. Segue il file dall'alto in basso e mostra tutte le 170 righe di codice con il loro numero vero, ognuna con la spiegazione accanto o sotto. Ci sono poi i tre algoritmi in esecuzione con i valori delle variabili, il confronto dello scheletro, un esercizio da completare con le soluzioni e le domande «riga per riga».
+- [figure_strategico.py](documentazione/studio/figure_strategico.py): ora controlla anche che nessuna riga di codice manchi o sia fuori ordine, e ricava le tabelle di esecuzione rifacendo gli algoritmi (stessa storia delle funzioni vere, altrimenti si ferma).
