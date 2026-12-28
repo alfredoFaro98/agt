@@ -109,7 +109,7 @@ def passi_fp():
             vicini = ", ".join(f"{j} {volte[j]} su {t}" for j in FILA[i])
             idea = {"$>$": "stare dentro", "$<$": "stare fuori", "$=$": "pari: non cambio"}[segno]
             righe.append((t, i, vicini, f"{num(perdita[i])} {segno} {num(C)}", idea,
-                          "ferma" if dado < 0.5 else "libera", AZIONE[s[i], nuovo[i]]))
+                          "testa: fermo" if dado < 0.5 else "croce: libero", AZIONE[s[i], nuovo[i]]))
         s = nuovo
         volte = {i: volte[i] + s[i] for i in FILA}
         storia.append(st.insieme_da_profilo(s))

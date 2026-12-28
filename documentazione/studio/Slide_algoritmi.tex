@@ -128,7 +128,7 @@ Questa volta dopo A tocca a \textbf{C}, non a B. C vede B fuori ed entra. Quando
 \includegraphics[width=0.66\linewidth]{algo_film_fp.pdf}\\[1mm]
 \scriptsize\input{figure/algo_fp}\\[1.5mm]
 \raggedright\footnotesize
-\textbf{Il quaderno}: ``B 2 su 3'' vuol dire che B è stato dentro 2 volte su 3 (la partenza conta come una). \textbf{Multa attesa}: per ogni vicino, la frazione di volte in cui è stato \textbf{fuori}. Con B 2 su 3 è $1-\frac23\approx0{,}33$. \textbf{Moneta}: ``ferma'' = ripeto la mossa di prima.
+\textbf{Il quaderno}: ``B 2 su 3'' vuol dire che B è stato dentro 2 volte su 3 (la partenza conta come una). \textbf{Multa attesa}: per ogni vicino, la frazione di volte in cui è stato \textbf{fuori}. Con B 2 su 3 è $1-\frac23\approx0{,}33$. \textbf{Moneta}: ognuno lancia la sua; testa = ripeto la mossa di prima, croce = seguo il quaderno.
 \end{frame}
 
 \begin{frame}{7. Fictitious Play: perché A ci mette di più a uscire?}
@@ -156,7 +156,7 @@ Bastano \textbf{due nodi} per vedere il problema: A e B, una strada, tutti e due
 \raggedright\footnotesize
 \begin{itemize}
 \item \textbf{Senza moneta}: A e B sono in tutto uguali e hanno lo stesso quaderno. Entrano insieme, dopo un po' escono insieme, poi rientrano insieme\dots\ per sempre. Una sola guardia basterebbe, ma nessuno dei due fa mai una cosa diversa dall'altro.
-\item \textbf{Con la moneta}: a ogni turno ogni nodo, con probabilità $\frac12$, ripete la mossa di prima. Prima o poi uno si muove e l'altro no: i quaderni diventano diversi e la partita si ferma.
+\item \textbf{Con la moneta}: a ogni turno ogni nodo lancia la sua. Testa: ripete la mossa di prima; croce: segue il quaderno. Prima o poi uno si muove e l'altro no: i quaderni diventano diversi e la partita si ferma.
 \end{itemize}
 \dafuori{``L'inerzia rompe la simmetria: senza, nodi uguali che si muovono insieme possono oscillare per sempre.''}
 \end{frame}
@@ -199,7 +199,7 @@ In tutte e tre le partite entrano A e B, poi A esce. Cambia il \textbf{perché} 
 Algoritmo & Che cosa pensa A quando esce & È sicuro che esca?\\
 \midrule
 BRD & ``B è dentro \textbf{adesso}: la mia guardia non serve'' & sì, al suo turno\\
-Fictitious Play & ``B è stato dentro 2 volte su 3: \textbf{di solito} c'è'' & sì, se la moneta lo lascia libero\\
+Fictitious Play & ``B è stato dentro 2 volte su 3: \textbf{di solito} c'è'' & sì, se gli esce croce\\
 Regret Matching & ``Sto pagando per niente da due turni: sono \textbf{pentito}'' & no, è solo una probabilità\\
 \bottomrule
 \end{tabular}
@@ -245,7 +245,7 @@ Difetto & può usare più guardie & più lento & il più lento\\
 \begin{enumerate}
 \item \textbf{BRD.} Sono tutti fuori e il primo a essere chiamato è \textbf{B}. Come va a finire?
 \vspace{2.5mm}
-\item \textbf{Fictitious Play.} Nel quaderno di C c'è scritto: ``B dentro 3 volte su 4''. C è dentro e la moneta lo lascia libero. Che cosa fa?
+\item \textbf{Fictitious Play.} Nel quaderno di C c'è scritto: ``B dentro 3 volte su 4''. C è dentro e gli esce croce. Che cosa fa?
 \vspace{2.5mm}
 \item \textbf{Regret Matching.} Al turno 2 il nodo B è fuori e il suo rimpianto per stare fuori è 3. Con quale probabilità entra?
 \vspace{2.5mm}
