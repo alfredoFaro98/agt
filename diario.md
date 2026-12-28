@@ -381,3 +381,6 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Fatto:** [slide-avvio.pdf](documentazione/pdf/slide-avvio.pdf), 8 slide, solo per uso personale; sorgente [Slide_avvio.tex](documentazione/studio/Slide_avvio.tex) (istruzioni di compilazione in testa al file).
 - Comandi provati su una copia temporanea della consegna, da zero, con Python 3.13.1: installazione in circa 5 minuti, 254 test passati, esperimenti e app funzionanti.
 - **Da sistemare prima dello zip:** `consegna/` è ferma al 25/12 (va rilanciato `prepara_consegna.sh`); il README dice «Dalla cartella `progetto`», che nella consegna non esiste, e usa `activate`, che Windows può bloccare.
+
+### 37. Slide su strategico.py: perché 0 < c < alfa
+- **Richiesta (28/12):** spiegare bene la condizione nelle slide. Aggiunte due slide (10 e 11, ora sono 37): il conto che fa ogni nodo, e che cosa si rompe con c troppo alto o nullo. La figura mostra tre situazioni stabili, verificate con `payoff_azione`.

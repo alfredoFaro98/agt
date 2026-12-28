@@ -227,6 +227,57 @@ ValueError: serve 0 < c < alfa, ricevuti c=1.5, ...
 \necessaria{Se $c>\alpha$, con un solo vicino fuori non converrebbe entrare: una strada resterebbe scoperta e i PNE non sarebbero più security set.}
 \end{frame}
 
+\begin{frame}{1. Perché proprio $0<c<\alpha$? Il conto che fa ogni nodo}
+Ci sono due costi, e ogni nodo sceglie il più basso:
+\begin{itemize}
+\item \textbf{$c$, il prezzo della guardia}: lo paga chi entra
+\item \textbf{$\alpha$, la multa}: la paga chi resta fuori, una volta per ogni vicino che è fuori anche lui
+\end{itemize}
+\vspace{1mm}
+\centering\footnotesize
+\begin{tabular}{@{}cccl@{}}
+\toprule
+Vicini fuori & Se entro ($-c$) & Se resto fuori ($-\alpha\cdot$ vicini fuori) & Che cosa conviene\\
+\midrule
+0 & $-0{,}5$ & $0$ & restare fuori\\
+1 & $-0{,}5$ & $-1$ & \textbf{entrare}\\
+2 & $-0{,}5$ & $-2$ & \textbf{entrare}\\
+\bottomrule
+\end{tabular}\\[1mm]
+{\scriptsize Con i valori del codice (righe 70--71): $c=0{,}5$ e $\alpha=1$.}\\[2mm]
+\raggedright\normalsize
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{panel}{$c<\alpha$: tutte le strade coperte}
+\footnotesize Guarda la riga ``1'': basta \textbf{un solo} vicino fuori e conviene entrare. Quindi nessuna strada resta scoperta: è un \textbf{security set}.
+\end{panel}
+\column{0.48\textwidth}
+\begin{panel}{$0<c$: nessuna guardia inutile}
+\footnotesize Guarda la riga ``0'': se i vicini sono tutti dentro, la guardia non serve ma costa, quindi conviene uscire. L'insieme è \textbf{minimale}.
+\end{panel}
+\end{columns}
+\end{frame}
+
+\begin{frame}{1. Che cosa si rompe se $0<c<\alpha$ non vale}
+\centering
+\includegraphics[width=0.7\linewidth]{strat_vincolo.pdf}\\
+{\scriptsize In tutte e tre le situazioni nessun nodo ci guadagna a cambiare da solo. Solo quella al centro è un minimal security set.}
+\begin{columns}[T]
+\column{0.32\textwidth}
+\footnotesize\raggedright \textbf{$c$ troppo alto.} Mulino e Forno sono fuori: la multa è $1$, la guardia costa $1{,}5$. Conviene pagare la multa, e la loro strada resta \textbf{scoperta}.
+\column{0.32\textwidth}
+\footnotesize\raggedright \textbf{$c$ giusto.} Tutte le strade sono coperte e ogni guardia serve: è quello che chiede la traccia.
+\column{0.32\textwidth}
+\footnotesize\raggedright \textbf{$c$ nullo.} La guardia è gratis: uscire non fa risparmiare niente. Restano tutti dentro, con \textbf{guardie inutili}.
+\end{columns}
+\vspace{1.5mm}
+{\footnotesize\textbf{Perché $<$ e non $\le$?} Per evitare i pareggi: con $c=\alpha$ e un solo vicino fuori, entrare e restare fuori costerebbero uguale. Con $<$ ogni nodo ha sempre una sola mossa migliore. I valori $0{,}5$ e $1$ non sono speciali: ogni coppia con $0<c<\alpha$ dà gli stessi equilibri.\par}
+\vspace{1mm}
+\begin{exbox}[da dire all'esame]
+\footnotesize ``$c<\alpha$ fa coprire tutte le strade, $c>0$ toglie le guardie inutili: insieme danno un security set minimale.''
+\end{exbox}
+\end{frame}
+
 % ============================================================
 \section{Il gioco}
 \begin{frame}{2. \texttt{\_vicini\_a\_zero} e \texttt{payoff\_azione}: la regola del gioco}

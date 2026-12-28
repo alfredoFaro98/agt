@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 
 from comune import ARANCIO, BLU, CITTA, POS, QUI, ROSSO, VERDE, citta, controlla, salva
 from src import strategico as st
-from src.grafi import grafo_traccia
+from src.grafi import grafo_traccia, is_minimal
 
 SEED_BRD, SEED_FP, SEED_RM = 6, 2, 5
 
@@ -54,6 +54,17 @@ def figure():
     f, ax = plt.subplots(figsize=(4.6, 3.6))
     figura_payoff(ax, st.C, "c = 0,5 e α = 1")
     salva("strat_payoff")
+
+    # il vincolo 0 < c < alfa: tre situazioni stabili (nessuno guadagna a cambiare da solo)
+    f, a = plt.subplots(1, 3, figsize=(11.4, 3.3))
+    for ax, c, S, titolo, buono in ((a[0], 1.5, {"Piazza", "Porto"}, "c = 1,5 (più di α)", False),
+                                    (a[1], 0.5, {"Piazza", "Forno", "Porto"}, "c = 0,5", True),
+                                    (a[2], 0.0, set(CITTA), "c = 0", False)):
+        s = st.profilo_da_insieme(CITTA, S)
+        assert all(st.payoff_azione(CITTA, s, i, s[i], c) >= st.payoff_azione(CITTA, s, i, 1 - s[i], c) for i in CITTA)
+        assert is_minimal(CITTA, S) == buono
+        citta(ax, S, titolo, VERDE if buono else ROSSO)
+    salva("strat_vincolo")
 
     # un profilo: ogni nodo con la sua azione
     S = {"Piazza"}
