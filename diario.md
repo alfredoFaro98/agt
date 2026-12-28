@@ -387,3 +387,6 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 
 ### 38. Il campo «convergito» diventa «convergenza»
 - **Richiesta (28/12):** «convergito» non è italiano. Rinominato in `convergenza` in codice, test, app, README, slide di studio, sorgenti dei video e nell'intestazione di `strategico_esecuzioni.csv`. Il funzionamento non cambia.
+
+### 39. Quali PDF del prof servono per il progetto
+- **Richiesta (28/12):** tabella in fondo a [VIDEO_E_TRACCIA.md](VIDEO_E_TRACCIA.md) con le lezioni e i laboratori necessari (Lesson 3, 4, 5, 6, 8, Lab 03 e 08), le pagine e il punto del progetto in cui servono. Le pagine vengono da una ricerca dei concetti nel testo dei PDF.

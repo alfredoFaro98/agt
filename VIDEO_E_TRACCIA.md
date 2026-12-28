@@ -36,3 +36,17 @@ Le sigle (S1, C1, M1...) sono quelle di [STATO_COMPITI.md](STATO_COMPITI.md). I 
 | [tests/](progetto/tests/) (5 file) | 254 test | 739 | 466 |
 | `__init__.py` | file di servizio | 1 | 0 |
 | **Totale** | | **2.897** | **1.738** |
+
+## Quali PDF del prof servono per il progetto
+
+Le lezioni e i laboratori in cui il prof spiega i concetti usati nel codice. Le pagine sono quelle del file PDF. I PDF del prof stanno solo sul PC (`lessons/` e `labs/` non sono nel repository), quindi i link funzionano solo lì.
+
+| PDF del prof | Pagine | Che cosa spiega | Dove si usa |
+|---|---|---|---|
+| [Lesson 3, Non Cooperative Game Theory](lessons/Lesson_3_Non_Cooperative_Game_Theory.pdf) | 19-27 | best response, Pure Nash Equilibrium | **Punto 1** (video 1 e 2) |
+| [Lab 03, Non Cooperative Game Theory](labs/03-non-cooperativi/Lab03-Non_Cooperative_Game_Theory.pdf) | 22-25 | potential game, Best Response Dynamics, un gioco in cui i nodi di un grafo sono i giocatori | **Punto 1** (video 2) |
+| [Lesson 4, Non Cooperative Game Theory II](lessons/Lesson_4_Non_Cooperative_Game_Theory_II.pdf) | 73-84 | Fictitious Play e Regret Matching | **Punto 1** (video 3) |
+| [Lesson 5, Coalitional Game Theory I](lessons/Lesson_5_Coalitional_Game_Theory_I.pdf) | 11-17 e 81-97 | characteristic function, Shapley value, additività | **Punto 2** (video 4) |
+| [Lesson 6, Coalitional Game Theory II](lessons/Lesson_6_Coalitional_Game_Theory_II.pdf) | 24-34 e 78-86 | giochi su grafo con lo Shapley value in formula chiusa, Monte Carlo | **Punto 2** (video 4) |
+| [Lesson 8, Matching Theory](lessons/Lesson_8_Matching_Theory.pdf) | 11-13 e 70-87 | assegnare oggetti con capacità, massimizzare una funzione globale, min-cost flow | **Punto 3** (video 5) |
+| [Lab 08, Matching](labs/08-matching/Lab08-Matching.pdf) | 16-21 | impostare il min-cost flow in NetworkX | **Punto 3** (video 5) |
