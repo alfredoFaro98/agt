@@ -401,3 +401,7 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - Le tabelle vengono da partite vere: [figure_algoritmi.py](documentazione/studio/figure_algoritmi.py) controlla che la storia sia uguale a quella delle funzioni di `strategico.py`. Si compila con `sh compila.sh algoritmi`.
 - **Aggiunto su richiesta (28/12):** nelle tabelle delle partite, sotto ogni giro o turno, la riga «Ci si ferma?» con la risposta e il perché, calcolata dalla partita (tutti e tre gli algoritmi; anche nella tabella della BRD di `slide-strategico.pdf`).
 - **Corretto (28/12):** la moneta del Fictitious Play era indicata con «ferma/libera», ambiguo. Ora è testa (resto fermo) o croce (seguo il quaderno), come nel video 3.
+
+### 42. Slide di consegna: perché l'inerzia nel Fictitious Play
+- **Osservazione dell'utente (28/12):** l'inerzia è una nostra aggiunta, quindi nelle slide finali va spiegata. Prima c'era solo «inerzia 0.5», senza dire che cos'è.
+- **Fatto** nella slide «Tre algoritmi iterativi», in inglese e in italiano: riquadro «Una nostra scelta» con problema, che cos'è (la moneta) ed effetto. Le slide restano 14. Nel report la scelta era già spiegata (§2.3).

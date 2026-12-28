@@ -136,8 +136,7 @@ One iteration = one pass over the nodes in random order; each node switches to i
 \begin{panel}{Fictitious Play}
 $q_j$ = empirical frequency of $s_j=1$.
 Join iff $\alpha\sum_{j\in\N(i)}(1-q_j)>c$.\\[1mm]
-With \textbf{inertia} 0.5: plain simultaneous FP oscillates
-(all nodes join and leave together; 10/70 runs converged in our trials).
+All nodes move at the same time, with \textbf{inertia} (see below).
 \end{panel}
 \column{0.32\textwidth}
 \begin{panel}{Regret Matching}
@@ -145,11 +144,22 @@ Hart \& Mas-Colell (2000): switch with probability
 $\max(D_i,0)/(\mu t)$, with $D_i$ the cumulative regret and $\mu=2(\alpha\,d_{\max}+c)$.
 \end{panel}
 \end{columns}
-\vspace{2mm}
-\begin{exbox}[exact stopping rule]
+\vspace{0.5mm}
+\begin{columns}[T]
+\column{0.59\textwidth}
+\begin{panel}{Our design choice: why inertia in FP?}
+\footnotesize
+\textbf{Problem.} In plain FP, nodes with the same history make the same move: they join and leave together, possibly forever (only 10/70 trial runs converged).\\[0.8mm]
+\textbf{Inertia.} At each round every node tosses a coin: with probability $\frac12$ it repeats its previous action, otherwise it best responds to its beliefs.\\[0.8mm]
+\textbf{Effect.} The symmetry breaks: convergence to a \PNE{} with probability 1 in potential games, and in 80/80 of our runs.
+\end{panel}
+\column{0.37\textwidth}
+\begin{panel}{Exact stopping rule}
+\footnotesize
 FP and RM stop only in a \PNE{} they can no longer leave: every node strictly prefers its action given its beliefs (FP),
 or no node has positive regret (RM).
-\end{exbox}
+\end{panel}
+\end{columns}
 \source{Inertia: Marden, Arslan, Shamma (2009), \textit{Joint strategy fictitious play with inertia for potential games}.}
 \end{frame}
 
