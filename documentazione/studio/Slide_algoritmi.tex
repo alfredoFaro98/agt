@@ -105,28 +105,27 @@ Regret Matching & Quanto mi sono \textbf{pentito} di stare dove sto? & tutti ins
 
 \begin{frame}{4. Best Response Dynamics: una partita intera}
 \centering
-\includegraphics[width=0.98\linewidth]{algo_film_brd.pdf}\\[1mm]
+\includegraphics[width=0.74\linewidth]{algo_film_brd.pdf}\\
 \scriptsize\input{figure/algo_brd}\\[1.5mm]
 \raggedright\footnotesize
 \begin{itemize}
-\item \textbf{Giro 1}: A vede B fuori ed entra. B vede \textbf{C ancora fuori} ed entra anche lui. C ha B dentro: resta fuori.
-\item \textbf{Giro 2}: adesso A ha B dentro, quindi la sua guardia è inutile: \textbf{esce subito}.
-\item \textbf{Giro 3}: nessuno cambia, quindi è un equilibrio. Fine.
+\item \textbf{Giro 1}: B entra perché \textbf{C è ancora fuori}. \textbf{Giro 2}: A ha B dentro, la sua guardia è inutile: \textbf{esce subito}.
+\item \textbf{Perché serve il giro 3?} Dopo il giro 2 l'equilibrio c'è già, ma A ha appena cambiato: bisogna ricontrollare che agli altri vada ancora bene. Se non cambia nessuno, sono tutti contenti.
 \end{itemize}
 \end{frame}
 
 \begin{frame}{5. Stessa rete, altro ordine: un altro equilibrio}
 \centering
-\includegraphics[width=0.86\linewidth]{algo_film_brd2.pdf}\\[1mm]
+\includegraphics[width=0.62\linewidth]{algo_film_brd2.pdf}\\[1mm]
 \scriptsize\input{figure/algo_brd2}\\[2mm]
 \raggedright\footnotesize
-Questa volta dopo A tocca a \textbf{C}, non a B. C vede B fuori ed entra. Quando tocca a B i suoi vicini sono già tutti dentro: resta fuori. Nel giro 2 nessuno cambia: è finita, con \textbf{2 guardie} invece di 1.
+Questa volta dopo A tocca a \textbf{C}, non a B. C vede B fuori ed entra. Quando tocca a B i suoi vicini sono già tutti dentro: resta fuori. Si finisce con \textbf{2 guardie} invece di 1.
 \dafuori{``Nella BRD la decisione di ogni nodo è automatica. Il caso sta solo nell'\textbf{ordine} dei nodi, e un ordine diverso può portare a un equilibrio diverso, anche con più guardie.''}
 \end{frame}
 
 \begin{frame}{6. Fictitious Play: una partita intera}
 \centering
-\includegraphics[width=0.8\linewidth]{algo_film_fp.pdf}\\[1mm]
+\includegraphics[width=0.66\linewidth]{algo_film_fp.pdf}\\[1mm]
 \scriptsize\input{figure/algo_fp}\\[1.5mm]
 \raggedright\footnotesize
 \textbf{Il quaderno}: ``B 2 su 3'' vuol dire che B è stato dentro 2 volte su 3 (la partenza conta come una). \textbf{Multa attesa}: per ogni vicino, la frazione di volte in cui è stato \textbf{fuori}. Con B 2 su 3 è $1-\frac23\approx0{,}33$. \textbf{Moneta}: ``ferma'' = ripeto la mossa di prima.
@@ -164,7 +163,7 @@ Bastano \textbf{due nodi} per vedere il problema: A e B, una strada, tutti e due
 
 \begin{frame}{9. Regret Matching: una partita intera}
 \centering
-\includegraphics[width=0.8\linewidth]{algo_film_rm.pdf}\\[1mm]
+\includegraphics[width=0.62\linewidth]{algo_film_rm.pdf}\\[1mm]
 \scriptsize\input{figure/algo_rm}\\[1.5mm]
 \raggedright\footnotesize
 \textbf{Rimpianto}: a ogni turno aggiungo quanto avrei guadagnato con l'\textbf{altra} mossa. Positivo = mi pento, negativo = ho fatto bene. Ogni nodo ne ha due, uno per ``dentro'' e uno per ``fuori'': conta quello del posto in cui sta. \textbf{Probabilità}: $\frac{\text{rimpianto}}{5\cdot\text{turno}}$, e $0$ se il rimpianto non è positivo. Il $5$ è $\mu=2(1\cdot2+0{,}5)$, perché il nodo con più vicini, B, ne ha 2.

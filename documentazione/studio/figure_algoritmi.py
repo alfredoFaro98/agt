@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import networkx as nx
 
 from comune import ARANCIO, BLU, ROSSO, VERDE, controlla, salva
-from figure_strategico import num, tabella
+from figure_strategico import elenco, ferma, ferma_brd, num, tabella
 from src import strategico as st
 from src.grafi import is_minimal
 
@@ -63,14 +63,25 @@ def mosse_brd(seed):
 AZIONE = {(0, 1): r"\textbf{entra}", (1, 0): r"\textbf{esce}", (0, 0): "resta fuori", (1, 1): "resta dentro"}
 
 
+def ferma_insieme(s, resta, motivo):
+    """FP e RM: ci si ferma se è un equilibrio e se il passato conferma ogni nodo (`resta`)."""
+    vuole = [i for i in FILA if st.best_response(FILA, s, i) != s[i]]
+    if vuole:
+        return ferma(False, f"non è un equilibrio, al nodo {elenco(vuole)} converrebbe {'uscire' if s[vuole[0]] else 'entrare'}")
+    if not all(resta.values()):
+        return ferma(False, f"è un equilibrio, ma il passato può ancora far cambiare {elenco(i for i in FILA if not resta[i])}")
+    return ferma(True, "è un equilibrio e, " + motivo)
+
+
 def passi_brd():
     for nome, seed in (("algo_brd", SEED_BRD), ("algo_brd2", SEED_BRD2)):
         mosse, _ = mosse_brd(seed)
         righe = []
         for k, (giro, i, fuori, prima, dopo, S) in enumerate(mosse):
             if k and mosse[k - 1][0] != giro:
-                righe.append(None)
+                righe += [ferma_brd([m[1] for m in mosse if m[0] == giro - 1 and m[3] != m[4]]), None]
             righe.append((giro, i, fuori, num(-st.C), num(-st.ALFA * fuori), AZIONE[prima, dopo], ", ".join(sorted(S)) or "nessuno"))
+        righe.append(ferma_brd([m[1] for m in mosse if m[0] == giro and m[3] != m[4]]))
         tabella(nome, "ccccclc", ["giro", "tocca a", "vicini fuori", "se è dentro", "se è fuori", "che cosa fa", "guardie"], righe)
     testo = {(0, 1): "entra", (1, 0): "esce", (0, 0): "resta fuori", (1, 1): "resta dentro"}
     for nome, seed in (("algo_film_brd", SEED_BRD), ("algo_film_brd2", SEED_BRD2)):
@@ -102,6 +113,10 @@ def passi_fp():
         s = nuovo
         volte = {i: volte[i] + s[i] for i in FILA}
         storia.append(st.insieme_da_profilo(s))
+        attesa = {i: sum(1 - volte[j] / (t + 1) for j in FILA[i]) for i in FILA}
+        righe.append(ferma_insieme(s, {i: attesa[i] > C if s[i] else attesa[i] < C for i in FILA},
+                                   "anche secondo il quaderno aggiornato, a tutti conviene restare dove sono"))
+        assert ("? Sì" in righe[-1]) == (t == vera.iterazioni)
     assert storia == vera.storia and vera.convergenza
     tabella("algo_fp", "ccllllll"[:7], ["turno", "nodo", "il suo quaderno", "multa attesa", "vorrebbe", "moneta", "che cosa fa"], righe)
     film("algo_film_fp", [(S, "partenza" if k == 0 else f"dopo il turno {k}", ()) for k, S in enumerate(storia)], len(storia))
@@ -127,6 +142,10 @@ def passi_rm():
             righe.append((t, i, "dentro" if k else "fuori", somma, f"{100 * p:.0f}\\%", AZIONE[k, nuovo[i]]))
         s = nuovo
         storia.append(st.insieme_da_profilo(s))
+        # il controllo arriva all'inizio del turno dopo, con i rimpianti già aggiornati
+        dopo = {i: D[i][s[i]] + st.payoff_azione(FILA, s, i, 1 - s[i]) - st.payoff_azione(FILA, s, i, s[i]) for i in FILA}
+        righe.append(ferma_insieme(s, {i: dopo[i] <= 0 for i in FILA}, "rifatti i conti, nessuno è pentito di dove sta"))
+        assert ("? Sì" in righe[-1]) == (t == vera.iterazioni)
     assert storia == vera.storia and vera.convergenza
     tabella("algo_rm", "ccclcl", ["turno", "nodo", "sta", "rimpianto per dove sta", "probabilità di cambiare", "che cosa fa"], righe)
     film("algo_film_rm", [(S, "partenza" if k == 0 else f"dopo il turno {k}", ()) for k, S in enumerate(storia)], len(storia))

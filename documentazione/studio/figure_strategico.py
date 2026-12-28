@@ -215,11 +215,33 @@ def num(x):
 
 
 def tabella(nome, colonne, intestazione, righe):
-    """Scrive figure/<nome>.tex; una riga None diventa una linea di separazione."""
-    corpo = "\n".join("\\midrule" if r is None else " & ".join(map(str, r)) + r"\\" for r in righe)
+    """Scrive figure/<nome>.tex; una riga None diventa una linea di separazione,
+    una stringa (vedi `ferma`) occupa tutta la larghezza."""
+    corpo = "\n".join("\\midrule" if r is None
+                      else rf"\multicolumn{{{len(intestazione)}}}{{@{{}}l@{{}}}}{{{r}}}\\" if isinstance(r, str)
+                      else " & ".join(map(str, r)) + r"\\" for r in righe)
     (QUI / "figure" / f"{nome}.tex").write_text(
         f"\\begin{{tabular}}{{@{{}}{colonne}@{{}}}}\n\\toprule\n{' & '.join(intestazione)}\\\\\n\\midrule\n"
         f"{corpo}\n\\bottomrule\n\\end{{tabular}}\n", encoding="utf-8")
+
+
+def ferma(si, perche):
+    """La riga "Ci si ferma?" alla fine di un giro o di un turno."""
+    colore, risposta = ("verdecod", "Sì") if si else ("orange!60!black", "No")
+    return rf"\textcolor{{{colore}}}{{\textbf{{Ci si ferma? {risposta}}}: {perche}}}"
+
+
+def elenco(nomi):
+    """A | A e B | A, B e C"""
+    nomi = list(nomi)
+    return nomi[0] if len(nomi) == 1 else ", ".join(nomi[:-1]) + " e " + nomi[-1]
+
+
+def ferma_brd(cambiati):
+    """La BRD si ferma quando in un giro intero nessuno ha cambiato."""
+    if cambiati:
+        return ferma(False, f"in questo giro {'ha' if len(cambiati) == 1 else 'hanno'} cambiato {elenco(cambiati)}, serve un altro giro")
+    return ferma(True, "in un giro intero nessuno ha cambiato, quindi è un equilibrio")
 
 
 def tt(x):
@@ -233,13 +255,16 @@ def passi():
     righe, mosse, s = [], 0, {i: 0 for i in CITTA}
     for k, (giro, i, prima, dopo, nuovo) in enumerate(film):
         if k and film[k - 1][0] != giro:
-            righe.append(None)
+            righe += [ferma_brd([m[1] for m in film if m[0] == giro - 1 and m[2] != m[3]]), None]
         mosse += prima != dopo
         righe.append((giro, i, prima, st._vicini_a_zero(CITTA, s, i), num(st.payoff_azione(CITTA, s, i, 1)),
                       num(st.payoff_azione(CITTA, s, i, 0)), dopo,
                       r"\textbf{sì}" if prima != dopo else "no", mosse))
         s = nuovo
     assert mosse == vera.extra["mosse"] and st.is_pure_nash(CITTA, s)
+    righe += [ferma_brd([m[1] for m in film if m[0] == vera.iterazioni and m[2] != m[3]]), None,
+              "3\\enspace nessuno dei sei cambia", ferma_brd([])]
+    assert vera.iterazioni == 2
     tabella("passi_brd", "clccccccc", ["giro", tt("i"), tt("s[i]"), "vicini a 0", "se entro", "se resto fuori",
                                        tt("br"), "cambia?", tt("mosse")], righe)
 

@@ -461,8 +461,8 @@ Chi sta fuori controlla che tutto sia coperto, chi sta dentro controlla di non e
 \f{best_response_dynamics(citta, seed=6)}. Ogni riga della tabella è un passaggio del \f{for i in nodi} (riga 293).
 \begin{itemize}
 \item \textbf{Mulino, giro 1}: gioca 0 e i suoi vicini, Piazza e Forno, sono appena entrati. Restare fuori costa 0: non cambia.
-\item \textbf{Ponte, giro 2}: era entrato per primo, quando era tutto vuoto. Ora Piazza e Porto sono dentro: la sua guardia è di troppo ed \textbf{esce}.
-\item \textbf{Giro 3}: nessuno cambia, \f{cambiato} resta \f{False}, \f{break}. Resta l'insieme Forno, Piazza, Porto.
+\item \textbf{Ponte, giro 2}: era entrato per primo, quando era tutto vuoto. Ora Piazza e Porto sono dentro: \textbf{esce}.
+\item \textbf{``Ci si ferma?''} è \f{if not cambiato}, riga 299. Nel giro 3 \f{cambiato} resta \f{False}: \f{break}, con Forno, Piazza, Porto.
 \end{itemize}
 \end{frame}
 
