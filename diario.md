@@ -390,3 +390,7 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 
 ### 39. Quali PDF del prof servono per il progetto
 - **Richiesta (28/12):** tabella in fondo a [VIDEO_E_TRACCIA.md](VIDEO_E_TRACCIA.md) con le lezioni e i laboratori necessari (Lesson 3, 4, 5, 6, 8, Lab 03 e 08), le pagine e il punto del progetto in cui servono. Le pagine vengono da una ricerca dei concetti nel testo dei PDF.
+
+### 40. Commenti sopra le funzioni di strategico.py
+- **Richiesta (28/12):** usare nel codice la spiegazione in italiano semplice, perché le funzioni erano difficili da capire. Sopra ogni funzione di [strategico.py](progetto/src/strategico.py) c'è ora un commento: che cosa fa («È una funzione che...»), che cosa NON fa e un esempio. Il codice eseguito è identico.
+- Le righe sono passate da 393 a 462: aggiornati i numeri di riga nelle slide di studio e i link in `VIDEO_E_TRACCIA.md`.

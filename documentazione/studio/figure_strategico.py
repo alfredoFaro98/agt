@@ -188,8 +188,15 @@ def controlla_righe(slide):
     for n in ast.walk(ast.parse(sorgente)):
         if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and ast.get_docstring(n):
             docstring |= set(range(n.body[0].lineno, n.body[0].end_lineno + 1))
-    attese = [k for k, r in enumerate(sorgente.splitlines(), 1)
-              if r.strip() and k not in docstring and not r.startswith("#")]
+    righe = sorgente.splitlines()
+    sopra = set()  # commenti che spiegano la funzione, subito sopra: si leggono nel file
+    for k, r in enumerate(righe):
+        if r.strip().startswith(("def ", "@")):
+            while righe[k - 1].strip().startswith("#"):
+                sopra.add(k)
+                k -= 1
+    attese = [k for k, r in enumerate(righe, 1)
+              if r.strip() and k not in docstring | sopra and not r.startswith("#")]
     tex = (QUI / slide).read_text(encoding="utf-8")
     mostrate = []
     for frame in re.findall(r"\\begin\{frame\}.*?\\end\{frame\}", tex, re.S):

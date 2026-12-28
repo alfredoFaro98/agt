@@ -34,7 +34,7 @@ Tieni aperto \f{progetto/src/strategico.py} e scorri il file insieme alle slide.
 \item \textbf{Sfondo verde}: esempi da provare in Python
 \item \textbf{Arancione}: perché quel pezzo serve
 \end{itemize}
-Dove i numeri saltano c'è una docstring (la spiegazione tra tre virgolette) o una riga vuota: tutto il codice è mostrato.
+Dove i numeri saltano ci sono i commenti sopra le funzioni (\textbf{leggili prima}: dicono che cosa fa e che cosa non fa), una docstring o una riga vuota: tutto il codice è mostrato.
 \column{0.5\textwidth}
 \footnotesize
 \begin{tabular}{@{}lll@{}}
@@ -42,11 +42,11 @@ Dove i numeri saltano c'è una docstring (la spiegazione tra tre virgolette) o u
 Righe & Parte & Che cosa contiene\\
 \midrule
 57--71 & & import, nomi, costanti\\
-78--143 & 1. Gli oggetti & scheda del risultato, profili\\
-150--205 & 2. Il gioco & payoff, best response, PNE\\
-212--255 & 3. BRD & \f{best_response_dynamics}\\
-262--334 & 4. FP & \f{fictitious_play}\\
-341--393 & 5. RM & \f{regret_matching}\\
+81--167 & 1. Gli oggetti & scheda del risultato, profili\\
+177--253 & 2. Il gioco & payoff, best response, PNE\\
+264--307 & 3. BRD & \f{best_response_dynamics}\\
+318--397 & 4. FP & \f{fictitious_play}\\
+408--462 & 5. RM & \f{regret_matching}\\
 \bottomrule
 \end{tabular}\\[3mm]
 \normalsize
@@ -137,13 +137,13 @@ Dopo i due punti c'è il \textbf{tipo} atteso, dopo \f{=} il valore usato se non
 \begin{frame}[fragile]{1. \texttt{Risultato}: la scheda che ogni algoritmo restituisce}
 \begin{columns}[T]
 \column{0.5\textwidth}
-\righe{78}{79}
-\righe{89}{93}
+\righe{81}{82}
+\righe{92}{96}
 \vspace{1.5mm}
-\righe{95}{96}
-\righe{98}{98}
 \righe{100}{101}
 \righe{103}{103}
+\righe{107}{108}
+\righe{110}{110}
 \etprova
 \begin{prova}
 >>> r = best_response_dynamics(citta, seed=6)
@@ -153,31 +153,31 @@ Dopo i due punti c'è il \textbf{tipo} atteso, dopo \f{=} il valore usato se non
 ['Forno', 'Piazza', 'Porto']
 \end{prova}
 \column{0.48\textwidth}
-\riga{78}{\f{@dataclass}: Python scrive da solo il codice che riempie i campi}
-\riga{89}{le scelte finali di tutti}
-\riga{90}{chi era dentro dopo ogni iterazione; \f{storia[0]} è la partenza}
-\riga{91}{si è fermato in un PNE?}
-\riga{92}{il nome, per tabelle e figure}
-\riga{93}{dati in più; \f{default_factory=dict} dà a ogni scheda un dizionario vuoto \textbf{nuovo}, non condiviso}
-\riga{95}{\f{@property}: si legge \f{r.iterazioni}, senza parentesi, ma si calcola al momento}
-\riga{98}{$-1$ perché \f{storia} contiene anche la partenza}
-\riga{103}{i nodi che alla fine giocano 1: \textbf{il security set trovato}}
+\riga{81}{\f{@dataclass}: Python scrive da solo il codice che riempie i campi}
+\riga{92}{le scelte finali di tutti}
+\riga{93}{chi era dentro dopo ogni iterazione; \f{storia[0]} è la partenza}
+\riga{94}{si è fermato in un PNE?}
+\riga{95}{il nome, per tabelle e figure}
+\riga{96}{dati in più; \f{default_factory=dict} dà a ogni scheda un dizionario vuoto \textbf{nuovo}, non condiviso}
+\riga{100}{\f{@property}: si legge \f{r.iterazioni}, senza parentesi, ma si calcola al momento}
+\riga{103}{$-1$ perché \f{storia} contiene anche la partenza}
+\riga{110}{i nodi che alla fine giocano 1: \textbf{il security set trovato}}
 \end{columns}
 \necessaria{Tre algoritmi, una sola forma di risposta: tabelle, figure e app li trattano allo stesso modo.}
 \end{frame}
 
 \begin{frame}[fragile]{1. I due traduttori: da insieme a profilo e ritorno}
-\righe{110}{110}
-\righe{112}{113}
+\righe{121}{121}
+\righe{123}{124}
 \vspace{1.5mm}
-\righe{116}{116}
-\righe{118}{118}
+\righe{131}{131}
+\righe{133}{133}
 \begin{columns}[T]
 \column{0.52\textwidth}
-\riga{112}{trasforma \f{S} in un \f{set}: così va bene anche una lista, e cercare un nodo è veloce}
-\riga{113}{per ogni nodo del grafo: \f{i in S} è vero o falso, \f{int} lo rende 1 o 0}
-\riga{118}{\f{s.items()} dà le coppie (nodo, azione); tiene i nodi con azione 1}
-\riga{118}{\f{frozenset} è un insieme \textbf{che non si può modificare}: perfetto per la storia}
+\riga{123}{trasforma \f{S} in un \f{set}: così va bene anche una lista, e cercare un nodo è veloce}
+\riga{124}{per ogni nodo del grafo: \f{i in S} è vero o falso, \f{int} lo rende 1 o 0}
+\riga{133}{\f{s.items()} dà le coppie (nodo, azione); tiene i nodi con azione 1}
+\riga{133}{\f{frozenset} è un insieme \textbf{che non si può modificare}: perfetto per la storia}
 \column{0.45\textwidth}
 \etprova
 \begin{prova}
@@ -192,27 +192,27 @@ frozenset({'Piazza'})
 \end{frame}
 
 \begin{frame}{1. \texttt{\_profilo\_iniziale}: da dove si parte}
-\righe{121}{121}
-\righe{128}{136}
+\righe{141}{141}
+\righe{148}{156}
 \vspace{1mm}
-\riga{121}{\f{s0} è la partenza scelta da chi chiama. Il trattino \f{_} davanti al nome vuol dire ``uso interno''}
-\riga{128-129}{non mi hanno dato niente: tutti a 0, come nella figura della traccia}
-\riga{130}{mi hanno dato un dizionario, quindi un profilo già pronto: prima lo controllo}
-\riga{131-132}{deve parlare di tutti e soli i nodi del grafo, altrimenti errore (\f{raise} ferma il programma)}
-\riga{133-134}{ogni azione deve essere 0 o 1; \f{any} è vero se \textbf{almeno una} non va bene}
-\riga{135}{restituisce una \textbf{copia}: l'algoritmo cambierà \f{s}, e il profilo di chi chiama non deve cambiare}
-\riga{136}{qualsiasi altra cosa è letta come insieme dei nodi che giocano 1}
+\riga{141}{\f{s0} è la partenza scelta da chi chiama. Il trattino \f{_} davanti al nome vuol dire ``uso interno''}
+\riga{148-149}{non mi hanno dato niente: tutti a 0, come nella figura della traccia}
+\riga{150}{mi hanno dato un dizionario, quindi un profilo già pronto: prima lo controllo}
+\riga{151-152}{deve parlare di tutti e soli i nodi del grafo, altrimenti errore (\f{raise} ferma il programma)}
+\riga{153-154}{ogni azione deve essere 0 o 1; \f{any} è vero se \textbf{almeno una} non va bene}
+\riga{155}{restituisce una \textbf{copia}: l'algoritmo cambierà \f{s}, e il profilo di chi chiama non deve cambiare}
+\riga{156}{qualsiasi altra cosa è letta come insieme dei nodi che giocano 1}
 \necessaria{Un punto di partenza sbagliato darebbe errori strani più avanti: si controlla una volta sola per tutti e tre gli algoritmi.}
 \end{frame}
 
 \begin{frame}[fragile]{1. \texttt{\_controlla\_parametri}: la guardia costa meno della multa}
-\righe{139}{139}
-\righe{141}{143}
+\righe{163}{163}
+\righe{165}{167}
 \begin{columns}[T]
 \column{0.53\textwidth}
-\riga{139}{\f{-> None}: non restituisce niente, controlla e basta}
-\riga{141}{\f{0 < c < alfa} è una doppia condizione: $c$ maggiore di 0 \textbf{e} minore di $\alpha$}
-\riga{142-143}{se non vale, errore; la \f{f} davanti al testo mette i valori al posto delle graffe}
+\riga{163}{\f{-> None}: non restituisce niente, controlla e basta}
+\riga{165}{\f{0 < c < alfa} è una doppia condizione: $c$ maggiore di 0 \textbf{e} minore di $\alpha$}
+\riga{166-167}{se non vale, errore; la \f{f} davanti al testo mette i valori al posto delle graffe}
 \etprova
 \begin{prova}
 >>> _controlla_parametri(0.5, 1.0)
@@ -281,31 +281,31 @@ Vicini fuori & Se entro ($-c$) & Se resto fuori ($-\alpha\cdot$ vicini fuori) & 
 % ============================================================
 \section{Il gioco}
 \begin{frame}{2. \texttt{\_vicini\_a\_zero} e \texttt{payoff\_azione}: la regola del gioco}
-\righe{150}{150}
-\righe{152}{152}
+\righe{177}{177}
+\righe{179}{179}
 \vspace{1.5mm}
-\righe{155}{156}
-\righe{158}{160}
+\righe{187}{188}
+\righe{190}{192}
 \vspace{1mm}
-\riga{152}{\f{G.neighbors(i)} sono i vicini di i; conta quelli con \f{s[j] == 0}. Se anche i resta fuori, sono le sue strade scoperte}
-\riga{155}{\f{a} è l'azione \textbf{da provare}: può essere diversa da quella che i sta giocando}
-\riga{158-159}{se entro pago la guardia: $-c$, qualunque cosa facciano gli altri}
-\riga{160}{se resto fuori pago $\alpha$ per ogni vicino fuori. Non serve \f{else}: se \f{a} era 1, la funzione è già finita alla riga 159}
+\riga{179}{\f{G.neighbors(i)} sono i vicini di i; conta quelli con \f{s[j] == 0}. Se anche i resta fuori, sono le sue strade scoperte}
+\riga{187}{\f{a} è l'azione \textbf{da provare}: può essere diversa da quella che i sta giocando}
+\riga{190-191}{se entro pago la guardia: $-c$, qualunque cosa facciano gli altri}
+\riga{192}{se resto fuori pago $\alpha$ per ogni vicino fuori. Non serve \f{else}: se \f{a} era 1, la funzione è già finita alla riga 191}
 \necessaria{\f{payoff_azione} è la formula del payoff scritta in Python. Risponde a ``e se facessi a?'' \textbf{senza modificare} il profilo: la usano la best response e il rimpianto.}
 \end{frame}
 
 \begin{frame}{2. \texttt{payoff} e \texttt{best\_response}: che cosa ottengo, che cosa mi conviene}
-\righe{163}{163}
-\righe{165}{165}
+\righe{197}{197}
+\righe{199}{199}
 \vspace{1.5mm}
-\righe{168}{168}
-\righe{175}{176}
+\righe{206}{206}
+\righe{213}{214}
 \begin{columns}[T]
 \column{0.5\textwidth}
-\riga{165}{stessa domanda di prima, ma per l'azione che i sta \textbf{già} giocando: \f{s[i]}}
-\riga{175}{prima di tutto controlla $0<c<\alpha$}
-\riga{176}{confronta ``se entro'' con ``se resto fuori''. Se entrare è meglio il confronto è \f{True} e \f{int} dà \textbf{1}, altrimenti dà \textbf{0}}
-\riga{176}{un pareggio non capita mai: $-c$ non è mai uguale a $-\alpha\cdot k$, con $k$ intero}
+\riga{199}{stessa domanda di prima, ma per l'azione che i sta \textbf{già} giocando: \f{s[i]}}
+\riga{213}{prima di tutto controlla $0<c<\alpha$}
+\riga{214}{confronta ``se entro'' con ``se resto fuori''. Se entrare è meglio il confronto è \f{True} e \f{int} dà \textbf{1}, altrimenti dà \textbf{0}}
+\riga{214}{un pareggio non capita mai: $-c$ non è mai uguale a $-\alpha\cdot k$, con $k$ intero}
 \column{0.47\textwidth}
 \centering
 \includegraphics[width=\linewidth]{strat_best_response.pdf}
@@ -337,8 +337,8 @@ Solo la Piazza ha la guardia. Chiamo \f{best_response} e seguo ogni passo.
 \vspace{1mm}
 \begin{enumerate}\footnotesize
 \item il Mulino ha due vicini: Piazza (dentro) e Forno (fuori), quindi \f{_vicini_a_zero} dà 1
-\item se entra: riga 159, $-0{,}5$. Se resta fuori: riga 160, $-1\cdot 1=-1$
-\item riga 176: $-0{,}5 > -1$ è vero, quindi \f{int(True)} = 1: \textbf{entra}
+\item se entra: riga 191, $-0{,}5$. Se resta fuori: riga 192, $-1\cdot 1=-1$
+\item riga 214: $-0{,}5 > -1$ è vero, quindi \f{int(True)} = 1: \textbf{entra}
 \end{enumerate}
 \begin{exbox}[prova tu]
 \footnotesize E il Porto? Vicini: Ponte e Scuola, tutti e due fuori. (Se entra $-0{,}5$, se resta fuori $-2$: entra.)
@@ -346,11 +346,11 @@ Solo la Piazza ha la guardia. Chiamo \f{best_response} e seguo ogni passo.
 \end{frame}
 
 \begin{frame}{2. \texttt{is\_pure\_nash}: sono tutti contenti?}
-\righe{179}{179}
-\righe{181}{181}
+\righe{220}{220}
+\righe{222}{222}
 \vspace{1mm}
-\riga{181}{per ogni nodo: ciò che gioca (\f{s[i]}) è già la sua best response?}
-\riga{181}{\f{all} dà \f{True} solo se la risposta è sì \textbf{per tutti}; al primo no si ferma e dà \f{False}}
+\riga{222}{per ogni nodo: ciò che gioca (\f{s[i]}) è già la sua best response?}
+\riga{222}{\f{all} dà \f{True} solo se la risposta è sì \textbf{per tutti}; al primo no si ferma e dà \f{False}}
 \vspace{1mm}
 \centering
 \includegraphics[width=0.74\linewidth]{strat_pne.pdf}\\
@@ -383,13 +383,13 @@ Chi sta fuori controlla che tutto sia coperto, chi sta dentro controlla di non e
 \end{frame}
 
 \begin{frame}{2. \texttt{potenziale}: un punteggio per tutta la città}
-\righe{184}{184}
-\righe{186}{188}
+\righe{229}{229}
+\righe{231}{233}
 \begin{columns}[T]
 \column{0.5\textwidth}
-\riga{186}{le azioni sono 0 e 1, quindi la loro somma è il numero di guardie}
-\riga{187}{\f{G.edges} dà le strade come coppie \f{(u, v)}; conta quelle con tutti e due gli estremi a 0}
-\riga{188}{$\Phi=-c\cdot(\text{guardie})-\alpha\cdot(\text{strade scoperte})$}
+\riga{231}{le azioni sono 0 e 1, quindi la loro somma è il numero di guardie}
+\riga{232}{\f{G.edges} dà le strade come coppie \f{(u, v)}; conta quelle con tutti e due gli estremi a 0}
+\riga{233}{$\Phi=-c\cdot(\text{guardie})-\alpha\cdot(\text{strade scoperte})$}
 \vspace{2mm}
 \mini{\textbf{Proprietà}: quando un nodo solo cambia azione, $\Phi$ cambia \textbf{esattamente} quanto il payoff di quel nodo (\textit{exact potential game}).}
 \column{0.47\textwidth}
@@ -403,14 +403,14 @@ Chi sta fuori controlla che tutto sia coperto, chi sta dentro controlla di non e
 \begin{frame}{2. \texttt{tutti\_i\_pne}: provare tutte le combinazioni}
 \begin{columns}[T]
 \column{0.52\textwidth}
-\righe{191}{191}
-\righe{197}{205}
+\righe{239}{239}
+\righe{245}{253}
 \column{0.46\textwidth}
-\riga{197}{fissa un ordine dei nodi}
-\riga{198-199}{oltre 22 nodi si rifiuta: i profili sono $2^n$}
-\riga{201}{\f{product} dà tutte le file di 0 e 1 lunghe quanto i nodi: \f{(0,0,...)}, \f{(0,0,...,1)}, \dots}
-\riga{202}{\f{zip} accoppia ogni nodo con la sua azione; \f{dict} ne fa un profilo}
-\riga{203-204}{se è un equilibrio, lo tiene come insieme}
+\riga{245}{fissa un ordine dei nodi}
+\riga{246-247}{oltre 22 nodi si rifiuta: i profili sono $2^n$}
+\riga{249}{\f{product} dà tutte le file di 0 e 1 lunghe quanto i nodi: \f{(0,0,...)}, \f{(0,0,...,1)}, \dots}
+\riga{250}{\f{zip} accoppia ogni nodo con la sua azione; \f{dict} ne fa un profilo}
+\riga{251-252}{se è un equilibrio, lo tiene come insieme}
 \end{columns}
 \vspace{1mm}
 \centering
@@ -424,32 +424,32 @@ Chi sta fuori controlla che tutto sia coperto, chi sta dentro controlla di non e
 \begin{frame}{3. \texttt{best\_response\_dynamics}: la preparazione}
 \mini{\textbf{L'idea}: i nodi passano \textbf{uno alla volta} alla propria best response, finché nessuno cambia più.}
 \vspace{1mm}
-\righe{212}{215}
-\righe{229}{234}
-\riga{212-215}{\f{s0}: partenza; \f{seed}: rende ripetibile il caso; \f{max_iterazioni}: tetto ai giri, solo per protezione}
+\righe{264}{267}
+\righe{281}{286}
+\riga{264-267}{\f{s0}: partenza; \f{seed}: rende ripetibile il caso; \f{max_iterazioni}: tetto ai giri, solo per protezione}
 \vspace{1mm}
-\riga{229}{controlla $0<c<\alpha$}
-\riga{230}{un generatore casuale tutto suo: stesso seed, stessa partita}
-\riga{231}{\f{s} è il profilo corrente: è la variabile che l'algoritmo continua a modificare}
-\riga{232}{la storia comincia con la partenza}
-\riga{233}{una lista dei nodi, perché una lista si può mescolare}
-\riga{234}{contatore dei cambi di azione, per i confronti}
-\necessaria{Le righe 229--232 tornano quasi uguali in FP e RM: controllo, generatore, profilo, storia. Imparale una volta sola.}
+\riga{281}{controlla $0<c<\alpha$}
+\riga{282}{un generatore casuale tutto suo: stesso seed, stessa partita}
+\riga{283}{\f{s} è il profilo corrente: è la variabile che l'algoritmo continua a modificare}
+\riga{284}{la storia comincia con la partenza}
+\riga{285}{una lista dei nodi, perché una lista si può mescolare}
+\riga{286}{contatore dei cambi di azione, per i confronti}
+\necessaria{Le righe 281--284 tornano quasi uguali in FP e RM: controllo, generatore, profilo, storia. Imparale una volta sola.}
 \end{frame}
 
 \begin{frame}{3. \texttt{best\_response\_dynamics}: il ciclo}
 \begin{columns}[T]
 \column{0.6\textwidth}
-\righe{236}{255}
+\righe{288}{307}
 \column{0.39\textwidth}
-\riga{237}{ogni passaggio è un \textbf{giro} su tutti i nodi; \f{_}: il numero del giro non serve}
-\riga{239}{mescola l'ordine}
-\riga{240}{all'inizio del giro nessuno ha cambiato}
-\riga{241-242}{per ogni nodo: che cosa gli conviene \textbf{adesso}?}
-\riga{243-246}{se è diverso da ciò che gioca, cambia \textbf{subito}: il prossimo nodo vedrà già la novità}
-\riga{247-252}{giro senza cambi: tutti contenti, quindi PNE. \f{break} esce dal ciclo}
-\riga{253}{altrimenti salva una foto del giro}
-\riga{255}{restituisce la scheda}
+\riga{289}{ogni passaggio è un \textbf{giro} su tutti i nodi; \f{_}: il numero del giro non serve}
+\riga{291}{mescola l'ordine}
+\riga{292}{all'inizio del giro nessuno ha cambiato}
+\riga{293-294}{per ogni nodo: che cosa gli conviene \textbf{adesso}?}
+\riga{295-298}{se è diverso da ciò che gioca, cambia \textbf{subito}: il prossimo nodo vedrà già la novità}
+\riga{299-304}{giro senza cambi: tutti contenti, quindi PNE. \f{break} esce dal ciclo}
+\riga{305}{altrimenti salva una foto del giro}
+\riga{307}{restituisce la scheda}
 \end{columns}
 \necessaria{Se \f{cambiato} resta \f{False} per un giro intero, ognuno giocava già la sua best response: è un PNE.}
 \end{frame}
@@ -458,7 +458,7 @@ Chi sta fuori controlla che tutto sia coperto, chi sta dentro controlla di non e
 \centering\scriptsize
 \input{figure/passi_brd}\\[1.5mm]
 \footnotesize\raggedright
-\f{best_response_dynamics(citta, seed=6)}. Ogni riga della tabella è un passaggio del \f{for i in nodi} (riga 241).
+\f{best_response_dynamics(citta, seed=6)}. Ogni riga della tabella è un passaggio del \f{for i in nodi} (riga 293).
 \begin{itemize}
 \item \textbf{Mulino, giro 1}: gioca 0 e i suoi vicini, Piazza e Forno, sono appena entrati. Restare fuori costa 0: non cambia.
 \item \textbf{Ponte, giro 2}: era entrato per primo, quando era tutto vuoto. Ora Piazza e Porto sono dentro: la sua guardia è di troppo ed \textbf{esce}.
@@ -477,38 +477,38 @@ Chi sta fuori controlla che tutto sia coperto, chi sta dentro controlla di non e
 \begin{frame}{4. \texttt{fictitious\_play}: l'idea e la preparazione}
 \begingroup\footnotesize\textbf{L'idea}: ogni nodo segna su un \textbf{quaderno} quante volte ogni vicino è entrato, e si aspetta che continui con la stessa frequenza. Rispetto alla BRD guarda il passato, non solo adesso, e decidono \textbf{tutti insieme}.\par\endgroup
 \vspace{1mm}
-\righe{262}{264}
-\righe{290}{298}
-\riga{262-263}{\f{iterazioni}: tetto ai turni; \f{inerzia}: probabilità di ripetere la mossa di prima}
-\riga{291-292}{è una probabilità, e con 1 nessuno cambierebbe mai: per questo \f{< 1}}
-\riga{293-295}{generatore, profilo, storia: come nella BRD (e la riga 290 è il solito controllo dei parametri)}
-\riga{297}{\textbf{il quaderno}: per ogni nodo, quante volte ha giocato 1. Parte dal profilo iniziale}
-\riga{298}{quanti turni sono scritti nel quaderno: uno, la partenza}
+\righe{318}{320}
+\righe{346}{354}
+\riga{318-319}{\f{iterazioni}: tetto ai turni; \f{inerzia}: probabilità di ripetere la mossa di prima}
+\riga{347-348}{è una probabilità, e con 1 nessuno cambierebbe mai: per questo \f{< 1}}
+\riga{349-351}{generatore, profilo, storia: come nella BRD (e la riga 346 è il solito controllo dei parametri)}
+\riga{353}{\textbf{il quaderno}: per ogni nodo, quante volte ha giocato 1. Parte dal profilo iniziale}
+\riga{354}{quanti turni sono scritti nel quaderno: uno, la partenza}
 \necessaria{\f{volte_uno[j] / turni} è la frequenza con cui j è entrato: la \textbf{credenza} degli altri su di lui.}
 \end{frame}
 
 \begin{frame}{4. Le funzioni interne: quanto mi aspetto di perdere?}
-\righe{300}{302}
+\righe{358}{360}
 \vspace{1.5mm}
-\righe{304}{310}
+\righe{365}{371}
 \vspace{1mm}
-\riga{300}{è una funzione \textbf{dentro} la funzione: vede da sola \f{G}, \f{alfa}, \f{volte_uno} e \f{turni}, con i valori del momento}
-\riga{302}{\f{1 - volte_uno[j] / turni} = probabilità che il vicino j resti fuori. La somma per $\alpha$ è la \textbf{multa attesa} se resto fuori}
-\riga{304}{\f{attuale} è ciò che il nodo sta giocando: serve solo in caso di pareggio}
-\riga{306-307}{la multa attesa supera il prezzo della guardia: entro}
-\riga{308-309}{la multa attesa è più bassa: resto fuori}
-\riga{310}{sono uguali: non cambio}
+\riga{358}{è una funzione \textbf{dentro} la funzione: vede da sola \f{G}, \f{alfa}, \f{volte_uno} e \f{turni}, con i valori del momento}
+\riga{360}{\f{1 - volte_uno[j] / turni} = probabilità che il vicino j resti fuori. La somma per $\alpha$ è la \textbf{multa attesa} se resto fuori}
+\riga{365}{\f{attuale} è ciò che il nodo sta giocando: serve solo in caso di pareggio}
+\riga{367-368}{la multa attesa supera il prezzo della guardia: entro}
+\riga{369-370}{la multa attesa è più bassa: resto fuori}
+\riga{371}{sono uguali: non cambio}
 \necessaria{È la best response, ma contro il \textbf{passato} dei vicini. Qui il pareggio può capitare, perché le frequenze sono frazioni (per esempio $1-\frac12=0{,}5=c$).}
 \end{frame}
 
 \begin{frame}{4. \texttt{assorbente}: quando ci si può fermare davvero}
-\righe{312}{320}
+\righe{375}{383}
 \vspace{1mm}
-\riga{314-315}{prima condizione: il profilo di adesso è un PNE. Se no, si continua}
-\riga{316-317}{per ogni nodo calcola la multa attesa secondo il quaderno}
-\riga{318}{chi è \textbf{dentro} deve voler restare dentro (perdita sopra $c$), chi è \textbf{fuori} deve voler restare fuori (perdita sotto $c$)}
-\riga{319}{basta un nodo non convinto: non è finita}
-\riga{320}{arrivati qui, nessuno cambierà mai più}
+\riga{377-378}{prima condizione: il profilo di adesso è un PNE. Se no, si continua}
+\riga{379-380}{per ogni nodo calcola la multa attesa secondo il quaderno}
+\riga{381}{chi è \textbf{dentro} deve voler restare dentro (perdita sopra $c$), chi è \textbf{fuori} deve voler restare fuori (perdita sotto $c$)}
+\riga{382}{basta un nodo non convinto: non è finita}
+\riga{383}{arrivati qui, nessuno cambierà mai più}
 \vspace{1mm}
 \begin{exbox}[perché \f{is_pure_nash} da sola non basta]
 \footnotesize I nodi decidono con il quaderno. Possono essere in un PNE per caso, e al turno dopo uscirne per colpa del passato.
@@ -517,15 +517,15 @@ Chi sta fuori controlla che tutto sia coperto, chi sta dentro controlla di non e
 \end{frame}
 
 \begin{frame}{4. \texttt{fictitious\_play}: il ciclo}
-\righe{322}{334}
+\righe{385}{397}
 \vspace{1mm}
-\riga{322}{controlla subito: la partenza potrebbe essere già a posto}
-\riga{323}{continua finché non è assorbente e ci sono ancora turni}
-\riga{325-326}{per ogni nodo tira un numero tra 0 e 1: se è sotto \f{inerzia} ripete \f{s[i]}, altrimenti risponde al quaderno}
-\riga{325-326}{il dizionario nuovo sostituisce \f{s} solo quando è completo: per questo decidono \textbf{tutti insieme}}
-\riga{327-329}{aggiorna il quaderno: aggiunge 1 a chi è entrato e conta un turno in più}
-\riga{330-331}{salva la foto e ricontrolla l'arresto}
-\riga{333-334}{le frequenze finali vanno in \f{extra}, dentro la scheda}
+\riga{385}{controlla subito: la partenza potrebbe essere già a posto}
+\riga{386}{continua finché non è assorbente e ci sono ancora turni}
+\riga{388-389}{per ogni nodo tira un numero tra 0 e 1: se è sotto \f{inerzia} ripete \f{s[i]}, altrimenti risponde al quaderno}
+\riga{388-389}{il dizionario nuovo sostituisce \f{s} solo quando è completo: per questo decidono \textbf{tutti insieme}}
+\riga{390-392}{aggiorna il quaderno: aggiunge 1 a chi è entrato e conta un turno in più}
+\riga{393-394}{salva la foto e ricontrolla l'arresto}
+\riga{396-397}{le frequenze finali vanno in \f{extra}, dentro la scheda}
 \necessaria{La differenza da ricordare: BRD \f{s[i] = br}, uno alla volta; FP \f{s = {...}}, tutti insieme.}
 \end{frame}
 
@@ -541,7 +541,7 @@ Chi sta fuori controlla che tutto sia coperto, chi sta dentro controlla di non e
 \end{itemize}
 \end{frame}
 
-\begin{frame}{4. Perché serve l'inerzia (riga 325)}
+\begin{frame}{4. Perché serve l'inerzia (riga 388)}
 \centering
 \includegraphics[width=0.62\linewidth]{strat_inerzia.pdf}\\[1mm]
 \raggedright
@@ -560,41 +560,41 @@ Chi sta fuori controlla che tutto sia coperto, chi sta dentro controlla di non e
 \begin{frame}{5. \texttt{regret\_matching}: l'idea e la preparazione}
 \begingroup\footnotesize\textbf{L'idea}: dopo ogni turno mi chiedo quanto avrei guadagnato a fare \textbf{l'altra cosa}. Più \textbf{rimpianto} ho accumulato, più è probabile che al turno $t$ io cambi: $P(\text{cambio})=\max(\text{rimpianto},0)\,/\,(\mu\cdot t)$.\par\endgroup
 \vspace{1mm}
-\righe{341}{343}
-\righe{364}{371}
+\righe{408}{410}
+\righe{431}{438}
 \vspace{1mm}
-\riga{364-367}{le solite quattro righe: controllo, generatore, profilo, storia}
-\riga{368}{se chi chiama non sceglie \f{mu}, la calcola il codice}
-\riga{369}{\f{G.degree} dà coppie (nodo, grado): tiene il grado più alto. \f{default=0} serve se il grafo è vuoto}
-\riga{370}{$\mu=2(\alpha\cdot\text{grado massimo}+c)$: così la probabilità di cambiare non supera mai $\frac12$}
-\riga{371}{ogni nodo ha \textbf{due} rimpianti: \f{[0]} per quando gioca 0, \f{[1]} per quando gioca 1}
+\riga{431-434}{le solite quattro righe: controllo, generatore, profilo, storia}
+\riga{435}{se chi chiama non sceglie \f{mu}, la calcola il codice}
+\riga{436}{\f{G.degree} dà coppie (nodo, grado): tiene il grado più alto. \f{default=0} serve se il grafo è vuoto}
+\riga{437}{$\mu=2(\alpha\cdot\text{grado massimo}+c)$: così la probabilità di cambiare non supera mai $\frac12$}
+\riga{438}{ogni nodo ha \textbf{due} rimpianti: \f{[0]} per quando gioca 0, \f{[1]} per quando gioca 1}
 \necessaria{\f{mu} è il freno: senza, i nodi cambierebbero troppo spesso e tutti insieme. Fa lo stesso lavoro dell'inerzia nel FP.}
 \end{frame}
 
 \begin{frame}{5. \texttt{regret\_matching}: arresto e rimpianti}
-\righe{373}{375}
+\righe{442}{444}
 \vspace{1.5mm}
-\righe{377}{386}
+\righe{446}{455}
 \vspace{1mm}
-\riga{374-375}{come nel FP, due condizioni: è un PNE \textbf{e} nessuno rimpiange ciò che sta giocando}
-\riga{378}{\f{t} parte da 1: servirà come divisore}
-\riga{381}{\f{k} è l'azione giocata; allora \f{1 - k} è \textbf{l'altra} ($1-0=1$, $1-1=0$)}
-\riga{382-383}{rimpianto $+=$ (quanto avrei avuto con l'altra) $-$ (quanto ho avuto). Positivo: ho sbagliato. Negativo: ho fatto bene}
-\riga{384-386}{se nessuno vuole più cambiare, si ferma}
+\riga{443-444}{come nel FP, due condizioni: è un PNE \textbf{e} nessuno rimpiange ciò che sta giocando}
+\riga{447}{\f{t} parte da 1: servirà come divisore}
+\riga{450}{\f{k} è l'azione giocata; allora \f{1 - k} è \textbf{l'altra} ($1-0=1$, $1-1=0$)}
+\riga{451-452}{rimpianto $+=$ (quanto avrei avuto con l'altra) $-$ (quanto ho avuto). Positivo: ho sbagliato. Negativo: ho fatto bene}
+\riga{453-455}{se nessuno vuole più cambiare, si ferma}
 \necessaria{Qui si vede perché \f{payoff_azione} prende l'azione come parametro: la stessa funzione valuta sia ciò che ho fatto sia ciò che avrei potuto fare.}
 \end{frame}
 
 \begin{frame}{5. \texttt{regret\_matching}: chi cambia?}
-\righe{387}{393}
+\righe{456}{462}
 \vspace{1.5mm}
-Il pezzo più denso è la riga 388. Si legge da destra a sinistra:
-\riga{388}{\f{max(rimpianto[i][s[i]], 0)}: il rimpianto per l'azione di adesso; se è negativo conta 0}
-\riga{388}{\f{/ (mu * t)}: diventa una probabilità. Dividere per $t$ trasforma la somma in una \textbf{media} per turno}
-\riga{388}{\f{rng.random() < ...}: vero proprio con quella probabilità}
-\riga{388}{\f{1 - s[i] if ... else s[i]}: se è vero passa all'altra azione, altrimenti ripete}
-\riga{389}{per tutti i nodi; anche qui \f{s = {...}}: cambiano tutti insieme}
-\riga{390}{salva la foto del turno}
-\riga{392-393}{la scheda finale; in \f{extra} ci sono i rimpianti e \f{mu}}
+Il pezzo più denso è la riga 457. Si legge da destra a sinistra:
+\riga{457}{\f{max(rimpianto[i][s[i]], 0)}: il rimpianto per l'azione di adesso; se è negativo conta 0}
+\riga{457}{\f{/ (mu * t)}: diventa una probabilità. Dividere per $t$ trasforma la somma in una \textbf{media} per turno}
+\riga{457}{\f{rng.random() < ...}: vero proprio con quella probabilità}
+\riga{457}{\f{1 - s[i] if ... else s[i]}: se è vero passa all'altra azione, altrimenti ripete}
+\riga{458}{per tutti i nodi; anche qui \f{s = {...}}: cambiano tutti insieme}
+\riga{459}{salva la foto del turno}
+\riga{461-462}{la scheda finale; in \f{extra} ci sono i rimpianti e \f{mu}}
 \necessaria{Se il rimpianto è zero o negativo la probabilità è 0: quel nodo sta fermo di sicuro. Ecco perché \f{assorbente} controlla \f{<= 0}.}
 \end{frame}
 
@@ -625,12 +625,12 @@ Il pezzo più denso è la riga 388. Si legge da destra a sinistra:
 \toprule
 Passo & BRD & Fictitious Play & Regret Matching\\
 \midrule
-Prepara & \f{rng}, \f{s}, \f{storia} (229--234) & gli stessi, più \f{volte_uno} e \f{turni} (290--298) & gli stessi, più \f{mu} e \f{rimpianto} (364--371)\\[1mm]
-Che cosa guarda & la situazione di adesso (242) & la frequenza passata dei vicini (302) & il rimpianto accumulato (382--383)\\[1mm]
-Chi decide & un nodo alla volta (241) & tutti insieme (325--326) & tutti insieme (388--389)\\[1mm]
-Dove c'è il caso & nell'ordine dei nodi (239) & nell'inerzia (325) & nella probabilità di cambiare (388)\\[1mm]
-Quando si ferma & un giro senza cambi (247) & \f{assorbente()} (331) & \f{assorbente()} (384)\\[1mm]
-Restituisce & \f{Risultato} + mosse (255) & \f{Risultato} + credenze (334) & \f{Risultato} + rimpianti (392)\\
+Prepara & \f{rng}, \f{s}, \f{storia} (281--286) & gli stessi, più \f{volte_uno} e \f{turni} (346--354) & gli stessi, più \f{mu} e \f{rimpianto} (431--438)\\[1mm]
+Che cosa guarda & la situazione di adesso (294) & la frequenza passata dei vicini (360) & il rimpianto accumulato (451--452)\\[1mm]
+Chi decide & un nodo alla volta (293) & tutti insieme (388--389) & tutti insieme (457--458)\\[1mm]
+Dove c'è il caso & nell'ordine dei nodi (291) & nell'inerzia (388) & nella probabilità di cambiare (457)\\[1mm]
+Quando si ferma & un giro senza cambi (299) & \f{assorbente()} (394) & \f{assorbente()} (453)\\[1mm]
+Restituisce & \f{Risultato} + mosse (307) & \f{Risultato} + credenze (397) & \f{Risultato} + rimpianti (461)\\
 \bottomrule
 \end{tabular}\\[2mm]
 \includegraphics[width=0.66\linewidth]{strat_confronto.pdf}\\
@@ -692,14 +692,14 @@ for _ in range(max_iterazioni):
 \toprule
  & Risposta & Riga & & Risposta & Riga\\
 \midrule
-1 & \f{G.neighbors(i)} & 152 & 9 & l'azione \f{k}, quella giocata & 383\\
-2 & \f{s[j] == 0} & 152 & 10 & \f{False} & 240\\
-3 & \f{-c} & 159 & 11 & \f{br != s[i]} & 243\\
-4 & \f{-alfa} & 160 & 12 & \f{br} & 244\\
-5 & \f{all} & 181 & 13 & \f{not cambiato} & 247\\
-6 & \f{best_response(G, s, i, c, alfa)} & 181 & 14 & \f{break} & 252\\
-7 & \f{volte_uno[j] / turni} & 302 & 15 & \f{insieme_da_profilo(s)} & 253\\
-8 & l'azione \f{1 - k}, l'altra & 382 & & & \\
+1 & \f{G.neighbors(i)} & 179 & 9 & l'azione \f{k}, quella giocata & 452\\
+2 & \f{s[j] == 0} & 179 & 10 & \f{False} & 292\\
+3 & \f{-c} & 191 & 11 & \f{br != s[i]} & 295\\
+4 & \f{-alfa} & 192 & 12 & \f{br} & 296\\
+5 & \f{all} & 222 & 13 & \f{not cambiato} & 299\\
+6 & \f{best_response(G, s, i, c, alfa)} & 222 & 14 & \f{break} & 304\\
+7 & \f{volte_uno[j] / turni} & 360 & 15 & \f{insieme_da_profilo(s)} & 305\\
+8 & l'azione \f{1 - k}, l'altra & 451 & & & \\
 \bottomrule
 \end{tabular}
 \vspace{3mm}
@@ -712,20 +712,20 @@ for _ in range(max_iterazioni):
 \begin{frame}{6. Se il prof indica una riga e chiede\dots}
 \begin{columns}[T]
 \column{0.48\textwidth}
-\begin{panel}{``Riga 141: perché $0<c<\alpha$?''}
+\begin{panel}{``Riga 165: perché $0<c<\alpha$?''}
 \footnotesize Se $c>\alpha$, con un solo vicino fuori non conviene entrare e una strada resta scoperta. Se $c=0$, una guardia inutile non costa niente e può restare.
 \end{panel}
-\begin{panel}{``Riga 237: può non fermarsi mai?''}
+\begin{panel}{``Riga 289: può non fermarsi mai?''}
 \footnotesize No. Ogni cambio alza il potenziale, che non può salire per sempre. \f{max_iterazioni} è solo una protezione.
 \end{panel}
-\begin{panel}{``Riga 253: perché non salvi \f{s}?''}
+\begin{panel}{``Riga 305: perché non salvi \f{s}?''}
 \footnotesize \f{s} viene modificato a ogni mossa: tutta la storia mostrerebbe l'ultimo profilo. \f{insieme_da_profilo} crea ogni volta un insieme nuovo.
 \end{panel}
 \column{0.48\textwidth}
-\begin{panel}{``Riga 325: a che cosa serve l'inerzia?''}
+\begin{panel}{``Riga 388: a che cosa serve l'inerzia?''}
 \footnotesize A rompere la simmetria: se tutti aggiornano insieme possono entrare e uscire insieme senza fermarsi.
 \end{panel}
-\begin{panel}{``Riga 375: non basta il PNE?''}
+\begin{panel}{``Riga 444: non basta il PNE?''}
 \footnotesize No: un vecchio rimpianto positivo potrebbe ancora far cambiare un nodo.
 \end{panel}
 \begin{panel}{``Trovate l'insieme più piccolo?''}
