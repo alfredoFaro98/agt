@@ -6,15 +6,13 @@ Le figure usano le vere funzioni di progetto/src/strategico.py; il confronto fin
 legge progetto/results/strategico_confronto.csv. Le tabelle "in esecuzione" (figure/passi_*.tex)
 rifanno i tre algoritmi annotando le variabili, e controllano di ottenere la stessa storia.
 """
-import ast
 import csv
 import random
-import re
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from comune import ARANCIO, BLU, CITTA, POS, QUI, ROSSO, VERDE, citta, controlla, salva
+from comune import (ARANCIO, BLU, CITTA, POS, QUI, ROSSO, VERDE, citta, controlla, controlla_righe, elenco,
+                    num, salva, tabella, tt)
 from src import strategico as st
 from src.grafi import grafo_traccia, is_minimal
 
@@ -180,61 +178,10 @@ def figure():
     salva("strat_confronto")
 
 
-def controlla_righe(slide):
-    """Le slide mostrano tutto il codice del file, una volta sola e in ordine, e le
-    spiegazioni (\\riga) parlano solo di righe mostrate nella stessa slide."""
-    sorgente = Path(st.__file__).read_text(encoding="utf-8")
-    docstring = set()
-    for n in ast.walk(ast.parse(sorgente)):
-        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and ast.get_docstring(n):
-            docstring |= set(range(n.body[0].lineno, n.body[0].end_lineno + 1))
-    righe = sorgente.splitlines()
-    sopra = set()  # commenti che spiegano la funzione, subito sopra: si leggono nel file
-    for k, r in enumerate(righe):
-        if r.strip().startswith(("def ", "@")):
-            while righe[k - 1].strip().startswith("#"):
-                sopra.add(k)
-                k -= 1
-    attese = [k for k, r in enumerate(righe, 1)
-              if r.strip() and k not in docstring | sopra and not r.startswith("#")]
-    tex = (QUI / slide).read_text(encoding="utf-8")
-    mostrate = []
-    for frame in re.findall(r"\\begin\{frame\}.*?\\end\{frame\}", tex, re.S):
-        qui = [k for a, b in re.findall(r"\\righe\{(\d+)\}\{(\d+)\}", frame) for k in range(int(a), int(b) + 1)]
-        for a, b in re.findall(r"\\riga\{(\d+)(?:-(\d+))?\}", frame):
-            assert int(a) in qui and int(b or a) in qui, f"riga {a}-{b} spiegata ma non mostrata"
-        mostrate += qui
-    assert mostrate == sorted(set(mostrate)), "righe ripetute o fuori ordine"
-    mancano = sorted(set(attese) - set(mostrate))
-    assert not mancano, f"righe di codice mai mostrate: {mancano}"
-    print(f"{slide}: mostrate tutte le {len(attese)} righe di codice")
-
-
-def num(x):
-    return f"{x + 0:.2f}".rstrip("0").rstrip(".").replace("-", "$-$").replace(".", "{,}")
-
-
-def tabella(nome, colonne, intestazione, righe):
-    """Scrive figure/<nome>.tex; una riga None diventa una linea di separazione,
-    una stringa (vedi `ferma`) occupa tutta la larghezza."""
-    corpo = "\n".join("\\midrule" if r is None
-                      else rf"\multicolumn{{{len(intestazione)}}}{{@{{}}l@{{}}}}{{{r}}}\\" if isinstance(r, str)
-                      else " & ".join(map(str, r)) + r"\\" for r in righe)
-    (QUI / "figure" / f"{nome}.tex").write_text(
-        f"\\begin{{tabular}}{{@{{}}{colonne}@{{}}}}\n\\toprule\n{' & '.join(intestazione)}\\\\\n\\midrule\n"
-        f"{corpo}\n\\bottomrule\n\\end{{tabular}}\n", encoding="utf-8")
-
-
 def ferma(si, perche):
     """La riga "Ci si ferma?" alla fine di un giro o di un turno."""
     colore, risposta = ("verdecod", "Sì") if si else ("orange!60!black", "No")
     return rf"\textcolor{{{colore}}}{{\textbf{{Ci si ferma? {risposta}}}: {perche}}}"
-
-
-def elenco(nomi):
-    """A | A e B | A, B e C"""
-    nomi = list(nomi)
-    return nomi[0] if len(nomi) == 1 else ", ".join(nomi[:-1]) + " e " + nomi[-1]
 
 
 def ferma_brd(cambiati):
@@ -242,10 +189,6 @@ def ferma_brd(cambiati):
     if cambiati:
         return ferma(False, f"in questo giro {'ha' if len(cambiati) == 1 else 'hanno'} cambiato {elenco(cambiati)}, serve un altro giro")
     return ferma(True, "in un giro intero nessuno ha cambiato, quindi è un equilibrio")
-
-
-def tt(x):
-    return r"\f{" + str(x) + "}"
 
 
 def passi():
@@ -309,6 +252,6 @@ def passi():
 
 if __name__ == "__main__":
     controlla("Slide_strategico.tex", st)
-    controlla_righe("Slide_strategico.tex")
+    controlla_righe("Slide_strategico.tex", st)
     passi()
     figure()

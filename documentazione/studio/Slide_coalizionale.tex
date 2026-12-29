@@ -1,0 +1,896 @@
+% ============================================================
+%  Slide di studio: progetto/src/coalizionale.py letto riga per riga, dall'alto in basso.
+%  Solo per ripassare: non fanno parte della consegna, quindi solo in italiano.
+%  Compilazione: sh compila.sh coalizionale   (stile in stile_studio.tex)
+%  \righe{a}{b} mostra le righe vere a-b del file, con il loro numero; \riga{a-b}{...} le spiega.
+%  figure_coalizionale.py controlla che ci siano tutte le righe di codice, in ordine, ed
+%  esegue gli esempi "prova". Le tabelle coal_*.tex vengono dalle funzioni vere.
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\input{stile_studio}
+% niente legature: << e >> non devono diventare virgolette
+\usepackage{microtype}
+\DisableLigatures{family=tt*}
+\renewcommand{\f}[1]{\texttt{\frenchspacing\detokenize{#1}}}
+\newcommand{\mini}[1]{{\small #1}}
+\newcommand{\righe}[2]{\lstinputlisting[firstline=#1,lastline=#2,firstnumber=#1,numbers=left,numbersep=6pt,xleftmargin=20pt,
+  numberstyle=\tiny\color{blue!60!black},backgroundcolor=\color{blue!5},aboveskip=0pt,belowskip=0pt,style=accenti]{../../progetto/src/coalizionale.py}}
+\newcommand{\riga}[2]{\par\vspace{0.8mm}{\footnotesize\parskip=0pt\noindent\parbox[t]{12mm}{\leavevmode\scriptsize\ttfamily\bfseries\color{blue!60!black}#1}%
+  \parbox[t]{\dimexpr\linewidth-12.5mm}{\footnotesize\raggedright\leavevmode #2}\par}}
+\lstdefinestyle{accenti}{literate={à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1}
+
+\title[coalizionale.py]{\texttt{coalizionale.py}, riga per riga}
+\subtitle{Il codice del punto 2, dall'alto in basso}
+\author{Alfredo Farò}
+\institute[Unical]{Algorithmic Game Theory -- slide di studio, non da consegnare}
+\date{29 dicembre 2026}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{Come leggere queste slide}
+\begin{columns}[T]
+\column{0.46\textwidth}
+Tieni aperto \f{progetto/src/coalizionale.py} e scorri il file insieme alle slide.
+\begin{itemize}
+\item \textbf{Sfondo blu}: le righe vere del file, con il loro numero
+\item \textbf{Numeri blu}: che cosa fa ogni riga
+\item \textbf{Sfondo verde}: esempi eseguiti davvero
+\item \textbf{Arancione}: perché quel pezzo serve
+\end{itemize}
+Dove i numeri saltano ci sono i commenti sopra le funzioni (\textbf{leggili prima}), una docstring o una riga vuota: tutto il codice è mostrato.
+\column{0.51\textwidth}
+\footnotesize\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Righe & Parte & Che cosa contiene\\
+\midrule
+58--107 & 1. La scheda & import, \f{FunzioneCaratteristica}\\
+115--158 & 2. Primo voto & \f{v_copertura}\\
+166--200 & 3. Secondo voto & \f{v_archi}\\
+209--273 & 4. Terzo voto & \f{v_protetti}\\
+282--311 & 5. Mescolare & \f{somma}\\
+320--406 & 6. Shapley value & formula, esatto, Monte Carlo\\
+418--447 & 7. Il risultato & \f{minimal_set_da_shapley}\\
+\bottomrule
+\end{tabular}\\[2mm]
+\normalsize
+\begin{exbox}[il filo del file]
+\footnotesize
+voto a ogni gruppo $\to$ merito di ogni nodo $\to$ classifica $\to$ minimal security set
+\end{exbox}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Che cosa cambia rispetto al punto 1}
+\centering\footnotesize
+\begin{tabular}{@{}p{3.2cm}p{5cm}p{5.4cm}@{}}
+\toprule
+ & Punto 1: gioco strategico & Punto 2: gioco coalizionale\\
+\midrule
+Giocatori & i nodi & i nodi\\[1mm]
+Che cosa si guarda & la scelta di ognuno: entro o resto fuori & il \textbf{gruppo} (coalizione): chi c'è dentro\\[1mm]
+Il numero di base & il payoff $u_i$ di un nodo & il voto $v(C)$ di un gruppo: \textit{characteristic function}\\[1mm]
+La domanda & qual è un equilibrio (PNE)? & quanto merito ha ogni nodo (\textit{Shapley value})?\\[1mm]
+Come nasce il set & i nodi si fermano da soli & si prendono i nodi con più merito\\
+\bottomrule
+\end{tabular}
+\vspace{3mm}
+\raggedright\normalsize
+\begin{defbox}[Shapley value]
+Faccio arrivare i nodi uno alla volta, in un ordine casuale. Il \textbf{contributo marginale} di un nodo è quanto sale il voto del gruppo quando arriva lui. Lo Shapley value $\varphi_i$ è la \textbf{media} del suo contributo su tutti gli ordini possibili.
+\end{defbox}
+\mini{\textbf{Security set} (NSS): gruppo che copre tutti gli archi. \textbf{Minimale}: nessuno è di troppo.}
+\end{frame}
+
+\begin{frame}{Lo Shapley value fatto a mano: la rete A -- B -- C}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\footnotesize
+\input{figure/coal_ordini}
+\column{0.41\textwidth}
+\footnotesize
+Il voto è \f{v_copertura}: vale 1 se il gruppo copre i due archi A--B e B--C, altrimenti 0.
+\begin{itemize}
+\item Ordine \textbf{A, B, C}: con A solo manca B--C. Arriva B: tutto coperto. Il punto va a \textbf{B}.
+\item Ordine \textbf{A, C, B}: con A e C è già tutto coperto. Il punto va a \textbf{C}, e B non aggiunge niente.
+\end{itemize}
+Chi fa passare il voto da 0 a 1 si chiama \textbf{pivotale}.
+\end{columns}
+\vspace{3mm}
+\begin{exbox}[che cosa ci dice]
+B sta in mezzo e da solo copre tutto: ha 4 volte il merito degli altri. La classifica dice di prendere B, e $\{$B$\}$ è davvero un minimal security set.
+\end{exbox}
+\mini{Tutto il resto del file serve a fare questo conto \textbf{in fretta} anche con tanti nodi: gli ordini sono $n!$, con 20 nodi circa $2{,}4\cdot10^{18}$.}
+\end{frame}
+
+\begin{frame}[fragile]{Il Python che serve: quattro forme nuove}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{prova}
+>>> def doppio(x):
+...     return 2 * x
+>>> f = doppio
+>>> f(5)
+10
+>>> a, b = {"A": 1, "B": 3}, {"A": 10, "B": 20}
+>>> [(x["A"], p) for x, p in zip([a, b], [1, 2])]
+[(1, 1), (10, 2)]
+>>> phi = {"A": 0.5, "B": 1.0, "C": 0.5}
+>>> sorted(phi, key=lambda i: -phi[i])
+['B', 'A', 'C']
+>>> x = np.array([1, 2, 3, 4])
+>>> x * 10
+array([10, 20, 30, 40])
+>>> x[x > 2]
+array([3, 4])
+\end{prova}
+\column{0.48\textwidth}
+\footnotesize
+\textbf{Una funzione è un valore.} \f{f = doppio} (senza parentesi) non la esegue: le dà un altro nome. Così una funzione si può mettere \textbf{dentro una scheda}.\\[2mm]
+\textbf{\f{zip}} scorre due liste insieme, a coppie: qui ogni dizionario con il suo peso.\\[2mm]
+\textbf{\f{sorted(..., key=...)}} ordina secondo un numero. \f{lambda i: -phi[i]} è una funzione senza nome; con il meno davanti il \textbf{più grande viene primo}.\\[2mm]
+\textbf{Array di NumPy}: un'operazione vale per tutti i numeri insieme, senza \f{for}. \f{x[x > 2]} tiene solo quelli che rispettano la condizione.
+\end{columns}
+\vspace{2mm}
+\begin{exbox}[le reti degli esempi]
+\footnotesize \f{tre} = A -- B -- C \enspace(\f{nx.path_graph(["A", "B", "C"])}), \enspace \f{cinque} = A -- B -- C -- D -- E, \enspace \f{citta} = la cittadina dei video e delle slide del punto 1.
+\end{exbox}
+\end{frame}
+
+% ============================================================
+\section{La scheda}
+\begin{frame}{1. Import, nomi e costanti}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\righe{58}{68}
+\righe{71}{71}
+\column{0.49\textwidth}
+\riga{58}{tipi in forma moderna (\f{float | None}) anche con versioni di Python meno recenti}
+\riga{60}{\f{math}: qui serve il fattoriale $n!$}
+\riga{61}{\f{random}: mescola i nodi nel Monte Carlo}
+\riga{62}{nomi usati solo per i tipi. \f{Callable} vuol dire ``una funzione''}
+\riga{63}{serve per la scheda \f{FunzioneCaratteristica}}
+\riga{65}{NetworkX, i grafi}
+\riga{66}{NumPy, i conti su tanti numeri insieme}
+\riga{68}{un nodo può essere un numero, una parola\dots}
+\riga{71}{oltre 22 nodi il calcolo esatto si rifiuta: $2^{22}$ sono già più di 4 milioni di gruppi, e ogni nodo in più li \textbf{raddoppia}}
+\end{columns}
+\necessaria{Tutto il file lavora su tre oggetti: il grafo \f{G}, la scheda \f{v} (come si dà il voto) e il dizionario \f{phi} (nodo $\to$ merito).}
+\end{frame}
+
+\begin{frame}[fragile]{1. \texttt{FunzioneCaratteristica}: una regola e tre scorciatoie}
+\righe{82}{83}
+\righe{98}{102}
+\righe{106}{107}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\riga{82}{\f{frozen=True}: dopo averla creata, la scheda \textbf{non si può modificare}}
+\riga{99}{\textbf{la regola}: riceve il grafo e un gruppo, dà un numero. È l'unico campo obbligatorio oltre al nome}
+\riga{100-102}{\textbf{le scorciatoie}: \f{None} vuol dire ``non c'è''}
+\riga{106-107}{\f{__call__} permette di scrivere \f{V_ARCHI(G, C)}. \f{frozenset(C)} fa accettare anche una lista}
+\column{0.42\textwidth}
+\etprova
+\begin{prova}
+>>> V_ARCHI.nome
+'v_archi'
+>>> V_ARCHI(tre, ["B"])
+2.0
+>>> V_COPERTURA.formula is None
+True
+\end{prova}
+\end{columns}
+\necessaria{Gli algoritmi ricevono una scheda \f{v} e non sanno quale sia: la stessa \f{shapley_esatto} funziona con ogni voto, anche con uno inventato ora.}
+\end{frame}
+
+\begin{frame}{1. A che cosa serve ogni campo}
+\centering\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Campo & Risponde a & Chi lo usa & Se manca\\
+\midrule
+\f{valore} & quanto vale \textbf{un} gruppo? & chi scrive \f{v(G, C)}, i test & non può mancare\\[1mm]
+\f{marginali} & in \textbf{un ordine} di arrivo, quanto porta ognuno? & \f{shapley_monte_carlo} & usa \f{valore}, più lento\\[1mm]
+\f{su_maschere} & quanto valgono \textbf{tutti} i gruppi? & \f{shapley_esatto} & usa \f{valore}, più lento\\[1mm]
+\f{formula} & qual è \textbf{subito} lo Shapley value? & \f{shapley_formula} & errore\\
+\bottomrule
+\end{tabular}
+\vspace{4mm}
+\begin{exbox}[la chiave per capire il file]
+Per ogni voto troverai le \textbf{stesse funzioni}, sempre in quest'ordine: \f{_..._valore}, \f{_..._marginali}, \f{_..._maschere}, \f{_..._formula}. Dicono la stessa cosa in modi diversi. Se ti perdi, torna a \f{valore}: è la definizione.
+\end{exbox}
+\raggedright\mini{Il trattino \f{_} davanti al nome vuol dire ``uso interno'': da fuori si usano le schede \f{V_COPERTURA}, \f{V_ARCHI}, \f{V_PROTETTI}.}
+\end{frame}
+
+\begin{frame}{1. I tre voti sullo stesso gruppo}
+\centering
+\includegraphics[width=0.62\linewidth]{coal_voti.pdf}\\
+{\scriptsize Rosso = nel gruppo; tratteggiata = strada scoperta. La cittadina ha 7 strade e 6 nodi.}\\[2mm]
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Voto & Che cosa conta & Che cosa sa dire\\
+\midrule
+\f{v_copertura} & 1 se tutte le strade sono coperte, altrimenti 0 & solo sì o no\\
+\f{v_archi} & le strade coperte & quante ne mancano: $|E|-v(C)$\\
+\f{v_protetti} & i nodi protetti: nel gruppo, o con tutti i vicini nel gruppo & quanti nodi mancano: $n-v(C)$\\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{exbox}[che cosa hanno in comune]
+\footnotesize Tutti e tre arrivano al massimo \textbf{solo} quando il gruppo è un security set. È quello che chiede la traccia: dire se un gruppo è un NSS o quanto ne è lontano.
+\end{exbox}
+\end{frame}
+
+% ============================================================
+\section{v\_copertura}
+\begin{frame}{2. \texttt{v\_copertura}: la regola e i contributi}
+\righe{115}{116}
+\righe{123}{123}
+\righe{126}{135}
+\riga{116}{per ogni arco: almeno un estremo è in \f{C}? \f{all} chiede che valga \textbf{per tutti}; \f{float} trasforma vero/falso in 1.0/0.0}
+\riga{126-128}{chi è già arrivato, quanti archi restano scoperti, i punti di ognuno}
+\riga{130}{\f{nuovi}: gli archi che copre \f{i}. Se un vicino è già dentro, quell'arco era già coperto}
+\riga{131-132}{ricorda quanti erano scoperti \textbf{prima}, poi toglie quelli nuovi}
+\riga{133}{1 punto solo a chi porta \f{scoperti} a zero. \f{prima > 0} esclude chi arriva dopo, quando era già zero}
+\riga{134}{ora anche \f{i} è dentro}
+\necessaria{Rifare \f{valore} a ogni arrivo vorrebbe dire ricontrollare ogni volta tutti gli archi. Così basta un passaggio.}
+\end{frame}
+
+\begin{frame}[fragile]{2. \texttt{\_copertura\_marginali} in esecuzione}
+\begin{columns}[T]
+\column{0.53\textwidth}
+\footnotesize
+\input{figure/coal_copertura}\\[2mm]
+La cittadina ha 7 strade, quindi si parte con \f{scoperti} $=7$. I nodi arrivano nell'ordine della prima colonna.
+\column{0.44\textwidth}
+\etprova
+\begin{prova}
+>>> ordine = ["Piazza", "Mulino", "Porto",
+...           "Forno", "Ponte", "Scuola"]
+>>> m = _copertura_marginali(citta, ordine)
+>>> m["Porto"], m["Piazza"]
+(1.0, 0.0)
+>>> V_COPERTURA(citta, ordine[:2])
+0.0
+>>> V_COPERTURA(citta, ordine[:3])
+1.0
+\end{prova}
+\end{columns}
+\vspace{2mm}
+\begin{itemize}\footnotesize
+\item \textbf{Piazza} copre 4 strade, ma ne restano 3: contributo 0. Fa tanto lavoro, ma non è lei a \textbf{completare}.
+\item \textbf{Mulino}: la strada con la Piazza era già coperta, ne copre solo una nuova (Mulino--Forno).
+\item \textbf{Porto} copre le ultime 2: \f{prima} $=2$, \f{scoperti} $=0$. Il punto è suo.
+\item \textbf{Forno, Ponte, Scuola}: \f{scoperti} è zero, ma anche \f{prima} era zero. Contributo 0.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{2. Prima di continuare: un gruppo scritto come numero}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\mini{Un gruppo si può scrivere con una casella per nodo: 1 = dentro, 0 = fuori. Le caselle, lette come numero binario, danno la \textbf{maschera}.}\\[2mm]
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+nodo & C & B & A\\
+posizione $k$ & 2 & 1 & 0\\
+quanto vale il bit & 4 & 2 & 1\\
+\midrule
+gruppo $\{$A, C$\}$ & 1 & 0 & 1\\
+\bottomrule
+\end{tabular}\\[1mm]
+$4+1=5$: il gruppo $\{$A, C$\}$ è il numero \textbf{5}\\[2mm]
+\raggedright
+Con 3 nodi i numeri da 0 a 7 sono \textbf{tutti} i gruppi possibili. Con $n$ nodi: da 0 a $2^n-1$.
+\column{0.47\textwidth}
+\begin{prova}
+>>> 1 << 2
+4
+>>> (5 >> 2) & 1
+1
+>>> (5 >> 1) & 1
+0
+>>> 5 | (1 << 1)
+7
+>>> 7 & 5
+5
+\end{prova}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\f{1 << k} & solo la casella $k$ accesa\\
+\f{(m >> k) & 1} & la casella $k$ è accesa? (1 o 0)\\
+\f{m | (1 << k)} & \textbf{aggiunge} il nodo $k$ al gruppo\\
+\f{m & x} & ciò che è acceso in \textbf{tutti e due}\\
+\bottomrule
+\end{tabular}
+\end{columns}
+\vspace{2mm}
+\necessaria{Un array NumPy con i numeri da 0 a $2^n-1$ contiene tutti i gruppi, e una sola operazione li tratta tutti insieme. È ciò che rende veloce il calcolo esatto.}
+\end{frame}
+
+\begin{frame}{2. Contare gli archi coperti da tutti i gruppi insieme}
+\righe{142}{147}
+\righe{152}{153}
+\righe{157}{158}
+\riga{143}{un numero di posizione per ogni nodo: \f{{"A": 0, "B": 1, "C": 2}}}
+\riga{144}{un contatore a zero \textbf{per ogni gruppo}}
+\riga{145}{scorre gli archi, non i gruppi}
+\riga{146}{\f{maschere >> indice[u]} porta la casella di \f{u} in fondo; \f{|} vuol dire ``oppure''; \f{& 1} tiene solo l'ultima casella. Risultato: 1 se \f{u} o \f{w} è nel gruppo, aggiunto al contatore di ogni gruppo}
+\riga{153}{\f{==} confronta ogni contatore con il totale degli archi; \f{astype(float)} trasforma vero/falso in 1.0/0.0}
+\riga{157-158}{la scheda pronta: nome, regola, contributi, maschere. L'ultimo campo è \f{None}: non abbiamo una formula}
+\necessaria{Un ciclo su pochi archi invece che su $2^n$ gruppi. La funzione che conta è separata perché la usa anche \f{v_archi}.}
+\end{frame}
+
+\begin{frame}[fragile]{2. Le otto maschere della rete A -- B -- C}
+\centering\footnotesize
+\input{figure/coal_maschere}
+\vspace{2mm}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\etprova
+\begin{prova}
+>>> m = np.arange(8)
+>>> _archi_coperti_maschere(tre, ["A", "B", "C"], m)
+array([0, 1, 2, 2, 1, 2, 2, 2])
+>>> _copertura_maschere(tre, ["A", "B", "C"], m)
+array([0., 0., 1., 1., 0., 1., 1., 1.])
+\end{prova}
+\column{0.47\textwidth}
+\raggedright
+Gli array sono le colonne della tabella, lette dall'alto in basso.\\[1mm]
+\textbf{Prova tu la maschera 5}: arco A--B, la casella di A è accesa, $+1$; arco B--C, la casella di C è accesa, $+1$. Totale 2, cioè tutti gli archi: è un security set.
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{v\_archi}
+\begin{frame}[fragile]{3. \texttt{v\_archi}: contare gli archi coperti}
+\righe{166}{167}
+\righe{174}{174}
+\righe{176}{181}
+\righe{186}{187}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\riga{167}{come \f{v_copertura}, ma \f{sum} \textbf{conta} gli archi invece di chiedere ``tutti?''}
+\riga{179}{il contributo di \f{i} sono i suoi archi nuovi: quelli verso i vicini \textbf{non ancora arrivati}}
+\riga{186-187}{il conto esiste già: basta trasformarlo in decimali}
+\column{0.41\textwidth}
+\etprova
+\begin{prova}
+>>> _archi_marginali(tre, ["A", "B", "C"])
+{'A': 1.0, 'B': 1.0, 'C': 0.0}
+>>> _archi_marginali(tre, ["B", "A", "C"])
+{'B': 2.0, 'A': 0.0, 'C': 0.0}
+\end{prova}
+\end{columns}
+\necessaria{\f{v_copertura} premia solo chi completa; \f{v_archi} premia ogni passo avanti. Dice anche \textbf{quanto manca}, come chiede la traccia.}
+\end{frame}
+
+\begin{frame}{3. Perché lo Shapley value di \texttt{v\_archi} è grado / 2}
+\begin{columns}[T]
+\column{0.57\textwidth}
+\textbf{Un arco alla volta.} L'arco A--B dà 1 punto a chi lo copre per primo. In un ordine casuale, A arriva prima di B metà delle volte: \textbf{mezzo punto a testa}.
+\begin{defbox}[additività]
+Se $v=v_1+v_2$, allora $\varphi(v)=\varphi(v_1)+\varphi(v_2)$
+\end{defbox}
+Il voto \f{v_archi} è la \textbf{somma} di tanti piccoli voti, uno per arco. Quindi il merito di un nodo è la somma dei suoi mezzi punti:
+\[\varphi_i=\frac{\text{numero di vicini di } i}{2}\]
+\mini{Controllo: i meriti sommano a $2+5\cdot1=7$, le strade della città. Lo Shapley value divide sempre \textbf{tutto} il voto del gruppo completo (efficienza).}
+\column{0.4\textwidth}
+\centering
+\includegraphics[width=\linewidth]{coal_archi.pdf}\\
+{\scriptsize Ogni strada lascia ½ a ciascun estremo. Nel nodo: la somma.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{3. \texttt{\_archi\_formula} e la scheda \texttt{V\_ARCHI}}
+\righe{193}{193}
+\righe{195}{195}
+\righe{199}{200}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\riga{195}{\f{G.degree(i)} è il numero di vicini di \f{i}; diviso 2 è lo Shapley value. Tutto qui}
+\riga{199-200}{questa scheda ha \textbf{tutti} i campi, anche la formula}
+\vspace{2mm}
+\begin{exbox}[la conseguenza da ricordare]
+\footnotesize Su un grafo \textbf{regolare} tutti i nodi hanno lo stesso numero di vicini, quindi lo stesso merito: la classifica non distingue nessuno. È il caso della rete della traccia, dove ogni nodo ha 3 vicini e vale $1{,}5$.
+\end{exbox}
+\column{0.45\textwidth}
+\etprova
+\begin{prova}
+>>> _archi_formula(tre)
+{'A': 0.5, 'B': 1.0, 'C': 0.5}
+>>> _archi_formula(citta)["Piazza"]
+2.0
+>>> esatto = shapley_esatto(citta, V_ARCHI)
+>>> round(esatto["Piazza"], 6)
+2.0
+\end{prova}
+\end{columns}
+\necessaria{Evita di provare $2^n$ gruppi: funziona subito anche su reti enormi, ed è esatta. È il vantaggio dell'additività suggerita dalla traccia.}
+\end{frame}
+
+% ============================================================
+\section{v\_protetti}
+\begin{frame}{4. \texttt{v\_protetti}: la regola e i contributi}
+\righe{209}{210}
+\righe{217}{217}
+\righe{222}{233}
+\riga{210}{conta i nodi \f{j} che sono nel gruppo, \textbf{oppure} hanno tutti i vicini nel gruppo}
+\riga{222}{\f{mancanti[j]}: quanti vicini di \f{j} devono ancora arrivare. All'inizio tutti, cioè il grado}
+\riga{226}{\f{i} entra, quindi ora è protetto. È un punto nuovo solo se prima non lo era, cioè se gli mancava qualcuno}
+\riga{227-228}{\f{i} è arrivato: a ogni suo vicino ne manca uno in meno}
+\riga{229-230}{se al vicino \f{j}, ancora fuori, non manca più nessuno, adesso è protetto grazie a \f{i}}
+\necessaria{È la definizione della traccia, nodo per nodo. Qui un nodo può guadagnare punti anche \textbf{per i vicini} che mette al sicuro.}
+\end{frame}
+
+\begin{frame}[fragile]{4. \texttt{\_protetti\_marginali} in esecuzione}
+\footnotesize
+\centering
+\input{figure/coal_protetti}\\[2mm]
+\raggedright
+Cittadina, stesso ordine di arrivo di prima.
+\begin{itemize}
+\item \textbf{Piazza}: protegge se stessa. Ai suoi 4 vicini manca ancora qualcun altro.
+\item \textbf{Mulino}: protegge se stesso. In più il Forno aveva come vicini solo Piazza e Mulino: ora ci sono tutti e due.
+\item \textbf{Porto}: se stesso, più Ponte e Scuola, che avevano già la Piazza e aspettavano solo lui.
+\item \textbf{Gli ultimi tre} erano già protetti: \f{mancanti[i]} è zero, quindi \f{guadagno} $=0$. La somma è 6, tutti i nodi.
+\end{itemize}
+\etprova
+\begin{prova}
+>>> ordine = ["Piazza", "Mulino", "Porto", "Forno", "Ponte", "Scuola"]
+>>> list(_protetti_marginali(citta, ordine).values())
+[1.0, 2.0, 3.0, 0.0, 0.0, 0.0]
+\end{prova}
+\end{frame}
+
+\begin{frame}{4. \texttt{\_protetti\_maschere}: anche i vicini diventano un numero}
+\righe{238}{248}
+\riga{242-244}{la maschera dei vicini di \f{j}: parte da 0 e accende (\f{|=}) una casella per ogni vicino}
+\riga{245}{\f{j} è nel gruppo? (1 o 0, per ogni gruppo)}
+\riga{246}{\f{maschere & vicini} tiene solo i vicini nel gruppo. Se resta \f{vicini}, ci sono tutti}
+\riga{247}{\f{|} è ``oppure'': basta una delle due, e il nodo conta una volta sola}
+\vspace{1.5mm}
+{\footnotesize\textbf{Esempio}, rete A -- B -- C, nodo $j=$ B. I vicini sono A (vale 1) e C (vale 4): \f{vicini} $=5$.\\ Gruppo $\{$A, C$\}$: \f{5 & 5} $=5$, ci sono tutti, B è protetto. Gruppo $\{$A$\}$: \f{1 & 5} $=1\neq5$, manca C.\par}
+\necessaria{Una sola operazione controlla ``ha tutti i vicini nel gruppo?'' per tutti i $2^n$ gruppi.}
+\end{frame}
+
+\begin{frame}{4. La formula di \texttt{v\_protetti}: ogni nodo mette in palio un punto}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\footnotesize
+Prendo un nodo $j$ con $d$ vicini. Il suo punto va a chi lo rende protetto. Contano solo $j$ e i vicini: $d+1$ nodi in ordine casuale.
+\begin{itemize}
+\item \textbf{$j$ non è l'ultimo}: quando arriva si protegge da solo, il punto è suo. Probabilità $\frac{d}{d+1}$
+\item \textbf{$j$ è l'ultimo} (probabilità $\frac1{d+1}$): lo ha già protetto l'ultimo dei vicini. Ognuno dei $d$ vicini è l'ultimo con probabilità $\frac1d$, quindi prende $\frac{1}{d(d+1)}$
+\end{itemize}
+Per additività si sommano i punti di tutti:
+\[\varphi_i=\frac{d_i}{d_i+1}+\sum_{j\text{ vicino di }i}\frac{1}{d_j(d_j+1)}\]
+\column{0.48\textwidth}
+\centering
+\includegraphics[width=0.56\linewidth]{coal_quote.pdf}\\
+\raggedright\footnotesize
+\textbf{Il Mulino} ha $d=2$: tiene $\frac23$ e dà $\frac16$ a Piazza e a Forno. In tutto $\frac23+\frac16+\frac16=1$.\\[1.5mm]
+\textbf{La Piazza} tiene $\frac45$ (ha 4 vicini) e riceve $\frac16$ da ognuno: $\frac45+4\cdot\frac16\approx1{,}47$.
+\end{columns}
+\vspace{2mm}
+\begin{exbox}[l'intuizione]
+\footnotesize Ha più merito chi ha \textbf{tanti vicini che dipendono da pochi}: se un vicino ha solo te, è facile che sia tu a proteggerlo.
+\end{exbox}
+\end{frame}
+
+\begin{frame}[fragile]{4. \texttt{\_protetti\_formula} e l'elenco delle schede}
+\righe{255}{255}
+\righe{257}{265}
+\righe{269}{270}
+\righe{273}{273}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\riga{258-259}{ogni \f{j} distribuisce il suo punto; \f{d} = quanti vicini ha}
+\riga{260-261}{senza vicini è sempre protetto: \f{continue} passa al nodo dopo (ed evita di dividere per zero)}
+\riga{262-264}{la parte che \f{j} tiene per sé, poi quella di ogni vicino}
+\riga{273}{le tre schede, da cercare per nome}
+\column{0.38\textwidth}
+\etprova
+\begin{prova}
+>>> phi = _protetti_formula(tre)
+>>> [round(x, 2) for x in phi.values()]
+[0.67, 1.67, 0.67]
+>>> list(FUNZIONI)
+['v_copertura', 'v_archi',
+ 'v_protetti']
+\end{prova}
+\end{columns}
+\necessaria{Attenzione al verso: il codice \textbf{distribuisce} (\f{j} dà ai vicini), la formula \textbf{raccoglie} (\f{i} riceve). Il totale è lo stesso.}
+\end{frame}
+
+% ============================================================
+\section{somma}
+\begin{frame}{5. \texttt{somma}: creare un voto nuovo mescolandone altri}
+\righe{282}{283}
+\righe{290}{293}
+\vspace{1mm}
+\righe{295}{296}
+\righe{298}{299}
+\riga{282-283}{riceve una lista di schede e un peso per ognuna; restituisce \textbf{una scheda}}
+\riga{290}{se i pesi non ci sono, valgono tutti 1}
+\riga{291-292}{un peso per ogni funzione, altrimenti errore}
+\riga{293}{se il nome manca lo costruisce, per esempio \f{1*v_archi + 2*v_protetti}; \f{:g} toglie gli zeri inutili}
+\riga{295-296}{la regola nuova: la somma dei voti, ognuno per il suo peso}
+\riga{298-299}{fa la stessa somma su dei dizionari, nodo per nodo: servirà per contributi e formule}
+\necessaria{\f{valore} e \f{combina_dict} sono funzioni \textbf{dentro} la funzione: ricordano da sole \f{funzioni} e \f{pesi}, anche dopo che \f{somma} è finita.}
+\end{frame}
+
+\begin{frame}[fragile]{5. \texttt{somma}: le scorciatoie, solo se ci sono tutte}
+\righe{301}{311}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\riga{301}{si parte da ``nessuna scorciatoia''}
+\riga{302-304}{se \textbf{tutte} le schede hanno \f{marginali}, anche la nuova: \f{def} dà un contenuto al nome che era \f{None}}
+\riga{305-307}{lo stesso per le maschere}
+\riga{308-310}{lo stesso per la formula: è \textbf{l'additività scritta in Python}}
+\riga{311}{consegna la scheda nuova}
+\column{0.47\textwidth}
+\etprova
+\begin{prova}
+>>> mix = somma([V_ARCHI, V_PROTETTI], [1, 2])
+>>> mix.nome
+'1*v_archi + 2*v_protetti'
+>>> round(shapley_formula(tre, mix)["B"], 4)
+4.3333
+>>> somma([V_ARCHI, V_COPERTURA]).formula is None
+True
+\end{prova}
+\end{columns}
+\vspace{1mm}
+\mini{Controllo a mano per B: $1\cdot1+2\cdot\frac53=4{,}33$. Lo Shapley value della somma è la somma degli Shapley value.}
+\necessaria{La traccia chiede di esplorare più characteristic function ricordando l'additività: \f{somma} la rende uno strumento, e i test la verificano.}
+\end{frame}
+
+% ============================================================
+\section{Shapley value}
+\begin{frame}[fragile]{6. Tre modi di calcolare lo Shapley value. Il primo: la formula}
+\centering\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Funzione & Come fa & Preciso? & Fino a dove arriva\\
+\midrule
+\f{shapley_formula} & usa la formula della scheda & sì & qualsiasi rete, ma non per \f{v_copertura}\\
+\f{shapley_esatto} & prova tutti i gruppi & sì & 22 nodi\\
+\f{shapley_monte_carlo} & prova ordini a caso & quasi & qualsiasi rete e qualsiasi voto\\
+\bottomrule
+\end{tabular}\\[2mm]
+\raggedright\normalsize
+\righe{320}{320}
+\righe{322}{324}
+\begin{columns}[T]
+\column{0.47\textwidth}
+\riga{322-323}{se la scheda non ha la formula si ferma e \textbf{dice che cosa usare} al suo posto}
+\riga{324}{altrimenti la chiama. Nota le parentesi: \f{v.formula} è la funzione, \f{v.formula(G)} è il risultato}
+\column{0.5\textwidth}
+\etprova
+\begin{prova}
+>>> shapley_formula(tre, V_ARCHI)
+{'A': 0.5, 'B': 1.0, 'C': 0.5}
+>>> shapley_formula(tre, V_COPERTURA)
+Traceback (most recent call last):
+ValueError: v_copertura non ha una formula chiusa: ...
+\end{prova}
+\end{columns}
+\necessaria{Un modo solo di chiedere la formula, uguale per tutte le schede, con un errore chiaro se non c'è.}
+\end{frame}
+
+\begin{frame}{6. \texttt{shapley\_esatto}: l'idea}
+Gli ordini sono troppi ($n!$), ma tanti si somigliano. Quando arriva $i$ conta solo \textbf{chi c'è già}, non in che ordine è arrivato. Quindi basta scorrere i \textbf{gruppi} senza $i$, che sono molti meno:
+\begin{defbox}[Shapley value sui gruppi]
+\[\varphi_i=\sum_{C\text{ senza }i}\underbrace{\frac{|C|!\,(n-|C|-1)!}{n!}}_{\text{peso: quanto è probabile trovare proprio } C}\cdot\underbrace{\big(v(C\cup\{i\})-v(C)\big)}_{\text{quanto porta } i}\]
+\end{defbox}
+\textbf{Da dove viene il peso?} Conto gli ordini in cui $i$ arriva subito dopo il gruppo $C$:
+\begin{itemize}
+\item quelli di $C$ possono arrivare prima in $|C|!$ modi
+\item quelli che restano dopo $i$ sono $n-|C|-1$, e arrivano in $(n-|C|-1)!$ modi
+\item gli ordini in tutto sono $n!$
+\end{itemize}
+\begin{exbox}[quanto si risparmia con 20 nodi]
+\footnotesize Ordini: circa $2{,}4\cdot10^{18}$. Gruppi: $2^{20}$, circa un milione. Sulla rete della traccia ci vuole circa un secondo.
+\end{exbox}
+\end{frame}
+
+\begin{frame}{6. \texttt{shapley\_esatto}: dare il voto a tutti i gruppi}
+\righe{331}{331}
+\righe{340}{352}
+\riga{340-341}{l'ordine dei nodi fissa le posizioni: \f{nodi[k]} è il nodo della casella \f{k}}
+\riga{342-344}{troppi nodi: errore, con il consiglio di usare il Monte Carlo}
+\riga{345-346}{grafo vuoto: nessuno da premiare}
+\riga{347}{\f{1 << n} è $2^n$; \f{np.arange} dà i numeri da 0 a $2^n-1$: \textbf{tutti i gruppi}}
+\riga{348-349}{se la scheda sa lavorare con le maschere, i voti arrivano tutti insieme}
+\riga{350-352}{altrimenti, un gruppo alla volta: traduce la maschera \f{m} in un insieme di nodi e chiama \f{valore}}
+\necessaria{Ogni gruppo viene valutato \textbf{una volta sola}. Dopo, \f{valori[m]} è il voto del gruppo \f{m}.}
+\end{frame}
+
+\begin{frame}{6. \texttt{shapley\_esatto}: pesi e somma finale}
+\righe{354}{360}
+\righe{362}{366}
+\riga{355-357}{per ogni gruppo conta le caselle accese, cioè quanti nodi ha}
+\riga{359-360}{il peso dipende solo da \textbf{quanti} sono nel gruppo: ne bastano $n$, da 0 a $n-1$ nodi}
+\riga{364}{tiene solo i gruppi in cui la casella \f{k} è spenta: quelli \textbf{senza} \f{i}}
+\riga{365}{\f{senza_i | (1 << k)}: gli stessi gruppi \textbf{con} \f{i} aggiunto}
+\riga{365}{\f{valori[...] - valori[...]}: quanto porta \f{i} a ognuno. Per il peso, e poi \f{np.sum}}
+\necessaria{La riga 365 è la formula vista nell'idea, scritta per tutti i gruppi insieme: peso $\cdot$ (voto con $i$ $-$ voto senza $i$).}
+\end{frame}
+
+\begin{frame}[fragile]{6. La riga 365 fatta a mano: il merito di B}
+\centering\footnotesize
+\input{figure/coal_esatto}\\[2mm]
+\raggedright
+Rete A -- B -- C, voto \f{v_copertura}. B è nella casella $k=1$, quindi aggiungerlo vuol dire \f{| 2}.
+\begin{itemize}
+\item \textbf{I pesi} con $n=3$: gruppo vuoto $\frac{0!\,2!}{3!}=\frac13$, un nodo $\frac{1!\,1!}{3!}=\frac16$, due nodi $\frac{2!\,0!}{3!}=\frac13$.
+\item \textbf{Ultima riga}: A e C coprono già tutto, quindi B non porta niente.
+\item \textbf{Somma}: $\frac13+\frac16+\frac16=\frac46$. È lo stesso risultato dei 6 ordini fatti a mano all'inizio.
+\end{itemize}
+\etprova
+\begin{prova}
+>>> {i: round(x, 3) for i, x in shapley_esatto(tre, V_COPERTURA).items()}
+{'A': 0.167, 'B': 0.667, 'C': 0.167}
+\end{prova}
+\begin{exbox}[prova tu]
+\footnotesize Il merito di A: gruppi senza A = $\emptyset$, $\{$B$\}$, $\{$C$\}$, $\{$B, C$\}$. A porta 1 solo a $\{$C$\}$, che pesa $\frac16$. Quindi $\varphi_A=\frac16$.
+\end{exbox}
+\end{frame}
+
+\begin{frame}{6. \texttt{shapley\_monte\_carlo}: la preparazione}
+\begingroup\footnotesize\textbf{L'idea}: non provo tutti gli ordini, ne estraggo tanti \textbf{a caso} e faccio la media. Come un sondaggio.\par\endgroup
+\vspace{1mm}
+\righe{373}{374}
+\righe{382}{386}
+\riga{373-374}{\f{campioni}: quanti ordini estrarre; \f{seed}: rende ripetibile il caso}
+\riga{382-383}{senza campioni non si può fare una media}
+\riga{384}{un generatore casuale tutto suo: stesso \f{seed}, stessa stima}
+\riga{386}{la somma dei punti di ogni nodo, all'inizio zero}
+\vspace{2mm}
+\begin{exbox}[perché funziona]
+\footnotesize Lo Shapley value \textbf{è già} una media: quella dei contributi su tutti gli ordini. Con un campione di ordini scelti a caso si ottiene una media vicina a quella vera, tanto più quanto il campione è grande.
+\end{exbox}
+\necessaria{Con 100 nodi i gruppi sono $2^{100}$: \f{shapley_esatto} non può farcela, e \f{v_copertura} non ha una formula. Resta il Monte Carlo.}
+\end{frame}
+
+\begin{frame}{6. \texttt{shapley\_monte\_carlo}: come si calcolano i contributi}
+\righe{388}{399}
+\riga{388-389}{\f{calcola} diventa un altro nome della scorciatoia \f{marginali} (senza parentesi: non la esegue)}
+\riga{390-391}{se la scorciatoia manca, la scrive sul momento usando solo \f{valore}}
+\riga{392-393}{\f{prefisso}: chi è già arrivato; \f{precedente}: il voto del gruppo vuoto}
+\riga{394-396}{arriva \f{i}: si aggiunge al gruppo, e si ricalcola il voto}
+\riga{397}{il contributo marginale: \textbf{voto dopo meno voto prima}}
+\riga{398}{il voto di adesso sarà il ``prima'' del prossimo}
+\necessaria{Le righe 392--399 sono la \textbf{definizione} di contributo marginale. Le funzioni \f{_..._marginali} danno gli stessi numeri, più in fretta.}
+\end{frame}
+
+\begin{frame}{6. \texttt{shapley\_monte\_carlo}: il ciclo}
+\righe{401}{406}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\riga{402-403}{copia (\f{nodi[:]}) la lista e la mescola: un ordine a caso}
+\riga{404-405}{quanto ha portato ognuno in questo ordine, aggiunto al suo totale}
+\riga{406}{totale diviso numero di campioni: la media}
+\vspace{2mm}
+\footnotesize La stima con sempre più campioni (\f{seed=1}):\\[1mm]
+\centering\scriptsize
+\input{figure/coal_mc_tanti}
+\column{0.49\textwidth}
+\vspace{1mm}\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\input{figure/coal_mc}\\[1.5mm]
+\raggedright\footnotesize
+I primi 6 campioni sulla rete \f{tre}, voto \f{v_copertura}. L'ordine A, C, B è uscito due volte, B, A, C mai: con pochi campioni la stima è \textbf{sbagliata} (tutti $0{,}33$).
+\end{columns}
+\necessaria{È la media che definisce lo Shapley value, fatta su un campione: va bene per qualsiasi rete e qualsiasi voto.}
+\end{frame}
+
+\begin{frame}{6. Quanto sbaglia il Monte Carlo}
+\centering
+\includegraphics[width=0.67\linewidth]{coal_monte.pdf}\par
+\raggedright\footnotesize
+\begin{itemize}
+\item \textbf{A sinistra}: all'inizio la stima balla, poi si appoggia al valore esatto.
+\item \textbf{A destra}: l'errore scende come $1/\sqrt N$. Per \textbf{dimezzarlo} servono \textbf{4 volte} più campioni, per dividerlo per 10 ne servono 100 volte tanti.
+\item La stima è \textbf{non distorta}: in media dà il valore giusto, non sbaglia sempre dalla stessa parte.
+\end{itemize}
+\begin{exbox}[un limite che abbiamo visto]
+\footnotesize Sulla rete della traccia i meriti esatti di \f{v_copertura} sono quasi uguali (tra $0{,}049$ e $0{,}051$). L'errore, $0{,}0018$ con 10\,000 campioni, basta a \textbf{scambiare le posizioni} in classifica. Il set finale cambia, ma resta sempre minimale.
+\end{exbox}
+\end{frame}
+
+% ============================================================
+\section{Il minimal set}
+\begin{frame}{7. \texttt{minimal\_set\_da\_shapley}: prima si costruisce}
+\righe{418}{418}
+\righe{431}{442}
+\riga{431}{la posizione di ogni nodo nel grafo: serve solo per i pareggi}
+\riga{432}{\textbf{la classifica}. Si ordina per la coppia \f{(-phi[i], posizione[i])}: prima il merito più alto; a pari merito, chi viene prima nel grafo}
+\riga{434-435}{l'insieme da costruire, vuoto, e quanti archi restano scoperti}
+\riga{437-438}{tutto coperto: \f{break}, inutile continuare}
+\riga{439}{quanti archi nuovi coprirebbe \f{i}: la stessa riga di \f{_copertura_marginali}}
+\riga{440-442}{se ne copre almeno uno entra, altrimenti lo \textbf{salta}}
+\necessaria{Alla fine \f{S} è un security set, ma forse non minimale: qualcuno può essere diventato inutile.}
+\end{frame}
+
+\begin{frame}{7. \texttt{minimal\_set\_da\_shapley}: poi si pota}
+\righe{444}{447}
+\riga{444}{scorre i nodi scelti dal \textbf{meno} importante: \f{phi[i]} senza il segno meno}
+\riga{444}{\f{sorted} crea una lista nuova: per questo si può modificare \f{S} durante il ciclo}
+\riga{445}{tutti i vicini di \f{i} sono in \f{S}? Allora i suoi archi sono già coperti dall'altra parte: \f{i} è \textbf{di troppo}}
+\riga{446}{lo toglie}
+\riga{447}{\f{frozenset}: un risultato che non si può più modificare}
+\vspace{2mm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{panel}{Resta un security set?}
+\footnotesize Sì. Si toglie un nodo solo se \textbf{tutti} i suoi vicini sono dentro: nessun arco resta scoperto.
+\end{panel}
+\column{0.48\textwidth}
+\begin{panel}{Basta una passata?}
+\footnotesize Sì. Chi è stato tenuto aveva un vicino fuori, e chi è fuori non rientra mai: \textbf{resta necessario} fino alla fine.
+\end{panel}
+\end{columns}
+\necessaria{Questa parte garantisce il \textbf{minimale} chiesto dalla traccia. Un minimal set è anche un PNE del punto 1: i due approcci si incontrano qui.}
+\end{frame}
+
+\begin{frame}[fragile]{7. In esecuzione: cinque nodi in fila}
+\centering
+\includegraphics[width=0.94\linewidth]{coal_cinque.pdf}\\[1mm]
+\scriptsize\setlength{\tabcolsep}{3.5pt}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Costruzione} (righe 436--442)\\[1mm]
+\input{figure/coal_costruzione}
+\column{0.48\textwidth}
+\textbf{Potatura} (righe 444--446)\\[1mm]
+\input{figure/coal_potatura}
+\end{columns}
+\vspace{2mm}
+\footnotesize\raggedright
+Voto \f{v_archi}: B, C e D hanno 2 vicini, quindi merito 1; A ed E ne hanno uno, merito $0{,}5$.
+\begin{itemize}
+\item \textbf{C entra} perché in quel momento l'arco C--D è scoperto. Poi arriva D, che lo copre: \textbf{C diventa di troppo}, e la potatura lo toglie.
+\item \textbf{D resta}: quando tocca a lui, C è già uscito.
+\end{itemize}
+\begin{prova}
+>>> sorted(minimal_set_da_shapley(cinque, shapley_formula(cinque, V_ARCHI)))
+['B', 'D']
+\end{prova}
+\end{frame}
+
+\begin{frame}{7. Sulla cittadina, con i tre voti}
+\centering
+\includegraphics[width=0.9\linewidth]{coal_set.pdf}\\
+{\scriptsize Nel nodo: lo Shapley value. In rosso: il minimal set trovato.}
+\vspace{1mm}
+\raggedright\footnotesize
+\begin{itemize}
+\item La \textbf{Piazza} è prima in tutte e tre le classifiche: ha 4 vicini.
+\item Con \f{v_archi} gli altri cinque sono \textbf{a pari merito}, e decide l'ordine nel grafo: vengono 4 guardie.
+\item \f{v_copertura} e \f{v_protetti} si accorgono che il \textbf{Porto} vale di più: tiene insieme Ponte e Scuola. Così bastano 3 guardie.
+\end{itemize}
+\begin{exbox}[da dire all'esame]
+\footnotesize ``Tutti e tre gli insiemi sono minimali, cioè senza nodi di troppo, ma non hanno la stessa dimensione: minimale non vuol dire minimo.''
+\end{exbox}
+\end{frame}
+
+% ============================================================
+\section{Per impararlo}
+\begin{frame}{8. Punto 1 e punto 2 a confronto}
+\centering
+\includegraphics[width=0.75\linewidth]{coal_confronto.pdf}\\
+{\scriptsize Guardie in media (meno è meglio). Dati degli esperimenti: 20 seed per i metodi con il caso.}
+\vspace{1mm}
+\raggedright\footnotesize
+\begin{itemize}
+\item \textbf{Erd\H{o}s--R\'enyi e Barab\'asi--Albert}: i nodi hanno gradi diversi, quindi la classifica è utile. Lo Shapley value trova insiemi come il Fictitious Play, più piccoli di BRD e ordine casuale.
+\item \textbf{Traccia e regolare}: tutti hanno 3 vicini. Con \f{v_archi} e \f{v_protetti} sono tutti a pari merito, e la classifica \textbf{non dà informazione}.
+\end{itemize}
+\begin{exbox}[la differenza di fondo]
+\footnotesize Nel punto 1 i nodi si organizzano \textbf{da soli}, guardando solo i vicini. Nel punto 2 qualcuno calcola la classifica e \textbf{sceglie dall'alto}. Il risultato è dello stesso tipo: un minimal security set, quindi un PNE.
+\end{exbox}
+\end{frame}
+
+\begin{frame}[fragile]{8. Esercizio: completa il codice (soluzioni nella prossima slide)}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\mini{\textbf{I voti}}
+\begin{esercizio}
+# _copertura_valore
+return float(__1__(u in C __2__ w in C
+                   for u, w in G.edges))
+
+# _archi_valore: come sopra, ma con __3__
+
+# _copertura_marginali
+contributi[i] = 1.0 if __4__ and __5__ else 0.0
+
+# _archi_formula
+return {i: __6__ for i in G.nodes}
+
+# _protetti_formula
+phi[j] += __7__
+for k in G.neighbors(j):
+    phi[k] += __8__
+\end{esercizio}
+\column{0.49\textwidth}
+\mini{\textbf{Monte Carlo}}
+\begin{esercizio}
+for _ in range(campioni):
+    ordine = __9__
+    rng.__10__(ordine)
+    for i, c in calcola(G, ordine).items():
+        __11__
+return {i: __12__ for i, t in totale.items()}
+\end{esercizio}
+\mini{\textbf{Dalla classifica al minimal set}}
+\begin{esercizio}
+for i in decrescente:
+    if scoperti == 0:
+        __13__
+    nuovi = sum(1 for j in G.neighbors(i)
+                if __14__)
+    ...
+for i in sorted(S, key=...):
+    if __15__:
+        S.discard(i)
+\end{esercizio}
+\end{columns}
+\vspace{1mm}
+\begin{exbox}[come usarlo]
+\footnotesize Copri la slide dopo e scrivi le risposte su un foglio. Poi riscrivi il Monte Carlo da zero, senza guardare.
+\end{exbox}
+\end{frame}
+
+\begin{frame}{8. Soluzioni, con la riga dove controllare}
+\centering\footnotesize
+\begin{tabular}{@{}rlr@{\hspace{8mm}}rlr@{}}
+\toprule
+ & Risposta & Riga & & Risposta & Riga\\
+\midrule
+1 & \f{all} & 116 & 9 & \f{nodi[:]} & 402\\
+2 & \f{or} & 116 & 10 & \f{shuffle} & 403\\
+3 & \f{sum(1 for ... if ...)} & 167 & 11 & \f{totale[i] += c} & 405\\
+4 & \f{prima > 0} & 133 & 12 & \f{t / campioni} & 406\\
+5 & \f{scoperti == 0} & 133 & 13 & \f{break} & 438\\
+6 & \f{G.degree(i) / 2} & 195 & 14 & \f{j not in S} & 439\\
+7 & \f{d / (d + 1)} & 262 & 15 & \f{all(j in S for j in G.neighbors(i))} & 445\\
+8 & \f{1 / (d * (d + 1))} & 264 & & & \\
+\bottomrule
+\end{tabular}
+\vspace{3mm}
+\begin{exbox}[il punto 2 in cinque frasi, da dire a voce]
+\footnotesize
+(1) Do un voto a ogni gruppo di nodi, massimo solo se è un security set. (2) Lo Shapley value è quanto porta in media un nodo quando arriva, su tutti gli ordini. (3) Lo calcolo con la formula, provando tutti i gruppi, oppure con ordini a caso. (4) Prendo i nodi dal merito più alto finché tutto è coperto. (5) Tolgo quelli di troppo dal merito più basso: è un minimal set.
+\end{exbox}
+\end{frame}
+
+\begin{frame}{8. Se il prof indica una riga e chiede\dots}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{panel}{``Riga 116: perché non basta questa funzione?''}
+\footnotesize Dice solo sì o no. \f{v_archi} e \f{v_protetti} dicono anche quanto manca e, per additività, hanno una formula esatta.
+\end{panel}
+\begin{panel}{``Riga 195: perché proprio diviso 2?''}
+\footnotesize Ogni arco è un piccolo gioco tra i suoi due estremi. Il punto va a chi arriva prima: metà delle volte l'uno, metà l'altro.
+\end{panel}
+\begin{panel}{``Riga 342: perché fermarsi a 22 nodi?''}
+\footnotesize I gruppi sono $2^n$: ogni nodo in più raddoppia tempo e memoria. Oltre si usa la formula o il Monte Carlo.
+\end{panel}
+\column{0.48\textwidth}
+\begin{panel}{``Riga 406: come sapete che la stima è buona?''}
+\footnotesize Sui grafi piccoli l'abbiamo confrontata con il valore esatto: l'errore scende come $1/\sqrt N$.
+\end{panel}
+\begin{panel}{``Riga 444: a che serve la potatura?''}
+\footnotesize Un nodo entrato presto può diventare inutile quando entrano i suoi vicini, come C nella fila di cinque.
+\end{panel}
+\begin{panel}{``Riga 432: e se hanno tutti lo stesso merito?''}
+\footnotesize Decide l'ordine dei nodi nel grafo (con \f{shapley_esatto} a volte un arrotondamento). Il set resta minimale, ma la classifica non aiuta: succede sui grafi regolari.
+\end{panel}
+\end{columns}
+\end{frame}
+\end{document}

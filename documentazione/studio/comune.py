@@ -4,6 +4,7 @@
 - le righe nei blocchi \\begin{codice} devono essere davvero nel file spiegato;
 - gli esempi nei blocchi \\begin{prova} devono dare il risultato scritto (doctest).
 """
+import ast
 import doctest
 import re
 import sys
@@ -27,7 +28,8 @@ CITTA = nx.Graph([("Mulino", "Piazza"), ("Piazza", "Ponte"), ("Piazza", "Forno")
                   ("Mulino", "Forno"), ("Ponte", "Porto"), ("Scuola", "Porto")])
 
 
-def controlla(slide, modulo, sostituzioni=None):
+def controlla(slide, modulo, sostituzioni=None, reti=None):
+    """`reti`: altri grafi con cui si possono scrivere gli esempi, oltre a `citta`."""
     tex = (QUI / slide).read_text(encoding="utf-8")
     righe = {r.strip() for r in Path(modulo.__file__).read_text(encoding="utf-8").splitlines()}
     for blocco in re.findall(r"\\begin\{codice\}\n(.*?)\\end\{codice\}", tex, re.S):
@@ -38,7 +40,7 @@ def controlla(slide, modulo, sostituzioni=None):
     for k, p in enumerate(prove):
         for prima, dopo in (sostituzioni or {}).items():
             p = p.replace(prima, dopo)
-        spazio = {**vars(modulo), "citta": CITTA.copy(), "nx": nx}
+        spazio = {**vars(modulo), "citta": CITTA.copy(), "nx": nx, **(reti or {})}
         esegui.run(doctest.DocTestParser().get_doctest(p, spazio, f"{slide}, prova {k + 1}", None, 0))
     assert esegui.failures == 0 and prove
     print(f"{slide}: codice uguale a {modulo.__name__}, {esegui.tries} esempi eseguiti")
@@ -71,3 +73,58 @@ def rete(ax, G, pos, titolo=None, size=170, **k):
     nx.draw(G, pos, ax=ax, node_size=size, edgecolors="black", linewidths=0.9, **{"node_color": "white", "edge_color": GRIGIO, "width": 1.3, **k})
     if titolo:
         ax.set_title(titolo)
+
+
+def controlla_righe(slide, modulo):
+    """Le slide mostrano tutto il codice del file, una volta sola e in ordine, e le
+    spiegazioni (\\riga) parlano solo di righe mostrate nella stessa slide."""
+    sorgente = Path(modulo.__file__).read_text(encoding="utf-8")
+    docstring = set()
+    for n in ast.walk(ast.parse(sorgente)):
+        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and ast.get_docstring(n):
+            docstring |= set(range(n.body[0].lineno, n.body[0].end_lineno + 1))
+    righe = sorgente.splitlines()
+    sopra = set()  # commenti che spiegano la funzione, subito sopra: si leggono nel file
+    for k, r in enumerate(righe):
+        if r.strip().startswith(("def ", "@")):
+            while righe[k - 1].strip().startswith("#"):
+                sopra.add(k)
+                k -= 1
+    attese = [k for k, r in enumerate(righe, 1)
+              if r.strip() and k not in docstring | sopra and not r.startswith("#")]
+    tex = (QUI / slide).read_text(encoding="utf-8")
+    mostrate = []
+    for frame in re.findall(r"\\begin\{frame\}.*?\\end\{frame\}", tex, re.S):
+        qui = [k for a, b in re.findall(r"\\righe\{(\d+)\}\{(\d+)\}", frame) for k in range(int(a), int(b) + 1)]
+        for a, b in re.findall(r"\\riga\{(\d+)(?:-(\d+))?\}", frame):
+            assert int(a) in qui and int(b or a) in qui, f"riga {a}-{b} spiegata ma non mostrata"
+        mostrate += qui
+    assert mostrate == sorted(set(mostrate)), "righe ripetute o fuori ordine"
+    mancano = sorted(set(attese) - set(mostrate))
+    assert not mancano, f"righe di codice mai mostrate: {mancano}"
+    print(f"{slide}: mostrate tutte le {len(attese)} righe di codice")
+
+
+def num(x):
+    return f"{x + 0:.2f}".rstrip("0").rstrip(".").replace("-", "$-$").replace(".", "{,}")
+
+
+def tabella(nome, colonne, intestazione, righe):
+    """Scrive figure/<nome>.tex; una riga None diventa una linea di separazione,
+    una stringa (vedi `ferma`) occupa tutta la larghezza."""
+    corpo = "\n".join("\\midrule" if r is None
+                      else rf"\multicolumn{{{len(intestazione)}}}{{@{{}}l@{{}}}}{{{r}}}\\" if isinstance(r, str)
+                      else " & ".join(map(str, r)) + r"\\" for r in righe)
+    (QUI / "figure" / f"{nome}.tex").write_text(
+        f"\\begin{{tabular}}{{@{{}}{colonne}@{{}}}}\n\\toprule\n{' & '.join(intestazione)}\\\\\n\\midrule\n"
+        f"{corpo}\n\\bottomrule\n\\end{{tabular}}\n", encoding="utf-8")
+
+
+def elenco(nomi):
+    """A | A e B | A, B e C"""
+    nomi = list(nomi)
+    return nomi[0] if len(nomi) == 1 else ", ".join(nomi[:-1]) + " e " + nomi[-1]
+
+
+def tt(x):
+    return r"\f{" + str(x) + "}"

@@ -11,8 +11,8 @@ from collections import Counter
 import matplotlib.pyplot as plt
 import networkx as nx
 
-from comune import ARANCIO, BLU, ROSSO, VERDE, controlla, salva
-from figure_strategico import elenco, ferma, ferma_brd, num, tabella
+from comune import ARANCIO, BLU, ROSSO, VERDE, controlla, elenco, num, salva, tabella
+from figure_strategico import ferma, ferma_brd
 from src import strategico as st
 from src.grafi import is_minimal
 

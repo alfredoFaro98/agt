@@ -75,6 +75,10 @@ MAX_NODI_ESATTO = 22
 # Characteristic function: un valore v(C) e tre modi di calcolarlo
 # ---------------------------------------------------------------------------
 
+# È la scheda di una characteristic function: contiene la regola che dà un voto a un gruppo di
+# nodi (valore) e, se ci sono, tre scorciatoie per fare i conti più in fretta.
+# NON contiene il grafo e non calcola lo Shapley value da sola: lo fanno le funzioni shapley_*.
+# Esempio: V_ARCHI(G, {3}) dice quanti archi copre il gruppo formato dal solo nodo 3.
 @dataclass(frozen=True)
 class FunzioneCaratteristica:
     """Una characteristic function v(C) sul grafo.
@@ -97,16 +101,25 @@ class FunzioneCaratteristica:
     su_maschere: Callable[[nx.Graph, list, np.ndarray], np.ndarray] | None = None
     formula: Callable[[nx.Graph], dict] | None = None
 
+    # È il metodo che permette di usare la scheda come una funzione: V_ARCHI(G, C).
+    # NON aggiunge calcoli: trasforma C in un insieme e chiama valore.
     def __call__(self, G: nx.Graph, C: Iterable[Nodo]) -> float:
         return self.valore(G, frozenset(C))
 
 
 # --- 1. v_copertura: simple game -------------------------------------------
 
+# È una funzione che risponde "sì o no": il gruppo C copre tutti gli archi? Sì = 1, no = 0.
+# NON dice quanto manca: con un solo arco scoperto o con dieci risponde sempre 0.
+# Esempio: rete A - B - C. Il gruppo {B} vale 1, il gruppo {A} vale 0.
 def _copertura_valore(G, C):
     return float(all(u in C or w in C for u, w in G.edges))
 
 
+# È una funzione che fa arrivare i nodi uno alla volta, nell'ordine dato, e dà 1 punto a chi
+# copre l'ultimo arco scoperto (il nodo "pivotale"). Tutti gli altri prendono 0.
+# NON sceglie l'ordine e non fa la media: guarda un ordine solo.
+# Esempio: rete A - B - C, ordine A, C, B: il punto va a C, perché con A e C è tutto coperto.
 def _copertura_marginali(G, ordine):
     """Lungo l'ordine si tiene il numero di archi ancora scoperti: il nodo che
     lo porta a zero è l'unico con contributo 1."""
@@ -122,6 +135,10 @@ def _copertura_marginali(G, ordine):
     return contributi
 
 
+# È una funzione che conta gli archi coperti da TANTI gruppi in una volta sola. Ogni gruppo è
+# scritto come un numero (maschera): il bit k vale 1 se il k-esimo nodo è nel gruppo.
+# NON è una regola nuova: dà gli stessi numeri di _archi_valore, ma molto più in fretta.
+# Esempio: rete A - B - C. La maschera 5 è 101 in binario, cioè il gruppo {A, C}: 2 archi coperti.
 def _archi_coperti_maschere(G, nodi, maschere):
     indice = {v: k for k, v in enumerate(nodi)}
     coperti = np.zeros(len(maschere), dtype=np.int64)
@@ -130,20 +147,30 @@ def _archi_coperti_maschere(G, nodi, maschere):
     return coperti
 
 
+# È una funzione che fa la domanda "sì o no" di _copertura_valore a tanti gruppi insieme:
+# 1 dove gli archi coperti sono tutti, 0 altrove.
 def _copertura_maschere(G, nodi, maschere):
     return (_archi_coperti_maschere(G, nodi, maschere) == G.number_of_edges()).astype(float)
 
 
+# È la prima scheda pronta. L'ultimo campo è None: per questa funzione non abbiamo una formula.
 V_COPERTURA = FunzioneCaratteristica(
     "v_copertura", _copertura_valore, _copertura_marginali, _copertura_maschere, None)
 
 
 # --- 2. v_archi: archi coperti ----------------------------------------------
 
+# È una funzione che conta gli archi coperti dal gruppo C (almeno un estremo in C).
+# NON dice solo sì o no: gli archi totali meno questo numero dicono quanto manca.
+# Esempio: rete A - B - C. Il gruppo {A} vale 1, il gruppo {B} vale 2.
 def _archi_valore(G, C):
     return float(sum(1 for u, w in G.edges if u in C or w in C))
 
 
+# È una funzione che fa arrivare i nodi nell'ordine dato e segna quanti archi nuovi copre
+# ognuno: quelli verso i vicini che non sono ancora arrivati.
+# NON conta gli archi già coperti da un vicino arrivato prima.
+# Esempio: rete A - B - C, ordine A, B, C: A ne copre 1, B ne copre 1, C nessuno.
 def _archi_marginali(G, ordine):
     """Il contributo di i sono gli archi verso vicini non ancora arrivati."""
     dentro = set()
@@ -154,25 +181,39 @@ def _archi_marginali(G, ordine):
     return contributi
 
 
+# È una funzione che dà _archi_valore per tanti gruppi insieme: il conto lo ha già fatto
+# _archi_coperti_maschere, qui i numeri diventano solo decimali (float).
 def _archi_maschere(G, nodi, maschere):
     return _archi_coperti_maschere(G, nodi, maschere).astype(float)
 
 
+# È la formula veloce: lo Shapley value di un nodo è la metà del suo numero di vicini.
+# NON prova né gruppi né ordini: per questo va bene su reti di qualsiasi dimensione.
+# Esempio: rete A - B - C: A vale 0.5, B vale 1, C vale 0.5.
 def _archi_formula(G):
     """Additività: ogni arco dà 1/2 a ciascun estremo, quindi phi_i = grado / 2."""
     return {i: G.degree(i) / 2 for i in G.nodes}
 
 
+# È la seconda scheda pronta: ha tutte e tre le scorciatoie, anche la formula.
 V_ARCHI = FunzioneCaratteristica(
     "v_archi", _archi_valore, _archi_marginali, _archi_maschere, _archi_formula)
 
 
 # --- 3. v_protetti: nodi protetti (definizione della traccia) -----------------
 
+# È una funzione che conta i nodi protetti dal gruppo C: quelli che sono in C, oppure che
+# hanno tutti i vicini in C.
+# NON conta gli archi: qui il punto è per i nodi. Un nodo senza vicini è sempre protetto.
+# Esempio: rete A - B - C. Il gruppo {A} vale 1, il gruppo {B} vale 3 (protegge anche A e C).
 def _protetti_valore(G, C):
     return float(sum(1 for j in G.nodes if j in C or all(k in C for k in G.neighbors(j))))
 
 
+# È una funzione che fa arrivare i nodi nell'ordine dato e segna quanti nodi in più sono
+# protetti grazie a ognuno: se stesso, e i vicini a cui mancava solo lui.
+# NON dà punti per un nodo che era già protetto.
+# Esempio: rete A - B - C, ordine A, B, C: A prende 1 (se stesso), B prende 2 (se stesso e C), C prende 0.
 def _protetti_marginali(G, ordine):
     """mancanti[j] = vicini di j non ancora arrivati. Quando arriva i:
     - i diventa protetto, se non lo era già (cioè se gli mancavano vicini);
@@ -192,6 +233,8 @@ def _protetti_marginali(G, ordine):
     return contributi
 
 
+# È una funzione che dà _protetti_valore per tanti gruppi insieme, usando le maschere.
+# Anche i vicini di un nodo diventano una maschera: così "tutti i vicini sono nel gruppo?" è un solo confronto.
 def _protetti_maschere(G, nodi, maschere):
     indice = {v: k for k, v in enumerate(nodi)}
     protetti = np.zeros(len(maschere), dtype=np.int64)
@@ -205,6 +248,10 @@ def _protetti_maschere(G, nodi, maschere):
     return protetti.astype(float)
 
 
+# È la formula veloce per i nodi protetti: ogni nodo j mette in palio 1 punto e lo divide tra
+# sé, d/(d+1), e i suoi d vicini, 1/(d(d+1)) a testa.
+# NON prova né gruppi né ordini. Un nodo senza vicini non mette in palio niente.
+# Esempio: rete A - B - C: A vale 2/3, B vale 5/3, C vale 2/3 (in tutto 3, i nodi della rete).
 def _protetti_formula(G):
     """Additività: somma dei giochi v_j di ogni nodo (vedi la docstring del modulo)."""
     phi = {i: 0.0 for i in G.nodes}
@@ -218,14 +265,20 @@ def _protetti_formula(G):
     return phi
 
 
+# È la terza scheda pronta, anche questa con tutte le scorciatoie.
 V_PROTETTI = FunzioneCaratteristica(
     "v_protetti", _protetti_valore, _protetti_marginali, _protetti_maschere, _protetti_formula)
 
+# È l'elenco delle tre schede, da cercare per nome: FUNZIONI["v_archi"]. Lo usano app ed esperimenti.
 FUNZIONI = {f.nome: f for f in (V_COPERTURA, V_ARCHI, V_PROTETTI)}
 
 
 # --- combinazioni lineari: l'additività in pratica --------------------------
 
+# È una funzione che crea una scheda nuova mescolando quelle che riceve, ognuna con il suo peso.
+# NON calcola lo Shapley value e non modifica le schede di partenza. Una scorciatoia c'è nella
+# scheda nuova solo se ce l'hanno tutte quelle mescolate.
+# Esempio: somma([V_ARCHI, V_PROTETTI], [1, 2]) dà il voto "archi coperti + 2 volte i nodi protetti".
 def somma(funzioni: list[FunzioneCaratteristica], pesi: list[float] | None = None,
           nome: str | None = None) -> FunzioneCaratteristica:
     """La characteristic function  v = somma_k pesi[k] * funzioni[k].
@@ -262,6 +315,8 @@ def somma(funzioni: list[FunzioneCaratteristica], pesi: list[float] | None = Non
 # Shapley value
 # ---------------------------------------------------------------------------
 
+# È una funzione che dà lo Shapley value con la formula veloce, se la scheda ce l'ha.
+# NON ripiega su un altro metodo: se la formula manca (v_copertura) si ferma con un errore.
 def shapley_formula(G: nx.Graph, v: FunzioneCaratteristica) -> dict:
     """Shapley value esatto in forma chiusa (solo se v ha una formula)."""
     if v.formula is None:
@@ -269,6 +324,10 @@ def shapley_formula(G: nx.Graph, v: FunzioneCaratteristica) -> dict:
     return v.formula(G)
 
 
+# È una funzione che calcola lo Shapley value preciso: dà un voto a TUTTI i gruppi possibili,
+# poi per ogni nodo fa la media pesata di quanto migliora i gruppi in cui entra.
+# NON va bene per reti grandi: i gruppi sono 2^n, quindi oltre 22 nodi si rifiuta.
+# Esempio: rete A - B - C con v_copertura: A vale 1/6, B vale 4/6, C vale 1/6.
 def shapley_esatto(G: nx.Graph, v: FunzioneCaratteristica) -> dict:
     """Shapley value esatto con la formula sui sottoinsiemi:
 
@@ -307,6 +366,10 @@ def shapley_esatto(G: nx.Graph, v: FunzioneCaratteristica) -> dict:
     return phi
 
 
+# È una funzione che stima lo Shapley value: mescola i nodi tante volte, ogni volta guarda
+# quanto porta ognuno quando arriva, e alla fine fa la media.
+# NON dà il valore preciso: più campioni, meno errore (per dimezzarlo ne servono 4 volte tanti).
+# Va bene anche per reti grandi e per le funzioni senza formula.
 def shapley_monte_carlo(G: nx.Graph, v: FunzioneCaratteristica, campioni: int = 1000,
                         seed: int | None = None) -> dict:
     """Stima Monte Carlo: media dei contributi marginali su ordini casuali.
@@ -347,6 +410,11 @@ def shapley_monte_carlo(G: nx.Graph, v: FunzioneCaratteristica, campioni: int = 
 # Dallo Shapley value a un minimal network security set
 # ---------------------------------------------------------------------------
 
+# È una funzione che passa dalla classifica dei nodi a un minimal security set: prima aggiunge
+# i nodi dal più importante finché tutto è coperto, poi toglie quelli di troppo dal meno importante.
+# NON calcola lo Shapley value (lo riceve già pronto in phi) e NON garantisce l'insieme più
+# piccolo possibile: garantisce che nessun nodo sia di troppo.
+# Esempio: rete A - B - C con phi = 0.5, 1, 0.5: prende B, tutto è coperto, si ferma: {B}.
 def minimal_set_da_shapley(G: nx.Graph, phi: dict) -> frozenset:
     """Un minimal NSS guidato dallo Shapley value.
 
