@@ -14,8 +14,8 @@ Le sigle (S1, C1, M1...) sono quelle di [STATO_COMPITI.md](STATO_COMPITI.md). I 
 ## Mappa della discussione e del report
 
 La versione principale delle slide per la consegna è **in inglese**:
-[Slide_AGT_Discussione.pdf](documentazione/pdf/Slide_AGT_Discussione.pdf).
-La [versione italiana](documentazione/pdf/Slide_AGT_Discussione_IT.pdf) e la
+[Slide_AGT_Discussione.pdf](<documentazione/pdf/[CONSEGNA] Slide_AGT_Discussione.pdf>).
+La [versione italiana](<documentazione/pdf/[STUDIO] Slide_AGT_Discussione_IT.pdf>) e la
 [guida all’esposizione](documentazione/slide/GUIDA_Discussione.md) servono per prepararsi.
 La slide 2 elenca le richieste della traccia. La fascia in alto evidenzia il punto
 corrente nelle slide di soluzione, con la stessa numerazione del report.

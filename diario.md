@@ -432,3 +432,9 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Spiegazioni:** aggiornati note Beamer, GUIDA_Discussione.md, VIDEO_E_TRACCIA.md con mappa punti → slide → report, README principale e del progetto, stato dei compiti e istruzioni locali. I video già esistenti non vengono rigenerati.
 - **Consegna:** prepara_consegna.sh copia la nuova presentazione inglese come Slides.pdf; le slide italiane restano supporto allo studio. Report disponibili in entrambe le lingue. La cartella di consegna e lo zip non vengono rigenerati in questa sessione.
 - **Controlli:** quattro PDF compilati e riaperti, 0 overfull e riferimenti risolti; rendering controllato, testo nei limiti; esempi e numeri principali verificati contro codice e CSV; 12 note orali per lingua compilate, tempi indicativi sommati a 570 secondi; sintassi dello script di consegna verificata. Codice applicativo e risultati invariati. Restano prova cronometrata e zip definitivo.
+
+
+### 46. Prefissi dei PDF della presentazione (1 gennaio 2027)
+- **Richiesta:** usare [CONSEGNA] sulle slide corrette e discutere il ruolo dei grafici e degli approfondimenti A1–A3.
+- **Nomi:** la nuova inglese diventa `[CONSEGNA] Slide_AGT_Discussione.pdf`; la nuova italiana `[STUDIO] Slide_AGT_Discussione_IT.pdf`. I due PDF precedenti diventano `[ARCHIVIO] Slide_AGT.pdf` e `[ARCHIVIO] Slide_AGT_IT.pdf`, conservandone i contenuti.
+- **Coerenza:** aggiornati compilazione delle due versioni, compilazione dell'archivio, script dello zip, README, guida e collegamenti. I contenuti delle slide non cambiano: il confronto su quali grafici reintrodurre resta aperto con l'utente. A1–A3 sono approfondimenti fuori dai 10 minuti, non altri punti della traccia.

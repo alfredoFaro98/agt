@@ -26,8 +26,8 @@ Per esercitarsi: doppio clic su **`Avvia quiz.bat`** nella cartella principale, 
 ## Presentazione e report del progetto
 
 La nuova presentazione per la discussione è in
-[inglese](documentazione/pdf/Slide_AGT_Discussione.pdf), lingua principale di
-consegna, con [supporto italiano](documentazione/pdf/Slide_AGT_Discussione_IT.pdf).
+[inglese](<documentazione/pdf/[CONSEGNA] Slide_AGT_Discussione.pdf>), lingua principale di
+consegna, con [supporto italiano](<documentazione/pdf/[STUDIO] Slide_AGT_Discussione_IT.pdf>).
 Contiene 12 slide principali e 3 approfondimenti: la slide 2 presenta la traccia,
 poi una fascia distingue punto 1 (gioco strategico), punto 2 (gioco coalizionale)
 e punto 3 (assegnazione ai vendor). La [guida all’esposizione](documentazione/slide/GUIDA_Discussione.md)

@@ -81,7 +81,7 @@ il punto 2 usa contributi coalizionali per scegliere un insieme minimale;
 il punto 3 assegna servizi all’insieme già fissato. Le slide principali per la
 consegna sono in inglese. La versione per la discussione, con roadmap iniziale e
 fascia che evidenzia il punto corrente, è in
-[`documentazione/pdf/Slide_AGT_Discussione.pdf`](../documentazione/pdf/Slide_AGT_Discussione.pdf)
+[`documentazione/pdf/Slide_AGT_Discussione.pdf`](<../documentazione/pdf/[CONSEGNA] Slide_AGT_Discussione.pdf>)
 nel repository. La [guida](../documentazione/slide/GUIDA_Discussione.md) propone
 una prova da 9:30 ancora da cronometrare.
 

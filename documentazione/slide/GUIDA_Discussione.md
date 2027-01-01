@@ -5,11 +5,15 @@ Le presentazioni originali `Slide_AGT.tex` e `Slide_AGT_IT.tex` restano il rifer
 per il confronto. Report e spiegazioni seguono ora la stessa struttura. Codice e
 risultati restano invariati; la cartella di consegna va rigenerata separatamente.
 
-- [PDF inglese, versione principale per la consegna](../pdf/Slide_AGT_Discussione.pdf)
-- [PDF italiano, supporto allo studio](../pdf/Slide_AGT_Discussione_IT.pdf)
+- [PDF inglese, versione principale per la consegna](<../pdf/[CONSEGNA] Slide_AGT_Discussione.pdf>)
+- [PDF italiano, supporto allo studio](<../pdf/[STUDIO] Slide_AGT_Discussione_IT.pdf>)
 - [Sorgente italiano](Slide_AGT_Discussione_IT.tex)
 - [Sorgente inglese](Slide_AGT_Discussione.tex)
 - [Contenuti e note orali bilingui](discussione_comune.tex)
+
+I nomi distinguono i ruoli: **[CONSEGNA]** è la presentazione inglese attuale,
+**[STUDIO]** è il supporto italiano, **[ARCHIVIO]** identifica le presentazioni
+precedenti conservate per il confronto.
 
 ## Percorso per una prova da 9 minuti e 30 secondi
 
@@ -98,6 +102,10 @@ La penalizzazione dei budget bassi motiva invece il confronto con obiettivi di e
 
 ## Approfondimenti pronti per le domande
 
+La **A** di A1, A2 e A3 significa **Appendix**, cioè appendice. Sono le tre slide
+successive alle 12 principali: si aprono se servono per rispondere alle domande.
+Non sono altri tre giochi o altre consegne da esporre nei 10 minuti.
+
 - **A1:** perché il semplice profilo PNE non basta come criterio d'arresto per FP e RM.
 - **A2:** formula di `v_protetti`, calcolo esatto e Monte Carlo, nodi isolati ed efficienza
   generale `somma(phi) = v(V) - v(vuoto)`.
@@ -115,7 +123,7 @@ powershell -ExecutionPolicy Bypass -File .\compila_discussione.ps1
 Lo script usa l'ambiente Python del progetto, controlla i numeri contro i CSV
 originali e compila entrambe le lingue con due passate LaTeX. I dati generati e i
 file intermedi rimangono in `build/`. I soli PDF copiati in `documentazione/pdf/`
-sono `Slide_AGT_Discussione_IT.pdf` e `Slide_AGT_Discussione.pdf`.
+sono `[STUDIO] Slide_AGT_Discussione_IT.pdf` e `[CONSEGNA] Slide_AGT_Discussione.pdf`.
 
 Le traduzioni risiedono nello stesso corpo `discussione_comune.tex`, così un
 intervento sui contenuti può aggiornare italiano e inglese nello stesso punto.

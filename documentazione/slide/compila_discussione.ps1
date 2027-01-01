@@ -1,5 +1,6 @@
 # Compila soltanto la versione alternativa, in entrambe le lingue.
-# Gli originali [CONSEGNA] Slide_AGT*.pdf non vengono toccati.
+# [CONSEGNA] identifica l'inglese; [STUDIO] l'italiano.
+# Gli originali, conservati come [ARCHIVIO], non vengono toccati.
 # Uso: powershell -File compila_discussione.ps1
 param([string]$Python = "")
 $ErrorActionPreference = 'Stop'
@@ -37,7 +38,8 @@ try {
         }
         $overfull = @(Select-String -LiteralPath "build/$nome.log" -Pattern 'Overfull').Count
         if ($overfull -gt 0) { throw "$nome contiene $overfull overfull: correggere prima della consegna." }
-        Copy-Item -LiteralPath "build/$nome.pdf" -Destination "../pdf/$nome.pdf" -Force
-        Write-Output "OK $nome.pdf (0 overfull)"
+        $destinazione = if ($nome -eq 'Slide_AGT_Discussione') { "[CONSEGNA] $nome.pdf" } else { "[STUDIO] $nome.pdf" }
+        Copy-Item -LiteralPath "build/$nome.pdf" -Destination "../pdf/$destinazione" -Force
+        Write-Output "OK $destinazione (0 overfull)"
     }
 } finally { Pop-Location }

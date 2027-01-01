@@ -21,5 +21,5 @@ done
 # Le slide originali restano nel repository per confronto, l'italiano per studio.
 cp "$PDF/[CONSEGNA] Report_AGT.pdf"    "$DEST/Report.pdf"
 cp "$PDF/[CONSEGNA] Report_AGT_IT.pdf" "$DEST/Report_IT.pdf"
-cp "$PDF/Slide_AGT_Discussione.pdf"    "$DEST/Slides.pdf"
+cp "$PDF/[CONSEGNA] Slide_AGT_Discussione.pdf" "$DEST/Slides.pdf"
 echo "Pronta: $DEST ($(find "$DEST" -type f | wc -l) file, $(du -sh "$DEST" | cut -f1))"
