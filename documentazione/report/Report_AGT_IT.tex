@@ -479,14 +479,14 @@ medio di 28--36, contro 71--76 di quelli abbinati.
 \centering
 \includegraphics[width=0.85\linewidth]{matching_capacita.png}
 \caption{Welfare (in percentuale del caso 1) e giocatori unmatched quando ogni vendor ha lo stesso
-numero di articoli, in funzione degli articoli totali per giocatore; media su 20 istanze e sulle
-quattro classi di grafi.}
+numero di articoli, in funzione dell’obiettivo di scorta per giocatore $r$, con
+$c_k=\lceil r|S|/5\rceil$ articoli per vendor. Media su 20 istanze e sulle quattro classi di grafi.}
 \label{fig:capacity}
 \end{figure}
 
-\textbf{Welfare e scarsità} (Figura~\ref{fig:capacity}). Con articoli pari al 10\% dei giocatori il
-welfare è il 19\% del caso 1; con tanti articoli quanti giocatori è il 70\%. Anche con il 150\%
-resta all'81\%. Con articoli infiniti la maggior parte dei giocatori compra lo \emph{stesso} vendor
+\textbf{Welfare e scarsità} (Figura~\ref{fig:capacity}). Con rapporto obiettivo $r=0.1$ il
+welfare è il 19\% del caso 1; con $r=1$ è il 70\%, con $r=1.5$ è l'81\%. Sono rapporti
+nominali: gli articoli effettivi vengono arrotondati per eccesso per ogni vendor. Con articoli infiniti la maggior parte dei giocatori compra lo \emph{stesso} vendor
 economico e sicuro; quando le sue scorte finiscono, i giocatori con poco budget non possono
 permettersi gli altri. Circa il 16\% dei giocatori resta unmatched per il budget, qualunque sia la
 capacità.

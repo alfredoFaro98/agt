@@ -28,9 +28,10 @@ Per esercitarsi: doppio clic su **`Avvia quiz.bat`** nella cartella principale, 
 La nuova presentazione per la discussione è in
 [inglese](<documentazione/pdf/[CONSEGNA] Slide_AGT_Discussione.pdf>), lingua principale di
 consegna, con [supporto italiano](<documentazione/pdf/[STUDIO] Slide_AGT_Discussione_IT.pdf>).
-Contiene 12 slide principali e 3 approfondimenti: la slide 2 presenta la traccia,
+Contiene 12 slide, tutte parte dell’esposizione: la slide 2 presenta la traccia,
 poi una fascia distingue punto 1 (gioco strategico), punto 2 (gioco coalizionale)
-e punto 3 (assegnazione ai vendor). La [guida all’esposizione](documentazione/slide/GUIDA_Discussione.md)
+e punto 3 (assegnazione ai vendor). Tre grafici mostrano errore Monte Carlo,
+confronto tra approcci e welfare al variare delle scorte. La [guida all’esposizione](documentazione/slide/GUIDA_Discussione.md)
 collega slide, passaggi orali e tempi indicativi.
 
 Il [report inglese](documentazione/pdf/[CONSEGNA]%20Report_AGT.pdf) e la

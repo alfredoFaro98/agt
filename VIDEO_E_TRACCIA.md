@@ -18,14 +18,16 @@ La versione principale delle slide per la consegna è **in inglese**:
 La [versione italiana](<documentazione/pdf/[STUDIO] Slide_AGT_Discussione_IT.pdf>) e la
 [guida all’esposizione](documentazione/slide/GUIDA_Discussione.md) servono per prepararsi.
 La slide 2 elenca le richieste della traccia. La fascia in alto evidenzia il punto
-corrente nelle slide di soluzione, con la stessa numerazione del report.
+corrente nelle slide di soluzione, con la stessa numerazione del report. Il PDF
+ha 12 slide complessive e termina con le conclusioni. I grafici sono alle slide
+8 (Monte Carlo), 9 (confronto) e 11 (welfare e scorte).
 
 | Richiesta | Slide della discussione | Report | Che cosa dimostriamo o confrontiamo |
 |---|---|---|---|
 | Traccia e problema | 2–3 | §1 | I tre risultati richiesti e la distinzione tra minimale e minimo. |
-| **Punto 1: gioco strategico** | **4–6**, A1 | **§2** | Payoff, PNE equivalenti agli insiemi minimali, potenziale e confronto tra dinamiche. |
-| **Punto 2: gioco coalizionale** | **7–9**, A2 | **§3** | Funzioni caratteristiche, Shapley, costruzione e potatura, confronto con il punto 1. |
-| **Punto 3: assegnazione ai vendor** | **10–11**, A3 | **§4** | Utility, ottimo con scorte illimitate o limitate, nodi senza servizio. |
+| **Punto 1: gioco strategico** | **4–6** | **§2** | Payoff, PNE equivalenti agli insiemi minimali, potenziale e confronto tra dinamiche. |
+| **Punto 2: gioco coalizionale** | **7–9** | **§3** | Funzioni caratteristiche, Shapley, costruzione e potatura, confronto con il punto 1. |
+| **Punto 3: assegnazione ai vendor** | **10–11** | **§4** | Utility, ottimo con scorte illimitate o limitate, nodi senza servizio. |
 | Risultati, limiti ed estensioni | 12 | §5–6 | Riproducibilità, ambito degli esperimenti, copertura finanziabile ed equità. |
 
 **Precisioni per la discussione.** Il potenziale garantisce la terminazione della

@@ -18,8 +18,8 @@ precedenti conservate per il confronto.
 ## Percorso per una prova da 9 minuti e 30 secondi
 
 È un obiettivo di prova, da verificare parlando con il cronometro. Le pause per
-indicare le figure fanno parte del tempo. Gli approfondimenti A1–A3 restano fuori
-dall'esposizione principale e servono alle domande.
+indicare le figure fanno parte del tempo. Il PDF contiene esattamente 12 slide,
+tutte appartenenti all’esposizione. I dettagli tecnici sono nel report e nelle note orali.
 
 | Slide | Tempo | Cosa deve capire chi ascolta |
 |---|---:|---|
@@ -30,10 +30,10 @@ dall'esposizione principale e servono alle domande.
 | 5. Gli equilibri | 0:55 | Le condizioni locali di equilibrio danno copertura e assenza di ridondanza. Il potenziale giustifica la BRD. |
 | 6. Le dinamiche | 1:00 | Il modo di aggiornare le azioni influenza tempo e dimensione dell'equilibrio raggiunto. |
 | 7. Il contributo dei nodi | 1:00 | Lo Shapley è un contributo marginale medio. L'additività rende immediata la formula per gli archi. |
-| 8. Dalla classifica al set | 0:55 | La classifica guida l'ordine. Costruzione e potatura garantiscono la minimalità. |
-| 9. Il confronto | 0:50 | Sulle reti irregolari esaminate la priorità per grado aiuta. I risultati riguardano un esemplare per famiglia. |
+| 8. Dallo Shapley al set | 0:55 | Grafico dell’errore Monte Carlo. La classifica guida l’ordine, costruzione e potatura garantiscono minimalità anche con punteggi stimati. |
+| 9. Il confronto | 0:50 | Grafico BRD/FP/Shapley sulle quattro reti: medie e risultato deterministico sono distinti; un esemplare per famiglia. |
 | 10. I vendor | 0:55 | La utility è una scelta di modello. La capacità rende interdipendenti gli acquisti. |
-| 11. La scarsità | 0:50 | A dati uguali, le scorte riducono welfare e serviti. Unmatched è ammesso dalla traccia. |
+| 11. La scarsità | 0:50 | Curva welfare/scorte: ottimo e greedy, medie su 80 istanze; il budget continua a escludere nodi. |
 | 12. Risultati ed estensioni | 0:30 | I tre punti hanno garanzie diverse e suggeriscono sviluppi precisi. |
 | **Totale principale** | **9:30** | **30 secondi di margine rispetto ai 10 minuti.** |
 
@@ -69,27 +69,36 @@ La tabella della slide 6 confronta cardinalità e tempi dello stesso esperimento
 e misurare quanto ogni nodo contribuisce alla copertura». Sullo Shapley parti
 dall'ordine di arrivo. La formula d/2 viene dopo, come conseguenza dell'additività.
 
-**Dalla classifica alla validità.** La stella rende intuitiva la scelta del centro,
-ma non è la dimostrazione generale. Sottolinea che la procedura funziona anche con
-classifiche diverse: lo Shapley influenza la qualità della scelta, la potatura ne
-certifica la minimalità. Non promettere il vertex cover minimo.
+**Dalla classifica alla validità.** Nella slide 8 indica il grafico Monte Carlo:
+più campioni riducono l’errore dello Shapley con andamento compatibile con 1/√N.
+Le tre curve riguardano funzioni caratteristiche diverse. La precisione della
+classifica influenza quale set otteniamo; costruzione e potatura garantiscono la
+minimalità anche con punteggi rumorosi. Non promettere il vertex cover minimo.
+
+**Dal set al confronto.** Nella slide 9 mostra le quattro reti e leggi le etichette
+sulle barre. Shapley usa la formula per gli archi, quindi il suo ordine coincide
+con il grado. BRD e FP riportano medie su 20 seed. Il grafico usa un asse con base
+zero. La regolarità rende costanti le formule chiuse, ma non ogni possibile
+Shapley value.
 
 **Dal set agli acquisti.** «Finora ho deciso dove vorrei mettere le protezioni.
 Ora verifico quali servizi possono acquistare quei nodi». Spiega prima perché
 senza capacità ognuno può scegliere da solo. La contesa per gli articoli motiva
 poi l'assegnamento centrale.
 
-**Dai risultati alle estensioni.** La slide 11 mostra gli stessi giocatori, budget,
-prezzi e livelli nei due casi. La differenza deriva solo dalle scorte. Unmatched
-è un esito consentito dalla traccia: dopo gli acquisti non è garantita la copertura
-effettiva della rete. Questa osservazione motiva la scelta congiunta di set e vendor.
-La penalizzazione dei budget bassi motiva invece il confronto con obiettivi di equità.
+**Dai risultati alle estensioni.** La slide 11 varia le scorte mantenendo fissi
+budget, prezzi e livelli all’interno di ogni istanza. Riassume 20 istanze per
+ciascuna delle quattro reti. Il rapporto r è un obiettivo di scorta: ogni vendor
+ha ceil(r·|S|/5) articoli. A r=1 il welfare ottimo è circa il 70% dell’illimitato,
+a r=1.5 circa l’81%. Il planner supera il greedy; circa il 16% rimane escluso per
+budget. Unmatched è consentito e la copertura effettiva non è garantita dopo gli
+acquisti. Questo motiva la scelta congiunta di set/vendor e gli obiettivi di equità.
 
 ## Precisioni da mantenere all'orale
 
 - La BRD termina grazie al potenziale. Per RM le 240/240 convergenze complessive
   costituiscono un risultato empirico del confronto, non un teorema generale di
-  convergenza di RM ai PNE. Per il criterio d'arresto si veda A1.
+  convergenza di RM ai PNE. I criteri d’arresto sono spiegati nel report §2.3.
 - I 20 seed delle dinamiche agiscono su un grafo fissato per famiglia. Non sono
   20 grafi diversi. I tempi nelle tabelle sono quelli dei risultati originali.
 - Con `v_archi`, ordinare per Shapley equivale esattamente a ordinare per grado.
@@ -100,17 +109,19 @@ La penalizzazione dei budget bassi motiva invece il confronto con obiettivi di e
 - Il numero di test descrive controlli implementati. Le dimostrazioni restano
   necessarie per le garanzie generali.
 
-## Approfondimenti pronti per le domande
+## Grafici e dettagli del modello
 
-La **A** di A1, A2 e A3 significa **Appendix**, cioè appendice. Sono le tre slide
-successive alle 12 principali: si aprono se servono per rispondere alle domande.
-Non sono altri tre giochi o altre consegne da esporre nei 10 minuti.
+- **Slide 8:** errore Monte Carlo per le tre funzioni, sulla rete della traccia e
+  mediato su 10 seed. I numeri provengono da `coalizionale_monte_carlo.csv`.
+- **Slide 9:** confronto delle cardinalità BRD/FP/Shapley sulle quattro reti,
+  da `coalizionale_confronto.csv`.
+- **Slide 11:** welfare dell’ottimo e del greedy rispetto alle scorte, da
+  `matching_capacita.csv`.
 
-- **A1:** perché il semplice profilo PNE non basta come criterio d'arresto per FP e RM.
-- **A2:** formula di `v_protetti`, calcolo esatto e Monte Carlo, nodi isolati ed efficienza
-  generale `somma(phi) = v(V) - v(vuoto)`.
-- **A3:** riduzione del matching con capacità a caselle, opzioni unmatched e confronto
-  con l'ottimo per forza bruta.
+Il report conserva i dettagli completi: criteri d’arresto nel §2.3, formule
+Shapley e precisione del Monte Carlo nel §3, riduzione dell’assegnamento nel §4.2.
+Le note delle slide 6 e 10 ricordano rispettivamente arresto assorbente e caselle
+per gli articoli. La presentazione termina con la slide 12 delle conclusioni.
 
 ## Rigenerazione
 
@@ -120,8 +131,8 @@ Dalla cartella `documentazione/slide`:
 powershell -ExecutionPolicy Bypass -File .\compila_discussione.ps1
 ```
 
-Lo script usa l'ambiente Python del progetto, controlla i numeri contro i CSV
-originali e compila entrambe le lingue con due passate LaTeX. I dati generati e i
+Lo script usa l'ambiente Python del progetto, controlla i numeri e rigenera i tre grafici PDF dai CSV
+originali, poi compila entrambe le lingue con due passate LaTeX. I dati generati e i
 file intermedi rimangono in `build/`. I soli PDF copiati in `documentazione/pdf/`
 sono `[STUDIO] Slide_AGT_Discussione_IT.pdf` e `[CONSEGNA] Slide_AGT_Discussione.pdf`.
 

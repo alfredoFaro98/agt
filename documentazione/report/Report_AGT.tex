@@ -471,14 +471,14 @@ a mean budget of 28--36, against 71--76 for the matched ones.
 \centering
 \includegraphics[width=0.85\linewidth]{matching_capacita.png}
 \caption{Welfare (as a percentage of case 1) and unmatched players when every vendor has the
-same number of items, as a function of the total items per player; mean over 20 instances and
-the four graph classes.}
+same number of items, as a function of target stock per player $r$, with
+$c_k=\lceil r|S|/5\rceil$ items per vendor. Mean over 20 instances and the four graph classes.}
 \label{fig:capacity}
 \end{figure}
 
-\textbf{Welfare and scarcity} (Figure~\ref{fig:capacity}). With as many items as 10\% of the
-players the welfare is 19\% of case 1; with as many items as players it is 70\%. Even with
-150\% it stays at 81\%. With unlimited items most players buy the \emph{same} cheap and secure
+\textbf{Welfare and scarcity} (Figure~\ref{fig:capacity}). At target ratio $r=0.1$, welfare
+is 19\% of case 1; at $r=1$ it is 70\%, and at $r=1.5$ it is 81\%. These ratios are
+nominal targets: actual item counts are rounded upward for each vendor. With unlimited items most players buy the \emph{same} cheap and secure
 vendor; when its stock runs out, the players with a small budget cannot afford the others. About
 16\% of the players are unmatched because of their budget, whatever the capacity.
 

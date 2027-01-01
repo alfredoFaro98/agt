@@ -1,6 +1,6 @@
 % Corpo unico bilingue: ogni modifica aggiorna insieme italiano e inglese.
-% 12 slide principali (9 minuti e 30 secondi come obiettivo di prova),
-% seguite da 3 approfondimenti. Le note Beamer conservano i suggerimenti orali.
+% 12 slide, tutte parte dell’esposizione (obiettivo di prova: 9 minuti e 30 secondi).
+% Grafici dai CSV; i dettagli tecnici restano nel report e nelle note orali.
 \ifitaliano
   \newcommand{\T}[2]{#1}
 \else
@@ -216,8 +216,8 @@ $k_i=2$ & $\mathbf{-0.5}$ & $-2$\\
 \messaggio{\T{240/240 esecuzioni raggiungono un PNE assorbente nei test sperimentali.}{240/240 experimental runs reach an absorbing PNE.}}
 \source{\T{Un grafo per famiglia (traccia, regolare, ER, BA), 20 seed per algoritmo. Tabella: medie su 20 seed, tempi misurati nell'esperimento originale.}{One graph per family (assignment, regular, ER, BA), 20 seeds per algorithm. Table: 20-seed means, timings from the original experiment.}}
 \orale{60}
-{Gli algoritmi differiscono per l'informazione usata: situazione attuale, frequenze passate o rimpianto. Ho introdotto l'inerzia nel FP per rompere gli aggiornamenti simultanei simmetrici: altrimenti i nodi possono entrare e uscire insieme. Non confondo le iterazioni dei tre metodi e confronto anche i tempi. Sulla rete BA la BRD è molto veloce, mentre FP trova un insieme mediamente più piccolo. Tutte le 240 esecuzioni hanno raggiunto uno stato puro assorbente. Per RM questo è un risultato empirico: la garanzia generale riguarda gli equilibri correlati. Fonti: strategico\_confronto.csv, src/strategico.py.}
-{The algorithms use current actions, past frequencies, or regret. Inertia breaks symmetric simultaneous updates in FP. Since an iteration means different things across methods, I also compare measured time. On this BA graph, BRD is very fast while FP finds a smaller mean set. All 240 runs reached an absorbing pure equilibrium. For RM this is an empirical finding, distinct from its general correlated-equilibrium guarantee. Sources: strategico\_confronto.csv and src/strategico.py.}
+{Gli algoritmi differiscono per l'informazione usata: situazione attuale, frequenze passate o rimpianto. Ho introdotto l'inerzia nel FP per rompere gli aggiornamenti simultanei simmetrici: altrimenti i nodi possono entrare e uscire insieme. Non confondo le iterazioni dei tre metodi e confronto anche i tempi. Sulla rete BA la BRD è molto veloce, mentre FP trova un insieme mediamente più piccolo. Tutte le 240 esecuzioni hanno raggiunto uno stato puro assorbente. Per RM questo è un risultato empirico: la garanzia generale riguarda gli equilibri correlati. Arresto: FP richiede un PNE e preferenze strette date le credenze aggiornate; RM un PNE senza rimpianto positivo per cambiare. Fonti: strategico\_confronto.csv, src/strategico.py.}
+{The algorithms use current actions, past frequencies, or regret. Inertia breaks symmetric simultaneous updates in FP. Since an iteration means different things across methods, I also compare measured time. On this BA graph, BRD is very fast while FP finds a smaller mean set. All 240 runs reached an absorbing pure equilibrium. For RM this is an empirical finding, distinct from its general correlated-equilibrium guarantee. Stopping: FP requires a PNE and strict preferences under updated beliefs; RM requires a PNE without positive switching regret. Sources: strategico\_confronto.csv and src/strategico.py.}
 \end{frame}
 
 \section{\T{Punto 2: Gioco coalizionale}{Part 2: Coalitional game}}
@@ -253,53 +253,40 @@ $v_{\rm prot}(C)$ & \T{Numero di nodi in $C$ o con tutti i vicini in $C$}{Number
 \end{frame}
 
 % 8. 55 s
-\begin{frame}{\T{La classifica guida la scelta, la potatura la certifica}{Ranking guides selection, pruning certifies minimality}}
+\begin{frame}{\T{Dallo Shapley a un insieme minimale}{From Shapley values to a minimal set}}
 \begin{columns}[T,onlytextwidth]
-\column{0.47\textwidth}\centering
-\scalebox{0.94}{\stella{B}{1}}
-\par\medskip
-$\varphi_i=d_i/2$\qquad $S=\{B\}$
-
-\column{0.49\textwidth}
+\column{0.42\textwidth}
 \begin{enumerate}
 \item \textbf{\T{Costruzione}{Construction}}\\
-\T{Aggiungo nodi per Shapley decrescente se coprono archi nuovi.}{Add nodes by decreasing Shapley value if they cover new edges.}
+\T{Aggiungo nodi per Shapley decrescente fino alla copertura.}{Add nodes by decreasing Shapley value until all edges are covered.}
 \par\medskip
 \item \textbf{\T{Potatura}{Pruning}}\\
-\T{Tolgo i nodi superflui, partendo dai valori più bassi.}{Remove redundant nodes, starting with the lowest values.}
+\T{Tolgo i superflui per Shapley crescente.}{Remove redundant nodes by increasing Shapley value.}
 \end{enumerate}
-\end{columns}
 \par\medskip
-\begin{block}{\T{Garanzia della procedura}{Procedure guarantee}}
-\T{La potatura garantisce minimalità per qualsiasi classifica. Lo Shapley sceglie l'ordine, senza garantire il minimo.}{Pruning guarantees minimality for any ranking. Shapley selects the order, without guaranteeing a minimum.}
+\T{Calcolo esatto o stima Monte Carlo.}{Exact computation or Monte Carlo estimate.}
+\column{0.55\textwidth}\centering
+\includegraphics[width=\linewidth]{build/figure_discussione/monte_carlo.pdf}
+\end{columns}
+\begin{block}{\T{La potatura garantisce la minimalità}{Pruning guarantees minimality}}
+\T{La stima cambia l'ordine dei nodi, senza garantire il minimo.}{The estimate changes node ranking, without guaranteeing a minimum.}
 \end{block}
+\source{\T{Grafico: errore assoluto medio dello Shapley sulla rete della traccia, media su 10 seed. Riferimento tratteggiato proporzionale a $N^{-1/2}$.}{Plot: mean absolute Shapley error on the assignment graph, averaged over 10 seeds. Dashed reference proportional to $N^{-1/2}$.}}
 \orale{55}
-{Riprendo la stella iniziale. Il centro ha Shapley uno e mezzo, le foglie mezzo. Lo seleziono per primo e copro già tutti gli archi. Su reti generali procedo finché ogni arco è coperto, poi elimino la ridondanza. È essenziale distinguere i ruoli: lo Shapley guida la scelta, mentre la costruzione e la potatura garantiscono la validità. Una sola passata di potatura basta perché una guardia già necessaria continua ad avere un vicino fuori anche dopo altre rimozioni. Il risultato è anche un PNE del gioco precedente. Fonte: minimal\_set\_da\_shapley in src/coalizionale.py.}
-{Return to the star: the centre scores one and a half, each leaf one half. Choosing the centre covers all edges. On general graphs, construction continues until full coverage, then pruning removes redundancy. Shapley guides the choice, while construction and pruning guarantee validity. One pruning pass suffices because a necessary guard keeps a neighbour outside the set after further removals. The result is also a PNE of the strategic game. Source: minimal\_set\_da\_shapley in src/coalizionale.py.}
+{Dalla classifica aggiungo i nodi finché ogni arco è coperto, poi tolgo la ridondanza. Il calcolo esatto cresce come due alla n, quindi uso anche Monte Carlo. Il grafico mostra come l'errore dei tre valori stimati diminuisca aumentando i campioni, con andamento compatibile con uno su radice di N. Più precisione non garantisce il vertex cover minimo: la classifica decide quale insieme ottengo, mentre costruzione e potatura garantiscono la minimalità anche con una stima rumorosa. Una sola passata basta perché una guardia necessaria mantiene un vicino fuori dopo le altre rimozioni. Fonti: src/coalizionale.py e coalizionale\_monte\_carlo.csv.}
+{Construction adds ranked nodes until every edge is covered; pruning then removes redundancy. Exact computation grows as two to the n, so we also use Monte Carlo. The plot shows decreasing estimation error as sample size grows, consistent with an inverse square-root rate. Greater precision does not guarantee a minimum vertex cover: ranking chooses the set, while construction and pruning guarantee minimality even with noisy scores. A single pruning pass suffices because necessary guards keep a neighbour outside after further removals. Sources: src/coalizionale.py and coalizionale\_monte\_carlo.csv.}
 \end{frame}
 
 % 9. 50 s
-\begin{frame}{\T{Sulle reti irregolari la priorità conta}{Priorities matter on the irregular networks tested}}
+\begin{frame}{\T{Confronto tra gioco strategico e coalizionale}{Comparing strategic and coalitional approaches}}
 \centering
-\renewcommand{\arraystretch}{1.5}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-\T{Rete}{Network} & Shapley $v_{\rm edges}$ & FP & BRD\\
-\midrule
-\RigheConfronto
-\bottomrule
-\end{tabular}
-\par\medskip
+\includegraphics[width=\textwidth]{build/figure_discussione/confronto.pdf}
 \raggedright
-\begin{itemize}
-\item \T{Su ER e BA, la classifica Shapley dà dimensioni vicine al FP e inferiori alla BRD.}{On ER and BA, Shapley ranking gives sizes close to FP and below BRD.}
-\item \T{Nei grafi regolari, $d_i/2$ è uguale per tutti: decide l'ordine degli ex aequo.}{On regular graphs, $d_i/2$ is constant: tie-breaking determines the order.}
-\end{itemize}
-\messaggio{\T{Entrambi gli approcci trovano insiemi minimali. Cambia come scelgono l'equilibrio.}{Both approaches find minimal sets. They differ in how they select an equilibrium.}}
-\source{\T{Cardinalità: Shapley con formula deterministica, FP e BRD medie su 20 seed. Un esemplare per famiglia. $n=100$, tranne la traccia ($n=20$).}{Set sizes: deterministic Shapley formula, 20-seed means for FP and BRD. One graph per family. $n=100$, except the assignment graph ($n=20$).}}
+\messaggio{\T{Su ER e BA: Shapley è vicino al FP e usa meno nodi della BRD.}{On ER and BA: Shapley is close to FP and selects fewer nodes than BRD.}}
+\source{\T{Shapley $v_{\rm edges}$ deterministico. FP e BRD: medie su 20 seed. Un grafo per famiglia. Nei regolari la formula è costante.}{Deterministic Shapley $v_{\rm edges}$. FP and BRD: 20-seed means. One graph per family. The formula is constant on regular graphs.}}
 \orale{50}
-{Questa tabella confronta la cardinalità, mantenendo distinti un risultato deterministico e le medie delle dinamiche casuali. Sui due grafi irregolari la classifica dà risultati vicini a FP e più piccoli di BRD. Con v\_archi si tratta precisamente di favorire i nodi di grado elevato. Nei grafi regolari questo segnale manca, perché tutti hanno lo stesso grado. La conclusione riguarda gli esemplari esaminati: i venti seed cambiano l'esecuzione, non il grafo. Per generalizzare servirebbero altri grafi per famiglia e altre dimensioni. Fonti: coalizionale\_confronto.csv e strategico\_confronto.csv.}
-{The table compares one deterministic ranking with means from random dynamics. On the two irregular graphs, ranking gives results close to FP and smaller than BRD. For the edge game, this means favouring high-degree nodes. On regular graphs that signal disappears. These results concern the tested instances: twenty algorithm seeds do not mean twenty graph instances. Broader claims would require more graphs and sizes. Sources: coalizionale\_confronto.csv and strategico\_confronto.csv.}
+{Il grafico confronta tutte le quattro reti usando il numero di nodi selezionati. Le etichette riportano i valori: sui grafi ER e BA la classifica Shapley è vicina al FP e usa meno nodi della BRD. Con v\_archi questo significa favorire i nodi di grado elevato. Nei regolari la formula è costante e interviene l'ordine dei pareggi. Le barre partono da zero, così la differenza non viene ingrandita artificialmente. Sono esemplari fissati: i venti seed cambiano la dinamica e non il grafo. Fonte: coalizionale\_confronto.csv.}
+{The plot compares selected-node counts on all four networks. Labels give the values: on ER and BA, Shapley ranking is close to FP and uses fewer nodes than BRD. For the edge game, this means favouring high-degree nodes. On regular graphs the formula is constant and ties depend on node order. Bars start at zero to avoid exaggerating differences. These are fixed instances: twenty seeds vary the dynamics, not the graph. Source: coalizionale\_confronto.csv.}
 \end{frame}
 
 \section{\T{Punto 3: Assegnazione ai vendor}{Part 3: Vendor assignment}}
@@ -321,7 +308,7 @@ u_{ik}=\frac12\frac{\ell_k}{10}+\frac12\left(1-\frac{p_k}{b_i}\right)
 \T{Ogni nodo sceglie il vendor compatibile migliore. Le decisioni sono indipendenti.}{Each node chooses its best affordable vendor. Decisions are independent.}
 \end{block}
 \begin{block}{\T{Articoli limitati}{Limited items}}
-\T{I nodi si contendono le scorte. Risolvo un assegnamento di peso massimo con capacità.}{Nodes compete for stock. I solve a maximum-weight capacitated assignment.}
+\T{Una casella per articolo, più opzioni unmatched. Risolvo un assegnamento di peso massimo.}{One slot per item, plus unmatched options. I solve a maximum-weight assignment.}
 \end{block}
 \end{columns}
 \source{\T{Dati della traccia: budget e prezzi interi in [1,100], livelli in [1,10]. Utility: scelta di modellazione, $\lambda=0.5$.}{Assignment data: integer budgets and prices in [1,100], levels in [1,10]. Utility is a modelling choice, $\lambda=0.5$.}}
@@ -331,41 +318,24 @@ u_{ik}=\frac12\frac{\ell_k}{10}+\frac12\left(1-\frac{p_k}{b_i}\right)
 \end{frame}
 
 % 11. 50 s
-\begin{frame}{\T{La scarsità riduce welfare e nodi serviti}{Scarcity reduces welfare and the number served}}
-\T{Grafo della traccia, seed 0: \GiocatoriTraccia\ nodi selezionati, \VendorTraccia\ vendor.}{Assignment graph, seed 0: \GiocatoriTraccia\ selected nodes, \VendorTraccia\ vendors.}
-\par\medskip
+\begin{frame}{\T{Più scorte aumentano il welfare}{More stock improves welfare}}
 \begin{columns}[T,onlytextwidth]
-\column{0.49\textwidth}\centering
-\begin{tikzpicture}[x=1cm,y=0.27cm]
-\draw[gray] (-0.3,0)--(5.1,0);
-\fill[structure.fg!85] (0.25,0) rectangle (1.7,\WelfareLibero);
-\fill[orange!85!black] (3.0,0) rectangle (4.45,\WelfareLimitato);
-\node[above,font=\Large\bfseries] at (0.975,\WelfareLibero) {\WelfareLibero};
-\node[above,font=\Large\bfseries] at (3.725,\WelfareLimitato) {\WelfareLimitato};
-\node[below=2mm,align=center,font=\small] at (0.975,0) {Unlimited};
-\node[below=2mm,align=center,font=\small] at (3.725,0) {2 items/vendor};
-\end{tikzpicture}
-\par\medskip\textbf{Social welfare}
-\column{0.47\textwidth}
-\renewcommand{\arraystretch}{1.5}
-\begin{tabular}{@{}lrr@{}}
-\toprule
-& \T{Illimitati}{Unlimited} & \T{Limitati}{Limited}\\
-\midrule
-\T{Serviti}{Served} & \AbbinatiLiberi/\GiocatoriTraccia & \AbbinatiLimitati/\GiocatoriTraccia\\
-Unmatched & 1 & 4\\
-\bottomrule
-\end{tabular}
+\column{0.66\textwidth}\centering
+\includegraphics[width=\linewidth]{build/figure_discussione/capacita.pdf}
+\column{0.31\textwidth}
+\textbf{$r=1$}\\
+\T{Welfare ottimo: circa \WelfarePari\% del caso illimitato.}{Optimal welfare: about \WelfarePari\% of unlimited stock.}
 \par\medskip
-\T{Vendor preferito da 12 nodi: prezzo 18, livello 10.}{Vendor preferred by 12 nodes: price 18, level 10.}
+\textbf{$r=1.5$}\\
+\T{Sale a circa \WelfareExtra\%.}{It rises to about \WelfareExtra\%.}
 \par\medskip
-\T{Budget 6: nessun servizio accessibile, anche con scorte illimitate.}{Budget 6: no affordable service, even with unlimited stock.}
+\T{Circa il \UnmatchedBudget\% dei nodi resta unmatched per budget, a ogni capacità.}{About \UnmatchedBudget\% of nodes remain unmatched by budget, at every capacity.}
 \end{columns}
-\messaggio{\T{La traccia ammette unmatched: scegliere una copertura e finanziarla sono due passaggi distinti.}{The assignment allows unmatched nodes: selecting a cover and funding it are distinct steps.}}
-\source{\T{Stessi budget, prezzi e livelli nei due casi. Assegnamenti ottimi. Numeri ricavati e verificati dai risultati originali del matching.}{Identical budgets, prices and levels in both cases. Optimal assignments. Values checked against the original matching results.}}
+\messaggio{\T{Ottimo sopra il greedy. Gli unmatched possono compromettere la copertura.}{Optimal beats greedy. Unmatched nodes can prevent effective coverage.}}
+\source{\T{20 istanze per ognuna delle 4 reti, 5 vendor, $c_k=\lceil r|S|/5\rceil$. Budget, prezzi e livelli fissi al variare di $r$.}{20 instances on each of 4 networks, 5 vendors, $c_k=\lceil r|S|/5\rceil$. Budgets, prices and levels fixed as $r$ changes.}}
 \orale{50}
-{Qui confronto gli stessi dati cambiando soltanto le capacità. Senza limiti, dodici giocatori scelgono il vendor economico con livello massimo e il welfare è 9.83. Con due articoli per vendor il welfare scende a 4.87 e i serviti diventano nove. Il nodo con budget sei resta fuori in entrambi i casi, gli altri tre per scarsità. Un articolo può restare invenduto se nessun altro può permetterselo. La traccia ammette questo esito. Però i nodi selezionati e quelli che acquistano non coincidono più: la copertura effettiva non è garantita dopo il matching. Fonti: matching\_traccia.csv, matching\_traccia\_vendor.csv.}
-{The data are identical and only capacities change. Unlimited stock lets twelve players choose the cheap, highest-security vendor, yielding welfare 9.83. Two items per vendor reduce welfare to 4.87 and the number served to nine. One node is excluded by budget in both cases; three more by capacity. Stock can remain unsold when other players cannot afford it. The assignment permits unmatched nodes, so selected nodes and actual purchasers need not coincide. Coverage after purchasing is not guaranteed. Sources: matching\_traccia.csv and matching\_traccia\_vendor.csv.}
+{Ora aumento le scorte mantenendo fissi budget, prezzi e livelli in ogni istanza. Il rapporto r è un obiettivo: gli articoli per vendor sono arrotondati per eccesso. Il grafico riassume venti istanze per ognuna delle quattro reti. A r uguale a uno il welfare è circa il 70 per cento del caso illimitato, a uno e mezzo arriva all'81 per cento. Il planner resta sopra il greedy. Il budget continua a escludere circa il 16 per cento dei nodi, anche quando aumento le scorte. Gli unmatched sono ammessi, quindi non garantisco una copertura effettiva dopo gli acquisti. Fonte: matching\_capacita.csv.}
+{Stock increases while budgets, prices and security levels stay fixed within each instance. Ratio r is a target, with item counts rounded upward. The plot averages twenty instances on each of four networks. At r equal to one, welfare is about 70 percent of the unlimited case; at one and a half, about 81 percent. The planner stays above greedy. Budget still excludes about 16 percent of nodes as stock grows. Unmatched nodes are allowed, so coverage after purchases is not guaranteed. Source: matching\_capacita.csv.}
 \end{frame}
 
 \punto{0}
@@ -394,63 +364,6 @@ Unmatched & 1 & 4\\
 \orale{30}
 {Il contributo principale è il collegamento fra le tre parti: incentivi locali che danno coperture minimali, una classifica di contributi che seleziona un equilibrio, e un assegnamento ottimo dei servizi. I limiti osservati suggeriscono due sviluppi: scegliere copertura e acquisti insieme, e verificare quanto welfare si rinuncia a ottenere per servire in modo più equo i nodi con budget basso. I risultati sperimentali restano circoscritti alle reti provate.}
 {The main contribution connects local incentives, contribution-based equilibrium selection and optimal service allocation. The observed limits motivate joint cover-and-purchase decisions and a comparison with fairness objectives. The empirical conclusions remain limited to the tested networks.}
-\end{frame}
-
-\appendix
-\mostramappafalse
-\setbeamertemplate{footline}{\hfill\scriptsize\T{Approfondimenti}{Backup slides}\hspace{5mm}\vspace{2mm}}
-
-\begin{frame}[noframenumbering]{\T{A1. Arresto certificato e garanzie di convergenza}{A1. Certified stopping and convergence guarantees}}
-\renewcommand{\arraystretch}{1.5}
-\begin{tabular}{@{}lp{0.70\textwidth}@{}}
-\toprule
-BRD & \T{Un giro completo senza cambiamenti.}{A complete sweep with no changes.}\\
-FP & \T{Il profilo è un PNE e ogni nodo preferisce strettamente la sua azione rispetto alle credenze aggiornate.}{The profile is a PNE and each node strictly prefers its action under updated beliefs.}\\
-RM & \T{Il profilo è un PNE e nessun nodo ha rimpianto positivo per cambiare l'azione attuale.}{The profile is a PNE and no node has positive regret for switching from its current action.}\\
-\bottomrule
-\end{tabular}
-\par\medskip
-\T{Il criterio certifica che, se l'algoritmo si ferma, il profilo resta invariato. Un limite di iterazioni può interrompere il calcolo senza questa certificazione.}{The criterion certifies that a stopped profile remains unchanged. An iteration limit can interrupt a run without this certificate.}
-\messaggio{\T{Per RM la convergenza generale agli equilibri correlati non garantisce da sola l'arresto in un PNE.}{For RM, general convergence to correlated equilibrium alone does not guarantee stopping at a PNE.}}
-\source{\T{Fonti: src/strategico.py, criteri assorbente(); Hart e Mas-Colell (2000), riferimento già usato nel progetto.}{Sources: src/strategico.py, absorbing-state criteria; Hart and Mas-Colell (2000), already cited in the project.}}
-\end{frame}
-
-\begin{frame}[noframenumbering]{\T{A2. Shapley: formule, calcolo esatto e campionamento}{A2. Shapley: formulas, exact computation and sampling}}
-\begin{columns}[T,onlytextwidth]
-\column{0.54\textwidth}
-\textbf{\T{Due formule per additività}{Two formulas from additivity}}
-\[\varphi_i(v_{\rm edges})=\frac{d_i}{2}\]
-\[\varphi_i(v_{\rm prot})=\frac{d_i}{d_i+1}+\sum_{j\in\N(i)}\frac{1}{d_j(d_j+1)}\]
-\T{Un nodo isolato non contribuisce: è già protetto nella coalizione vuota.}{An isolated node contributes nothing: it is already protected in the empty coalition.}
-\column{0.42\textwidth}
-\textbf{\T{Quando manca una formula}{When no formula is used}}
-\begin{itemize}
-\item \T{Esatto su $2^n$ coalizioni, fino a 22 nodi.}{Exact computation over $2^n$ coalitions, up to 22 nodes.}
-\item \T{Monte Carlo sui contributi marginali in ordini casuali.}{Monte Carlo over marginal contributions in random orders.}
-\item \T{Errore standard $O(N^{-1/2})$ con $N$ campioni.}{Standard error $O(N^{-1/2})$ with $N$ samples.}
-\end{itemize}
-\end{columns}
-\par\medskip
-\centering\T{Efficienza generale}{General efficiency}: $\displaystyle\sum_i\varphi_i=v(V)-v(\varnothing)$.
-\source{\T{Fonte: modulo e test coalizionali. Per $v_{\rm cov}$ il progetto usa il calcolo esatto o Monte Carlo.}{Source: coalitional module and tests. The project uses exact computation or Monte Carlo for $v_{\rm cov}$.}}
-\end{frame}
-
-\begin{frame}[noframenumbering]{\T{A3. Perché l'assegnamento trova l'ottimo}{A3. Why assignment finds the optimum}}
-\begin{enumerate}
-\item \T{Ogni vendor $k$ genera $\min(c_k,|S|)$ caselle identiche.}{Each vendor $k$ generates $\min(c_k,|S|)$ identical slots.}
-\item \T{Aggiungo $|S|$ caselle unmatched a valore zero.}{Add $|S|$ unmatched slots with zero value.}
-\item \T{Assegno un valore negativo proibitivo alle coppie incompatibili.}{Assign a prohibitive negative value to unaffordable pairs.}
-\item \T{Massimizzo la somma con \texttt{linear\_sum\_assignment}.}{Maximise the sum with \texttt{linear\_sum\_assignment}.}
-\end{enumerate}
-\par\medskip
-\[
-\underbrace{U_{\rm slots}}_{|S|\,\times\,\sum_k\min(c_k,|S|)}
-\quad\bigg|\quad
-\underbrace{0}_{|S|\,\times\,|S|}
-\]
-\T{Le caselle unmatched rendono sempre possibile un assegnamento senza coppie vietate. Ogni articolo può servire un solo nodo.}{Unmatched slots always allow an assignment without forbidden pairs. Each item serves at most one node.}
-\messaggio{\T{Per $\lambda=0.5$: $W_{\rm greedy}\le W_{\rm limitato}^{*}\le W_{\rm illimitato}^{*}$.}{For $\lambda=0.5$: $W_{\rm greedy}\le W_{\rm limited}^{*}\le W_{\rm unlimited}^{*}$.}}
-\source{\T{Fonte: modulo e test del matching. Ottimalità confrontata con forza bruta su 8 istanze piccole.}{Source: matching module and tests. Optimality checked by brute force on 8 small instances.}}
 \end{frame}
 
 \end{document}

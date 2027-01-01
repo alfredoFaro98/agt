@@ -438,3 +438,11 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Richiesta:** usare [CONSEGNA] sulle slide corrette e discutere il ruolo dei grafici e degli approfondimenti A1–A3.
 - **Nomi:** la nuova inglese diventa `[CONSEGNA] Slide_AGT_Discussione.pdf`; la nuova italiana `[STUDIO] Slide_AGT_Discussione_IT.pdf`. I due PDF precedenti diventano `[ARCHIVIO] Slide_AGT.pdf` e `[ARCHIVIO] Slide_AGT_IT.pdf`, conservandone i contenuti.
 - **Coerenza:** aggiornati compilazione delle due versioni, compilazione dell'archivio, script dello zip, README, guida e collegamenti. I contenuti delle slide non cambiano: il confronto su quali grafici reintrodurre resta aperto con l'utente. A1–A3 sono approfondimenti fuori dai 10 minuti, non altri punti della traccia.
+
+
+### 47. Presentazione di 12 slide, grafici recuperati e nessuna appendice (1 gennaio 2027)
+- **Richieste:** eliminare le appendici A1–A3 e recuperare i grafici nell'esposizione. Recepito anche il commento sul titolo con «same»: il titolo introduttivo resta «What the assignment asks».
+- **Fatto EN+IT:** eliminati i tre frame finali e tutta la sezione di appendice. Il PDF ora ha esattamente 12 slide e termina con le conclusioni. La numerazione della traccia rimane nella fascia superiore.
+- **Grafici:** slide 8 con errore Monte Carlo delle tre funzioni, slide 9 con cardinalità BRD/FP/Shapley sulle quattro reti, slide 11 con welfare ottimo e greedy al variare delle scorte. Le figure sono PDF vettoriali rigenerati da dati_discussione.py leggendo solo i CSV originali, con etichette in inglese in entrambe le versioni. Il rapporto r delle scorte è esplicitato come obiettivo, con arrotondamento per eccesso per ogni vendor.
+- **Spiegazioni:** note orali e guida aggiornate; dettagli dei criteri d'arresto e dell'assegnamento richiamati nelle note e nel report. Aggiornati mappa video/traccia, README, stato e istruzioni locali per mantenere la presentazione priva di appendici. Il report chiarisce nelle due lingue la definizione del rapporto nominale di scorta usato nel grafico.
+- **Verifiche:** compilazione dei quattro PDF, riferimenti risolti e 0 overfull; rendering dei grafici, controllo di 12 pagine per lingua e assenza dei frame A1/A2/A3. Tempi della guida ancora indicativi (9:30), da provare a voce. Codice applicativo e CSV degli esperimenti invariati.
