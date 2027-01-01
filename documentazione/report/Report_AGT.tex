@@ -14,11 +14,11 @@
 \newtheorem*{remark}{Remark}
 
 \begin{document}
-\copertina{Minimal Network Security Sets\texorpdfstring{\\}{ }via Game Theory}
-  {Strategic games, coalitional games\\and matching with vendors}
-  {The network of the assignment: the red nodes are a minimal network security set.}
+\copertina{Minimal Network Security Sets}
+  {Strategic games, coalitional games and vendor assignment}
+  {assets/nodes.png}
   {Alfredo Farò}
-  {Algorithmic Game Theory -- University of Calabria -- Project 2026/2027}
+  {Algorithmic Game Theory Project}
   {3 January 2027}
 
 \begin{abstract}
@@ -500,10 +500,13 @@ This motivates jointly selecting a cover and an affordable allocation in an exte
 \item \code{pip install -r requirements.txt} (pinned versions; tested with Python 3.13), then
 \code{python esperimenti.py} regenerates \code{results/} and \code{figure/} with fixed seeds
 (about one minute).
-\item \code{pytest}: 254 tests. Besides the checks already mentioned, they cover the definitions
+\item \textbf{Development verification}: 254 tests in the repository. Besides the checks
+already mentioned, they cover the definitions
 of \NSS{} and minimality on all subsets of small graphs, the convergence of the three algorithms
 on 11 graphs $\times$ 5 seeds, reproducibility with a seed, and edge cases (graphs without edges,
 isolated nodes, a start from an equilibrium).
+\item The compact submission omits the development test suite and optional interface. Its
+README explains how to run \code{esperimenti.py} from the submission folder.
 \item All the code is commented in Italian; every design choice in this report is explained
 again in the docstring of the corresponding function.
 \end{itemize}

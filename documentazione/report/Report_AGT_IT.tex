@@ -14,11 +14,11 @@
 \newtheorem*{remark}{Osservazione}
 
 \begin{document}
-\copertina{Minimal Network Security Set\texorpdfstring{\\}{ }con la teoria dei giochi}
-  {Giochi strategici, giochi coalizionali\\e matching con i vendor}
-  {La rete della traccia: i nodi rossi sono un minimal network security set.}
+\copertina{Minimal Network Security Set}
+  {Giochi strategici, giochi coalizionali e assegnazione ai vendor}
+  {assets/nodes.png}
   {Alfredo Farò}
-  {Algorithmic Game Theory -- Università della Calabria -- Progetto 2026/2027}
+  {Progetto di Algorithmic Game Theory}
   {3 gennaio 2027}
 
 \begin{abstract}
@@ -510,10 +510,13 @@ dopo gli acquisti. Questo motiva un'estensione che scelga insieme copertura e ac
 \item \code{pip install -r requirements.txt} (versioni fissate; provato con Python 3.13), poi
 \code{python esperimenti.py} rigenera \code{results/} e \code{figure/} con seed fissati (circa un
 minuto).
-\item \code{pytest}: 254 test. Oltre ai controlli già citati, coprono le definizioni di \NSS{} e di
+\item \textbf{Verifica di sviluppo}: 254 test nel repository. Oltre ai controlli già citati,
+coprono le definizioni di \NSS{} e di
 minimalità su tutti i sottoinsiemi di grafi piccoli, la convergenza dei tre algoritmi su 11 grafi
 $\times$ 5 seed, la ripetibilità con il seed, e i casi limite (grafi senza archi, nodi isolati,
 partenza da un equilibrio).
+\item La consegna compatta esclude la suite di test di sviluppo e l’interfaccia facoltativa.
+Il suo README spiega come eseguire \code{esperimenti.py} dalla cartella consegnata.
 \item Tutto il codice è commentato in italiano; ogni scelta di design di questo report è spiegata
 anche nella docstring della funzione corrispondente.
 \end{itemize}

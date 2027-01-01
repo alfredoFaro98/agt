@@ -6,6 +6,11 @@ Nella cartella di consegna, accanto al codice, ci sono il report (`Report.pdf` i
 `Report_IT.pdf` in italiano) e la presentazione in inglese (`Slides.pdf`).
 La versione italiana delle slide resta nel repository come supporto allo studio.
 
+Questo README descrive il repository completo, che conserva interfaccia e test.
+La consegna compatta usa un [README di avvio dedicato](../documentazione/README_consegna.md)
+e contiene soltanto i moduli operativi, gli esperimenti, risultati, figure e PDF.
+App, test e `__init__.py` non vengono copiati nella consegna.
+
 Un **network security set** è un insieme di nodi tale che ogni arco ha almeno un estremo
 nell'insieme (un *vertex cover*); è **minimale** se togliendo un qualsiasi nodo smette di
 esserlo. Il progetto lo cerca in tre modi:
@@ -83,7 +88,7 @@ consegna sono in inglese. La versione per la discussione, con roadmap iniziale e
 fascia che evidenzia il punto corrente, è in
 [`documentazione/pdf/Slide_AGT_Discussione.pdf`](<../documentazione/pdf/[CONSEGNA] Slide_AGT_Discussione.pdf>)
 nel repository. La [guida](../documentazione/slide/GUIDA_Discussione.md) propone
-una prova da 9:30 ancora da cronometrare.
+una prova da 9:35 ancora da cronometrare.
 
 Gli esperimenti usano un grafo per famiglia e 20 seed delle dinamiche. Per
 `v_archi` lo Shapley equivale a metà del grado: la potatura garantisce la

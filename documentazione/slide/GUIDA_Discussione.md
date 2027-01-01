@@ -3,7 +3,7 @@
 Questa versione racconta le scelte del progetto attraverso le domande della traccia.
 Le presentazioni originali `Slide_AGT.tex` e `Slide_AGT_IT.tex` restano il riferimento
 per il confronto. Report e spiegazioni seguono ora la stessa struttura. Codice e
-risultati restano invariati; la cartella di consegna va rigenerata separatamente.
+risultati restano invariati; la cartella di consegna e lo ZIP si rigenerano con `python prepara_consegna.py`.
 
 - [PDF inglese, versione principale per la consegna](<../pdf/[CONSEGNA] Slide_AGT_Discussione.pdf>)
 - [PDF italiano, supporto allo studio](<../pdf/[STUDIO] Slide_AGT_Discussione_IT.pdf>)
@@ -15,11 +15,11 @@ I nomi distinguono i ruoli: **[CONSEGNA]** è la presentazione inglese attuale,
 **[STUDIO]** è il supporto italiano, **[ARCHIVIO]** identifica le presentazioni
 precedenti conservate per il confronto.
 
-## Percorso per una prova da 9 minuti e 30 secondi
+## Percorso per una prova da 9 minuti e 35 secondi
 
 È un obiettivo di prova, da verificare parlando con il cronometro. Le pause per
-indicare le figure fanno parte del tempo. Il PDF contiene esattamente 12 slide,
-tutte appartenenti all’esposizione. I dettagli tecnici sono nel report e nelle note orali.
+indicare le figure fanno parte del tempo. Il PDF contiene 13 slide: 12 di contenuto
+e un saluto finale. I dettagli tecnici sono nel report e nelle note orali.
 
 | Slide | Tempo | Cosa deve capire chi ascolta |
 |---|---:|---|
@@ -35,7 +35,8 @@ tutte appartenenti all’esposizione. I dettagli tecnici sono nel report e nelle
 | 10. I vendor | 0:55 | La utility è una scelta di modello. La capacità rende interdipendenti gli acquisti. |
 | 11. La scarsità | 0:50 | Curva welfare/scorte: ottimo e greedy, medie su 80 istanze; il budget continua a escludere nodi. |
 | 12. Risultati ed estensioni | 0:30 | I tre punti hanno garanzie diverse e suggeriscono sviluppi precisi. |
-| **Totale principale** | **9:30** | **30 secondi di margine rispetto ai 10 minuti.** |
+| 13. Saluto finale | 0:05 | Thanks for your attention. |
+| **Totale** | **9:35** | **25 secondi di margine rispetto ai 10 minuti.** |
 
 ## Come collegare le slide a voce
 
@@ -121,7 +122,7 @@ acquisti. Questo motiva la scelta congiunta di set/vendor e gli obiettivi di equ
 Il report conserva i dettagli completi: criteri d’arresto nel §2.3, formule
 Shapley e precisione del Monte Carlo nel §3, riduzione dell’assegnamento nel §4.2.
 Le note delle slide 6 e 10 ricordano rispettivamente arresto assorbente e caselle
-per gli articoli. La presentazione termina con la slide 12 delle conclusioni.
+per gli articoli. La slide 12 conclude i contenuti. La slide 13 ringrazia il pubblico.
 
 ## Rigenerazione
 

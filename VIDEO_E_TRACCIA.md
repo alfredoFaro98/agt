@@ -19,7 +19,7 @@ La [versione italiana](<documentazione/pdf/[STUDIO] Slide_AGT_Discussione_IT.pdf
 [guida all’esposizione](documentazione/slide/GUIDA_Discussione.md) servono per prepararsi.
 La slide 2 elenca le richieste della traccia. La fascia in alto evidenzia il punto
 corrente nelle slide di soluzione, con la stessa numerazione del report. Il PDF
-ha 12 slide complessive e termina con le conclusioni. I grafici sono alle slide
+ha 13 slide complessive: 12 di contenuto e il saluto finale. I grafici sono alle slide
 8 (Monte Carlo), 9 (confronto) e 11 (welfare e scorte).
 
 | Richiesta | Slide della discussione | Report | Che cosa dimostriamo o confrontiamo |
@@ -28,7 +28,7 @@ ha 12 slide complessive e termina con le conclusioni. I grafici sono alle slide
 | **Punto 1: gioco strategico** | **4–6** | **§2** | Payoff, PNE equivalenti agli insiemi minimali, potenziale e confronto tra dinamiche. |
 | **Punto 2: gioco coalizionale** | **7–9** | **§3** | Funzioni caratteristiche, Shapley, costruzione e potatura, confronto con il punto 1. |
 | **Punto 3: assegnazione ai vendor** | **10–11** | **§4** | Utility, ottimo con scorte illimitate o limitate, nodi senza servizio. |
-| Risultati, limiti ed estensioni | 12 | §5–6 | Riproducibilità, ambito degli esperimenti, copertura finanziabile ed equità. |
+| Risultati, limiti ed estensioni e saluto | 12–13 | §5–6 | Riproducibilità, ambito degli esperimenti, copertura finanziabile ed equità. |
 
 **Precisioni per la discussione.** Il potenziale garantisce la terminazione della
 BRD. Le 240/240 convergenze sono l’esito degli esperimenti; la garanzia generale di
@@ -51,6 +51,14 @@ un confronto con obiettivi di equità. I video esistenti non vengono rigenerati.
 | R2, prove su diverse classi di reti (nei video 3 e 4 si vede solo Barabási-Albert) | ✅ | [`grafo_regolare`](progetto/src/grafi.py#L63), [`grafo_erdos_renyi`](progetto/src/grafi.py#L75) e [`grafo_barabasi_albert`](progetto/src/grafi.py#L88); [`grafi_di_prova`](progetto/esperimenti.py#L45) li prepara per tutti gli esperimenti |
 | R3, report | ✅ revisionato e allineato alla discussione EN+IT | [`documentazione/report/`](documentazione/report/) |
 | R4, presentazione di 10 minuti | 🟡 nuova versione revisionata con traccia e numerazione; resta la prova cronometrata | [`documentazione/slide/`](documentazione/slide/) |
+
+## Repository completo e consegna compatta
+
+App Streamlit, test e `__init__.py` rimangono nel repository. La consegna li
+esclude e usa cinque sole dipendenze operative. Il suo [README](documentazione/README_consegna.md)
+spiega l’avvio da `esperimenti.py` con comandi Windows, Linux e macOS.
+`python prepara_consegna.py` genera cartella e ZIP in `consegna/`; i file generati
+non vengono versionati. Il conteggio qui sotto riguarda il repository completo.
 
 ## Quanto codice c'è
 

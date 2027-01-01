@@ -28,7 +28,7 @@ Per esercitarsi: doppio clic su **`Avvia quiz.bat`** nella cartella principale, 
 La nuova presentazione per la discussione è in
 [inglese](<documentazione/pdf/[CONSEGNA] Slide_AGT_Discussione.pdf>), lingua principale di
 consegna, con [supporto italiano](<documentazione/pdf/[STUDIO] Slide_AGT_Discussione_IT.pdf>).
-Contiene 12 slide, tutte parte dell’esposizione: la slide 2 presenta la traccia,
+Contiene 13 slide: 12 di contenuto e un saluto finale. La slide 2 presenta la traccia,
 poi una fascia distingue punto 1 (gioco strategico), punto 2 (gioco coalizionale)
 e punto 3 (assegnazione ai vendor). Tre grafici mostrano errore Monte Carlo,
 confronto tra approcci e welfare al variare delle scorte. La [guida all’esposizione](documentazione/slide/GUIDA_Discussione.md)
@@ -37,8 +37,10 @@ collega slide, passaggi orali e tempi indicativi.
 Il [report inglese](documentazione/pdf/[CONSEGNA]%20Report_AGT.pdf) e la
 [versione italiana](documentazione/pdf/[CONSEGNA]%20Report_AGT_IT.pdf) seguono gli
 stessi tre punti e ne precisano garanzie e limiti. Le slide originali restano
-disponibili per il confronto. La cartella `consegna/` va rigenerata separatamente
-prima di creare lo zip definitivo.
+disponibili per il confronto. La consegna compatta e il relativo ZIP si rigenerano con `python prepara_consegna.py`
+(o `sh prepara_consegna.sh`). Il [README dedicato](documentazione/README_consegna.md)
+viene copiato nella cartella consegnata. App, suite di test e `__init__.py` restano
+nel repository e sono esclusi dal pacchetto, insieme alle dipendenze di sviluppo.
 
 ## Struttura
 
