@@ -1,0 +1,456 @@
+% Corpo unico bilingue: ogni modifica aggiorna insieme italiano e inglese.
+% 12 slide principali (9 minuti e 30 secondi come obiettivo di prova),
+% seguite da 3 approfondimenti. Le note Beamer conservano i suggerimenti orali.
+\ifitaliano
+  \newcommand{\T}[2]{#1}
+\else
+  \newcommand{\T}[2]{#2}
+\fi
+\input{stile_comune}
+\input{tema_slide}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\input{build/discussione_dati}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamerfont{frametitle}{size=\large}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\source}[1]{\par\vfill{\fontsize{6}{7}\selectfont\color{gray}#1}}
+\newcommand{\messaggio}[1]{\par\medskip{\color{structure.fg}\bfseries #1}\par}
+\newcommand{\orale}[3]{\note{\textbf{\T{Tempo indicativo}{Suggested time}: #1 s}\par\medskip\T{#2}{#3}}}
+
+% La fascia richiama i tre punti della traccia e mette in evidenza quello corrente.
+\newif\ifmostramappa
+\mostramappafalse
+\newcommand{\puntoattuale}{0}
+\newcommand{\punto}[1]{\gdef\puntoattuale{#1}}
+\setbeamercolor{punto attivo}{fg=white,bg=structure.fg}
+\setbeamercolor{punto inattivo}{fg=black!60,bg=black!7}
+\newcommand{\vocepunto}[2]{%
+  \ifnum\puntoattuale=#1\relax
+    \begin{beamercolorbox}[wd=.333333\paperwidth,ht=3mm,dp=1.2mm,center]{punto attivo}%
+      \fontsize{7.3}{8}\selectfont\bfseries #2
+    \end{beamercolorbox}%
+  \else
+    \begin{beamercolorbox}[wd=.333333\paperwidth,ht=3mm,dp=1.2mm,center]{punto inattivo}%
+      \fontsize{7.3}{8}\selectfont #2
+    \end{beamercolorbox}%
+  \fi}
+\setbeamertemplate{headline}{%
+  \ifmostramappa\leavevmode\hbox{%
+    \vocepunto{1}{\T{Punto 1: Gioco strategico}{Part 1: Strategic game}}%
+    \vocepunto{2}{\T{Punto 2: Gioco coalizionale}{Part 2: Coalitional game}}%
+    \vocepunto{3}{\T{Punto 3: Assegnazione ai vendor}{Part 3: Vendor assignment}}%
+  }\fi}
+
+% Stella su quattro nodi: B centro, A/C/D foglie. Il primo argomento
+% elenca le guardie; il secondo abilita i punteggi Shapley dell'esempio.
+\newcommand{\stella}[2]{%
+\begin{tikzpicture}[x=1.35cm,y=1.1cm,
+  vertice/.style={circle,draw=structure.fg,thick,fill=white,minimum size=8mm,font=\normalsize}]
+  \coordinate (pA) at (-1.25,0);
+  \coordinate (pB) at (0,0);
+  \coordinate (pC) at (1,0.85);
+  \coordinate (pD) at (1,-0.85);
+  \draw[thick,gray] (pA)--(pB)--(pC) (pB)--(pD);
+  \foreach \n in {A,B,C,D} {\node[vertice] (\n) at (p\n) {\n};}
+  \foreach \n in {#1} {\node[vertice,fill=red!78!black,text=white,draw=red!78!black] at (p\n) {\n};}
+  \ifnum#2=1
+    \node[above=2mm of A,font=\small] {$\varphi_A=0.5$};
+    \node[above=3mm of B,font=\small] {$\varphi_B=1.5$};
+    \node[above=2mm of C,font=\small] {$0.5$};
+    \node[below=2mm of D,font=\small] {$0.5$};
+  \fi
+\end{tikzpicture}}
+
+\title[Minimal network security set]{\T{Minimal Network Security Set}{Minimal Network Security Sets}}
+\subtitle{\T{Incentivi locali, contributi dei nodi e acquisto dei servizi}{Local incentives, node contributions and service allocation}}
+\author{Alfredo Farò}
+\institute[Unical]{Algorithmic Game Theory\\Università della Calabria, 2026/2027}
+\date{\T{3 gennaio 2027}{3 January 2027}}
+
+\begin{document}
+
+% 1. 20 s
+\begin{frame}
+\titlepage
+\orale{20}
+{Il progetto parte da una rete e da una domanda: su quali nodi conviene collocare le protezioni per controllare ogni collegamento? Mostro prima come le decisioni individuali possano produrre una copertura minimale, poi come scegliere i nodi attraverso il loro contributo, e infine come assegnare i servizi con budget e scorte.}
+{The starting point is a network: where should we place protection so that every link is monitored? I first explain how individual decisions produce a minimal cover, then how node contributions guide the choice, and finally how budgets and vendor capacities affect service allocation.}
+\end{frame}
+
+\mostramappatrue
+
+% 2. 40 s: le richieste vengono prima delle soluzioni.
+\begin{frame}{\T{Che cosa chiede la traccia}{What the assignment asks}}
+\T{Trovare network security set minimali con strumenti della teoria dei giochi.}{Find minimal network security sets using game-theoretic tools.}
+\par\medskip
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}@{}}
+\toprule
+\T{Punto della traccia}{Assignment part} & \T{A che cosa rispondiamo}{What we must deliver}\\
+\midrule
+\textbf{1. \T{Gioco strategico}{Strategic game}} & \T{Definire payoff con PNE equivalenti agli insiemi minimali. Trovare un PNE e confrontare BRD, FP e RM.}{Define payoffs whose PNE are exactly the minimal sets. Find a PNE and compare BRD, FP and RM.}\\
+\textbf{2. \T{Gioco coalizionale}{Coalitional game}} & \T{Esplorare funzioni caratteristiche, calcolare lo Shapley e ottenere un insieme minimale. Confrontare col punto 1.}{Explore characteristic functions, compute Shapley values and obtain a minimal set. Compare with part 1.}\\
+\textbf{3. \T{Vendor}{Vendor assignment}} & \T{Definire una utility e massimizzare il welfare con budget e scorte illimitate o limitate.}{Define utility and maximise welfare under budgets, with unlimited or limited stock.}\\
+\bottomrule
+\end{tabular}
+\source{\T{Consegne trasversali: provare reti regolari, ER e BA. Motivare le scelte nel report e nella presentazione di 10 minuti.}{Across all parts: test regular, ER and BA networks. Explain modelling choices in the report and the 10-minute presentation.}}
+\orale{40}
+{Questa è la mappa della traccia. Nel punto 1 progetto un gioco e cerco un equilibrio; nel punto 2 assegno un valore ai gruppi e uso lo Shapley per scegliere i nodi; nel punto 3 assegno servizi ai nodi già selezionati. La fascia in alto indica sempre a quale richiesta sto rispondendo. Prima introduco il problema con un esempio. Fonte: traccia del progetto, punti 1, 2 e 3 e osservazioni.}
+{This is the assignment roadmap. Part 1 designs a game and finds an equilibrium. Part 2 values coalitions and uses Shapley to select nodes. Part 3 allocates services to the selected nodes. The top strip identifies the part being addressed throughout the talk. I first introduce the problem with a small example. Source: assignment, parts 1--3 and remarks.}
+\end{frame}
+
+% 3. 40 s
+\begin{frame}{\T{Proteggere ogni arco senza nodi superflui}{Cover every edge without redundant nodes}}
+\T{Un network security set $S$ contiene almeno un estremo di ogni arco.}
+  {A network security set $S$ contains at least one endpoint of every edge.}
+\par\medskip
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}\centering
+\stella{B}{0}
+\par\smallskip $S_1=\{B\}$, \quad $|S_1|=1$
+\column{0.47\textwidth}\centering
+\stella{A,C,D}{0}
+\par\smallskip $S_2=\{A,C,D\}$, \quad $|S_2|=3$
+\end{columns}
+\par\medskip
+\begin{block}{\T{Entrambi gli insiemi sono minimali}{Both sets are minimal}}
+\T{Togliere una qualsiasi guardia lascia un arco scoperto. La traccia richiede questa proprietà, anche quando esistono soluzioni più piccole.}
+{Removing any guard uncovers an edge. This is the property required by the assignment, even when a smaller solution exists.}
+\end{block}
+\source{\T{Ipotesi: grafi semplici non orientati, senza cappi. Esempio verificato con le funzioni del progetto. Rosso = nodo selezionato.}{Assumptions: simple undirected graphs without self-loops. Example checked with the project functions. Red = selected node.}}
+\orale{40}
+{Parto da una stella con tre collegamenti. Posso sorvegliarli tutti mettendo una guardia al centro, oppure mettendone una su ogni foglia. Entrambe le scelte sono minimali: togliere una guardia scopre un arco. Solo la prima ha cardinalità minima. Questa distinzione stabilisce cosa devo dimostrare: gli algoritmi devono eliminare la ridondanza. Confrontare anche il numero di guardie serve poi a valutare quali equilibri siano più convenienti. Fonte: definizioni in src/grafi.py.}
+{A star can be covered by its centre or by all three leaves. Both covers are minimal: removing any selected node uncovers an edge. Only the centre is a minimum-cardinality cover. This distinction defines the required guarantee. Comparing the number of guards then helps us evaluate the different equilibria. Source: src/grafi.py.}
+\end{frame}
+
+\section{\T{Punto 1: Gioco strategico}{Part 1: Strategic game}}
+\punto{1}
+
+% 4. 55 s
+\begin{frame}{\T{Una protezione costa meno di un arco scoperto}{Protection costs less than an uncovered edge}}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\T{Ogni nodo sceglie $s_i=1$ (entra) oppure $s_i=0$ (resta fuori).}{Each node chooses $s_i=1$ (join) or $s_i=0$ (stay out).}
+\[
+u_i(s)=\begin{cases}-c & s_i=1,\\-\alpha\,k_i(s) & s_i=0,\end{cases}
+\]
+\T{dove $k_i$ conta i vicini rimasti fuori.}{where $k_i$ counts neighbours staying out.}
+\par\medskip
+\begin{block}{\T{Scelta di modellazione}{Modelling choice}}
+$0<c<\alpha$ \qquad \T{default: $c=0.5$, $\alpha=1$}{default: $c=0.5$, $\alpha=1$}
+\end{block}
+\column{0.40\textwidth}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& \T{Dentro}{Join} & \T{Fuori}{Out}\\
+\midrule
+$k_i=0$ & $-0.5$ & $\mathbf{0}$\\
+$k_i=1$ & $\mathbf{-0.5}$ & $-1$\\
+$k_i=2$ & $\mathbf{-0.5}$ & $-2$\\
+\bottomrule
+\end{tabular}
+\par\medskip
+\T{Il nodo entra se almeno un vicino è fuori. Esce se tutti i vicini sono dentro.}{A node joins if any neighbour stays out. It leaves if all its neighbours are in.}
+\end{columns}
+\messaggio{\T{Il payoff usa soltanto informazioni sui vicini.}{The payoff only uses information about neighbours.}}
+\orale{55}
+{Per ottenere il comportamento desiderato, entrare deve avere un costo positivo ma inferiore alla penalità di un solo arco scoperto. Con i valori di default, se tutti i vicini sono protetti conviene restare fuori: zero è meglio di meno mezzo. Se anche un solo vicino è fuori, entrare costa meno della penalità. La tabella mostra il confronto che compie ogni giocatore. La regola è locale e la best response è unica grazie alle disuguaglianze strette. Fonte: payoff\_azione e best\_response in src/strategico.py.}
+{Joining must have a positive cost, smaller than the penalty for even one uncovered edge. With the default values, staying out pays zero when all neighbours are protected. With one neighbour out, joining costs less than the penalty. The table shows each player's comparison. The rule is local and strict inequalities make the best response unique. Source: payoff\_azione and best\_response in src/strategico.py.}
+\end{frame}
+
+% 5. 55 s
+\begin{frame}{\T{Un equilibrio è esattamente un insieme minimale}{An equilibrium is exactly a minimal set}}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\begin{block}{\T{Un nodo fuori da $S$ non vuole entrare}{A node outside $S$ does not want to join}}
+\T{Tutti i suoi vicini sono dentro. Ogni arco ha almeno un estremo protetto.}{All its neighbours are in. Every edge has a protected endpoint.}
+\end{block}
+\messaggio{\T{Quindi $S$ è una copertura.}{Therefore $S$ is a cover.}}
+\column{0.47\textwidth}
+\begin{block}{\T{Un nodo dentro $S$ non vuole uscire}{A node inside $S$ does not want to leave}}
+\T{Ha almeno un vicino fuori. Toglierlo scoprirebbe un arco.}{It has at least one neighbour out. Removing it would uncover an edge.}
+\end{block}
+\messaggio{\T{Quindi nessun nodo è superfluo.}{Therefore no selected node is redundant.}}
+\end{columns}
+\par\medskip
+\centering $\T{s\text{ è un }\PNE \iff S(s)\text{ è un }\NSS\text{ minimale}}{s\text{ is a }\PNE \iff S(s)\text{ is a minimal }\NSS}$
+\par\smallskip
+\begin{block}{\T{Perché la BRD termina}{Why BRD terminates}}
+\[\Phi(s)=-c\,|S|-\alpha\,\#\{\T{\text{archi scoperti}}{\text{uncovered edges}}\}.\]
+\T{Ogni cambio di best response aumenta il potenziale. I profili sono finiti.}{Every best-response change increases the potential. The profile space is finite.}
+\end{block}
+\orale{55}
+{In equilibrio nessuno migliora cambiando da solo. Per un nodo fuori questo implica che tutti i vicini siano dentro: ottengo una copertura. Per un nodo dentro implica che almeno un vicino sia fuori: nessuna guardia è superflua. Vale anche il ragionamento inverso, quindi l'equivalenza è esatta. Inoltre il payoff ha un potenziale esatto: ogni variazione unilaterale modifica payoff e potenziale della stessa quantità. Una best response che cambia l'azione lo aumenta strettamente, e su uno spazio finito la BRD deve fermarsi. Le altre dinamiche richiedono un discorso distinto. Fonte: dimostrazione in src/strategico.py, test\_strategico.py.}
+{At equilibrium, a node out must have all neighbours in, giving coverage. A node in must have a neighbour out, making it necessary. The converse also holds. The game has an exact potential: unilateral changes affect payoff and potential by the same amount. Every action-changing best response strictly increases it, so BRD terminates on the finite profile space. This argument alone does not establish convergence of the other dynamics. Source: src/strategico.py and test\_strategico.py.}
+\end{frame}
+
+% 6. 60 s
+\begin{frame}{\T{Le dinamiche scelgono equilibri diversi}{The dynamics select different equilibria}}
+\begin{columns}[T,onlytextwidth]
+\column{0.45\textwidth}
+\textbf{Best Response Dynamics}\\
+\T{Risponde al profilo corrente, un nodo alla volta.}{Responds to the current profile, one node at a time.}
+\par\medskip
+\textbf{Fictitious Play}\T{ con inerzia}{ with inertia}\\
+\T{Risponde alle frequenze passate. Con probabilità $1/2$ mantiene l'azione.}{Responds to past frequencies. Keeps its action with probability $1/2$.}
+\par\medskip
+\textbf{Regret Matching}\\
+\T{La probabilità di cambiare cresce con il rimpianto positivo.}{Switching probability grows with positive regret.}
+\column{0.51\textwidth}
+\textbf{Barabási--Albert, $n=100$}
+\par\smallskip
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& $|S|$ & \T{Tempo (ms)}{Time (ms)}\\
+\midrule
+\RigheBA
+\bottomrule
+\end{tabular}
+\par\medskip
+\T{FP usa circa l'\RiduzioneBA\% di nodi in meno della BRD su questa rete.}{FP uses about \RiduzioneBA\% fewer nodes than BRD on this network.}
+\end{columns}
+\messaggio{\T{240/240 esecuzioni raggiungono un PNE assorbente nei test sperimentali.}{240/240 experimental runs reach an absorbing PNE.}}
+\source{\T{Un grafo per famiglia (traccia, regolare, ER, BA), 20 seed per algoritmo. Tabella: medie su 20 seed, tempi misurati nell'esperimento originale.}{One graph per family (assignment, regular, ER, BA), 20 seeds per algorithm. Table: 20-seed means, timings from the original experiment.}}
+\orale{60}
+{Gli algoritmi differiscono per l'informazione usata: situazione attuale, frequenze passate o rimpianto. Ho introdotto l'inerzia nel FP per rompere gli aggiornamenti simultanei simmetrici: altrimenti i nodi possono entrare e uscire insieme. Non confondo le iterazioni dei tre metodi e confronto anche i tempi. Sulla rete BA la BRD è molto veloce, mentre FP trova un insieme mediamente più piccolo. Tutte le 240 esecuzioni hanno raggiunto uno stato puro assorbente. Per RM questo è un risultato empirico: la garanzia generale riguarda gli equilibri correlati. Fonti: strategico\_confronto.csv, src/strategico.py.}
+{The algorithms use current actions, past frequencies, or regret. Inertia breaks symmetric simultaneous updates in FP. Since an iteration means different things across methods, I also compare measured time. On this BA graph, BRD is very fast while FP finds a smaller mean set. All 240 runs reached an absorbing pure equilibrium. For RM this is an empirical finding, distinct from its general correlated-equilibrium guarantee. Sources: strategico\_confronto.csv and src/strategico.py.}
+\end{frame}
+
+\section{\T{Punto 2: Gioco coalizionale}{Part 2: Coalitional game}}
+\punto{2}
+
+% 7. 60 s
+\begin{frame}{\T{Lo Shapley misura il contributo medio di un nodo}{Shapley measures a node's average contribution}}
+\T{Una funzione caratteristica assegna un valore alla coalizione $C$.}{A characteristic function assigns a value to coalition $C$.}
+\par\medskip
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lp{0.65\textwidth}@{}}
+\toprule
+$v_{\rm cov}(C)$ & \T{1 se $C$ copre tutti gli archi, 0 altrimenti}{1 if $C$ covers every edge, 0 otherwise}\\
+$v_{\rm edges}(C)$ & \T{Numero di archi coperti}{Number of covered edges}\\
+$v_{\rm prot}(C)$ & \T{Numero di nodi in $C$ o con tutti i vicini in $C$}{Number of nodes in $C$ or with all neighbours in $C$}\\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{columns}[T,onlytextwidth]
+\column{0.54\textwidth}
+\begin{block}{\T{Interpretazione}{Interpretation}}
+\T{I nodi arrivano in ordine casuale. $\varphi_i$ è il valore che $i$ aggiunge, in media, al gruppo già arrivato.}{Nodes arrive in random order. $\varphi_i$ is the value that $i$ adds, on average, to the group already present.}
+\end{block}
+\column{0.42\textwidth}
+\textbf{\T{Additività per gli archi}{Additivity over edges}}
+\par\smallskip
+\T{Ogni arco dà $1/2$ a ciascun estremo. Sommando:}{Each edge gives $1/2$ to each endpoint. Summing:}
+\[\boxed{\varphi_i(v_{\rm edges})=d_i/2}\]
+\end{columns}
+\orale{60}
+{Passo dai payoff individuali al valore dei gruppi. Le tre funzioni riconoscono tutte la copertura completa, ma danno informazioni diverse prima di raggiungerla. Lo Shapley considera l'arrivo dei nodi in ogni possibile ordine e fa la media di quanto ciascuno aggiunge. Per la funzione sugli archi posso dividere il gioco in un gioco per arco. I suoi due estremi sono simmetrici, quindi ricevono mezzo punto ciascuno. L'additività dà immediatamente metà del grado. Questo rende trasparente anche la scelta algoritmica: per questa funzione, ordinare per Shapley equivale a ordinare per grado. Fonte: src/coalizionale.py.}
+{I now value groups rather than individual actions. All three functions recognise full coverage, but assign different partial credit. Shapley averages each node's added value over arrival orders. For the edge function, split the game into one game per edge. Its endpoints are symmetric and receive half a point each. Additivity gives degree divided by two. Thus, for this function, Shapley ranking is exactly degree ranking. Source: src/coalizionale.py.}
+\end{frame}
+
+% 8. 55 s
+\begin{frame}{\T{La classifica guida la scelta, la potatura la certifica}{Ranking guides selection, pruning certifies minimality}}
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}\centering
+\scalebox{0.94}{\stella{B}{1}}
+\par\medskip
+$\varphi_i=d_i/2$\qquad $S=\{B\}$
+
+\column{0.49\textwidth}
+\begin{enumerate}
+\item \textbf{\T{Costruzione}{Construction}}\\
+\T{Aggiungo nodi per Shapley decrescente se coprono archi nuovi.}{Add nodes by decreasing Shapley value if they cover new edges.}
+\par\medskip
+\item \textbf{\T{Potatura}{Pruning}}\\
+\T{Tolgo i nodi superflui, partendo dai valori più bassi.}{Remove redundant nodes, starting with the lowest values.}
+\end{enumerate}
+\end{columns}
+\par\medskip
+\begin{block}{\T{Garanzia della procedura}{Procedure guarantee}}
+\T{La potatura garantisce minimalità per qualsiasi classifica. Lo Shapley sceglie l'ordine, senza garantire il minimo.}{Pruning guarantees minimality for any ranking. Shapley selects the order, without guaranteeing a minimum.}
+\end{block}
+\orale{55}
+{Riprendo la stella iniziale. Il centro ha Shapley uno e mezzo, le foglie mezzo. Lo seleziono per primo e copro già tutti gli archi. Su reti generali procedo finché ogni arco è coperto, poi elimino la ridondanza. È essenziale distinguere i ruoli: lo Shapley guida la scelta, mentre la costruzione e la potatura garantiscono la validità. Una sola passata di potatura basta perché una guardia già necessaria continua ad avere un vicino fuori anche dopo altre rimozioni. Il risultato è anche un PNE del gioco precedente. Fonte: minimal\_set\_da\_shapley in src/coalizionale.py.}
+{Return to the star: the centre scores one and a half, each leaf one half. Choosing the centre covers all edges. On general graphs, construction continues until full coverage, then pruning removes redundancy. Shapley guides the choice, while construction and pruning guarantee validity. One pruning pass suffices because a necessary guard keeps a neighbour outside the set after further removals. The result is also a PNE of the strategic game. Source: minimal\_set\_da\_shapley in src/coalizionale.py.}
+\end{frame}
+
+% 9. 50 s
+\begin{frame}{\T{Sulle reti irregolari la priorità conta}{Priorities matter on the irregular networks tested}}
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\T{Rete}{Network} & Shapley $v_{\rm edges}$ & FP & BRD\\
+\midrule
+\RigheConfronto
+\bottomrule
+\end{tabular}
+\par\medskip
+\raggedright
+\begin{itemize}
+\item \T{Su ER e BA, la classifica Shapley dà dimensioni vicine al FP e inferiori alla BRD.}{On ER and BA, Shapley ranking gives sizes close to FP and below BRD.}
+\item \T{Nei grafi regolari, $d_i/2$ è uguale per tutti: decide l'ordine degli ex aequo.}{On regular graphs, $d_i/2$ is constant: tie-breaking determines the order.}
+\end{itemize}
+\messaggio{\T{Entrambi gli approcci trovano insiemi minimali. Cambia come scelgono l'equilibrio.}{Both approaches find minimal sets. They differ in how they select an equilibrium.}}
+\source{\T{Cardinalità: Shapley con formula deterministica, FP e BRD medie su 20 seed. Un esemplare per famiglia. $n=100$, tranne la traccia ($n=20$).}{Set sizes: deterministic Shapley formula, 20-seed means for FP and BRD. One graph per family. $n=100$, except the assignment graph ($n=20$).}}
+\orale{50}
+{Questa tabella confronta la cardinalità, mantenendo distinti un risultato deterministico e le medie delle dinamiche casuali. Sui due grafi irregolari la classifica dà risultati vicini a FP e più piccoli di BRD. Con v\_archi si tratta precisamente di favorire i nodi di grado elevato. Nei grafi regolari questo segnale manca, perché tutti hanno lo stesso grado. La conclusione riguarda gli esemplari esaminati: i venti seed cambiano l'esecuzione, non il grafo. Per generalizzare servirebbero altri grafi per famiglia e altre dimensioni. Fonti: coalizionale\_confronto.csv e strategico\_confronto.csv.}
+{The table compares one deterministic ranking with means from random dynamics. On the two irregular graphs, ranking gives results close to FP and smaller than BRD. For the edge game, this means favouring high-degree nodes. On regular graphs that signal disappears. These results concern the tested instances: twenty algorithm seeds do not mean twenty graph instances. Broader claims would require more graphs and sizes. Sources: coalizionale\_confronto.csv and strategico\_confronto.csv.}
+\end{frame}
+
+\section{\T{Punto 3: Assegnazione ai vendor}{Part 3: Vendor assignment}}
+\punto{3}
+
+% 10. 55 s
+\begin{frame}{\T{Con scorte limitate le scelte diventano dipendenti}{Limited stock makes allocation decisions interdependent}}
+\begin{columns}[T,onlytextwidth]
+\column{0.52\textwidth}
+\T{Fisso un insieme $S$ trovato dalla BRD. Ogni suo nodo ha un budget $b_i$. Il vendor $k$ offre prezzo $p_k$ e livello $\ell_k$.}{Fix a set $S$ found by BRD. Each selected node has budget $b_i$. Vendor $k$ offers price $p_k$ and security level $\ell_k$.}
+\[
+u_{ik}=\frac12\frac{\ell_k}{10}+\frac12\left(1-\frac{p_k}{b_i}\right)
+\]
+\T{Solo se $p_k\le b_i$. Unmatched: utility $0$.}{Only if $p_k\le b_i$. Unmatched: utility $0$.}
+\par\smallskip
+\T{Obiettivo del planner: massimizzare $W=\sum_i u_{i,a(i)}$.}{Planner's objective: maximise $W=\sum_i u_{i,a(i)}$.}
+\column{0.44\textwidth}
+\begin{block}{\T{Articoli illimitati}{Unlimited items}}
+\T{Ogni nodo sceglie il vendor compatibile migliore. Le decisioni sono indipendenti.}{Each node chooses its best affordable vendor. Decisions are independent.}
+\end{block}
+\begin{block}{\T{Articoli limitati}{Limited items}}
+\T{I nodi si contendono le scorte. Risolvo un assegnamento di peso massimo con capacità.}{Nodes compete for stock. I solve a maximum-weight capacitated assignment.}
+\end{block}
+\end{columns}
+\source{\T{Dati della traccia: budget e prezzi interi in [1,100], livelli in [1,10]. Utility: scelta di modellazione, $\lambda=0.5$.}{Assignment data: integer budgets and prices in [1,100], levels in [1,10]. Utility is a modelling choice, $\lambda=0.5$.}}
+\orale{55}
+{Ora il security set è fissato. I nodi devono acquistare protezione. Normalizzo il livello di sicurezza e la quota di budget risparmiata, dando lo stesso peso ai due termini. Un prezzo superiore al budget rende la coppia impossibile. Senza limiti di scorta, massimizzare ogni termine separatamente massimizza la somma. Con capacità limitate, invece, due nodi possono desiderare lo stesso articolo: il planner deve coordinare le scelte. Duplico ogni vendor in tante caselle quanti sono gli articoli e aggiungo l'opzione unmatched. L'assegnamento trova l'ottimo, verificato con forza bruta su istanze piccole. Fonte: src/matching.py.}
+{The set is now fixed and its nodes must purchase protection. Utility balances normalised security and the fraction of budget saved. Prices above budget forbid an assignment. With unlimited stock, optimising each node separately maximises the sum. Limited stock couples the choices. I expand vendors into item slots and add unmatched options, then solve the assignment exactly. Small-instance brute force checks optimality. Source: src/matching.py.}
+\end{frame}
+
+% 11. 50 s
+\begin{frame}{\T{La scarsità riduce welfare e nodi serviti}{Scarcity reduces welfare and the number served}}
+\T{Grafo della traccia, seed 0: \GiocatoriTraccia\ nodi selezionati, \VendorTraccia\ vendor.}{Assignment graph, seed 0: \GiocatoriTraccia\ selected nodes, \VendorTraccia\ vendors.}
+\par\medskip
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}\centering
+\begin{tikzpicture}[x=1cm,y=0.27cm]
+\draw[gray] (-0.3,0)--(5.1,0);
+\fill[structure.fg!85] (0.25,0) rectangle (1.7,\WelfareLibero);
+\fill[orange!85!black] (3.0,0) rectangle (4.45,\WelfareLimitato);
+\node[above,font=\Large\bfseries] at (0.975,\WelfareLibero) {\WelfareLibero};
+\node[above,font=\Large\bfseries] at (3.725,\WelfareLimitato) {\WelfareLimitato};
+\node[below=2mm,align=center,font=\small] at (0.975,0) {Unlimited};
+\node[below=2mm,align=center,font=\small] at (3.725,0) {2 items/vendor};
+\end{tikzpicture}
+\par\medskip\textbf{Social welfare}
+\column{0.47\textwidth}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& \T{Illimitati}{Unlimited} & \T{Limitati}{Limited}\\
+\midrule
+\T{Serviti}{Served} & \AbbinatiLiberi/\GiocatoriTraccia & \AbbinatiLimitati/\GiocatoriTraccia\\
+Unmatched & 1 & 4\\
+\bottomrule
+\end{tabular}
+\par\medskip
+\T{Vendor preferito da 12 nodi: prezzo 18, livello 10.}{Vendor preferred by 12 nodes: price 18, level 10.}
+\par\medskip
+\T{Budget 6: nessun servizio accessibile, anche con scorte illimitate.}{Budget 6: no affordable service, even with unlimited stock.}
+\end{columns}
+\messaggio{\T{La traccia ammette unmatched: scegliere una copertura e finanziarla sono due passaggi distinti.}{The assignment allows unmatched nodes: selecting a cover and funding it are distinct steps.}}
+\source{\T{Stessi budget, prezzi e livelli nei due casi. Assegnamenti ottimi. Numeri ricavati e verificati dai risultati originali del matching.}{Identical budgets, prices and levels in both cases. Optimal assignments. Values checked against the original matching results.}}
+\orale{50}
+{Qui confronto gli stessi dati cambiando soltanto le capacità. Senza limiti, dodici giocatori scelgono il vendor economico con livello massimo e il welfare è 9.83. Con due articoli per vendor il welfare scende a 4.87 e i serviti diventano nove. Il nodo con budget sei resta fuori in entrambi i casi, gli altri tre per scarsità. Un articolo può restare invenduto se nessun altro può permetterselo. La traccia ammette questo esito. Però i nodi selezionati e quelli che acquistano non coincidono più: la copertura effettiva non è garantita dopo il matching. Fonti: matching\_traccia.csv, matching\_traccia\_vendor.csv.}
+{The data are identical and only capacities change. Unlimited stock lets twelve players choose the cheap, highest-security vendor, yielding welfare 9.83. Two items per vendor reduce welfare to 4.87 and the number served to nine. One node is excluded by budget in both cases; three more by capacity. Stock can remain unsold when other players cannot afford it. The assignment permits unmatched nodes, so selected nodes and actual purchasers need not coincide. Coverage after purchasing is not guaranteed. Sources: matching\_traccia.csv and matching\_traccia\_vendor.csv.}
+\end{frame}
+
+\punto{0}
+
+% 12. 30 s
+\begin{frame}{\T{Che cosa dimostra il progetto e come estenderlo}{What the project establishes and how to extend it}}
+\begin{columns}[T,onlytextwidth]
+\column{0.53\textwidth}
+\textbf{\T{Risultati}{Results}}
+\begin{itemize}
+\item \T{Il payoff rende i PNE esattamente gli insiemi minimali.}{The payoff makes PNE exactly the minimal sets.}
+\item \T{Lo Shapley guida una procedura che garantisce minimalità.}{Shapley guides a procedure that guarantees minimality.}
+\item \T{Il planner massimizza il welfare rispettando budget e capacità.}{The planner maximises welfare under budgets and capacities.}
+\end{itemize}
+\column{0.43\textwidth}
+\textbf{\T{Due sviluppi motivati dai risultati}{Two extensions motivated by the results}}
+\begin{itemize}
+\item \T{Scegliere insieme $S$ e vendor per ottenere una copertura finanziabile.}{Choose $S$ and vendors jointly to obtain an affordable cover.}
+\item \T{Confrontare il welfare totale con un obiettivo di equità.}{Compare total welfare with a fairness objective.}
+\end{itemize}
+\end{columns}
+\par\medskip
+\begin{block}{\T{Ambito della valutazione}{Evaluation scope}}
+\T{Un grafo per famiglia, con 20 seed delle dinamiche. I 254 test verificano le proprietà implementate, con confronti esaustivi su istanze piccole.}{One graph per family, with 20 seeds for the dynamics. The 254 tests check implemented properties, including exhaustive comparisons on small instances.}
+\end{block}
+\orale{30}
+{Il contributo principale è il collegamento fra le tre parti: incentivi locali che danno coperture minimali, una classifica di contributi che seleziona un equilibrio, e un assegnamento ottimo dei servizi. I limiti osservati suggeriscono due sviluppi: scegliere copertura e acquisti insieme, e verificare quanto welfare si rinuncia a ottenere per servire in modo più equo i nodi con budget basso. I risultati sperimentali restano circoscritti alle reti provate.}
+{The main contribution connects local incentives, contribution-based equilibrium selection and optimal service allocation. The observed limits motivate joint cover-and-purchase decisions and a comparison with fairness objectives. The empirical conclusions remain limited to the tested networks.}
+\end{frame}
+
+\appendix
+\mostramappafalse
+\setbeamertemplate{footline}{\hfill\scriptsize\T{Approfondimenti}{Backup slides}\hspace{5mm}\vspace{2mm}}
+
+\begin{frame}[noframenumbering]{\T{A1. Arresto certificato e garanzie di convergenza}{A1. Certified stopping and convergence guarantees}}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lp{0.70\textwidth}@{}}
+\toprule
+BRD & \T{Un giro completo senza cambiamenti.}{A complete sweep with no changes.}\\
+FP & \T{Il profilo è un PNE e ogni nodo preferisce strettamente la sua azione rispetto alle credenze aggiornate.}{The profile is a PNE and each node strictly prefers its action under updated beliefs.}\\
+RM & \T{Il profilo è un PNE e nessun nodo ha rimpianto positivo per cambiare l'azione attuale.}{The profile is a PNE and no node has positive regret for switching from its current action.}\\
+\bottomrule
+\end{tabular}
+\par\medskip
+\T{Il criterio certifica che, se l'algoritmo si ferma, il profilo resta invariato. Un limite di iterazioni può interrompere il calcolo senza questa certificazione.}{The criterion certifies that a stopped profile remains unchanged. An iteration limit can interrupt a run without this certificate.}
+\messaggio{\T{Per RM la convergenza generale agli equilibri correlati non garantisce da sola l'arresto in un PNE.}{For RM, general convergence to correlated equilibrium alone does not guarantee stopping at a PNE.}}
+\source{\T{Fonti: src/strategico.py, criteri assorbente(); Hart e Mas-Colell (2000), riferimento già usato nel progetto.}{Sources: src/strategico.py, absorbing-state criteria; Hart and Mas-Colell (2000), already cited in the project.}}
+\end{frame}
+
+\begin{frame}[noframenumbering]{\T{A2. Shapley: formule, calcolo esatto e campionamento}{A2. Shapley: formulas, exact computation and sampling}}
+\begin{columns}[T,onlytextwidth]
+\column{0.54\textwidth}
+\textbf{\T{Due formule per additività}{Two formulas from additivity}}
+\[\varphi_i(v_{\rm edges})=\frac{d_i}{2}\]
+\[\varphi_i(v_{\rm prot})=\frac{d_i}{d_i+1}+\sum_{j\in\N(i)}\frac{1}{d_j(d_j+1)}\]
+\T{Un nodo isolato non contribuisce: è già protetto nella coalizione vuota.}{An isolated node contributes nothing: it is already protected in the empty coalition.}
+\column{0.42\textwidth}
+\textbf{\T{Quando manca una formula}{When no formula is used}}
+\begin{itemize}
+\item \T{Esatto su $2^n$ coalizioni, fino a 22 nodi.}{Exact computation over $2^n$ coalitions, up to 22 nodes.}
+\item \T{Monte Carlo sui contributi marginali in ordini casuali.}{Monte Carlo over marginal contributions in random orders.}
+\item \T{Errore standard $O(N^{-1/2})$ con $N$ campioni.}{Standard error $O(N^{-1/2})$ with $N$ samples.}
+\end{itemize}
+\end{columns}
+\par\medskip
+\centering\T{Efficienza generale}{General efficiency}: $\displaystyle\sum_i\varphi_i=v(V)-v(\varnothing)$.
+\source{\T{Fonte: modulo e test coalizionali. Per $v_{\rm cov}$ il progetto usa il calcolo esatto o Monte Carlo.}{Source: coalitional module and tests. The project uses exact computation or Monte Carlo for $v_{\rm cov}$.}}
+\end{frame}
+
+\begin{frame}[noframenumbering]{\T{A3. Perché l'assegnamento trova l'ottimo}{A3. Why assignment finds the optimum}}
+\begin{enumerate}
+\item \T{Ogni vendor $k$ genera $\min(c_k,|S|)$ caselle identiche.}{Each vendor $k$ generates $\min(c_k,|S|)$ identical slots.}
+\item \T{Aggiungo $|S|$ caselle unmatched a valore zero.}{Add $|S|$ unmatched slots with zero value.}
+\item \T{Assegno un valore negativo proibitivo alle coppie incompatibili.}{Assign a prohibitive negative value to unaffordable pairs.}
+\item \T{Massimizzo la somma con \texttt{linear\_sum\_assignment}.}{Maximise the sum with \texttt{linear\_sum\_assignment}.}
+\end{enumerate}
+\par\medskip
+\[
+\underbrace{U_{\rm slots}}_{|S|\,\times\,\sum_k\min(c_k,|S|)}
+\quad\bigg|\quad
+\underbrace{0}_{|S|\,\times\,|S|}
+\]
+\T{Le caselle unmatched rendono sempre possibile un assegnamento senza coppie vietate. Ogni articolo può servire un solo nodo.}{Unmatched slots always allow an assignment without forbidden pairs. Each item serves at most one node.}
+\messaggio{\T{Per $\lambda=0.5$: $W_{\rm greedy}\le W_{\rm limitato}^{*}\le W_{\rm illimitato}^{*}$.}{For $\lambda=0.5$: $W_{\rm greedy}\le W_{\rm limited}^{*}\le W_{\rm unlimited}^{*}$.}}
+\source{\T{Fonte: modulo e test del matching. Ottimalità confrontata con forza bruta su 8 istanze piccole.}{Source: matching module and tests. Optimality checked by brute force on 8 small instances.}}
+\end{frame}
+
+\end{document}

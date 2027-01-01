@@ -23,16 +23,17 @@
 
 \begin{abstract}
 \noindent
-Cerchiamo minimal network security set con tre strumenti della teoria dei giochi. (1)~Un gioco
-strategico con un payoff locale i cui pure Nash equilibria sono \emph{esattamente} i minimal
-security set; è un exact potential game, e Best Response Dynamics, Fictitious Play (con inerzia)
-e Regret Matching raggiungono tutti un equilibrio. (2)~Un gioco coalizionale con tre
-characteristic function; l'additività dello Shapley value dà formule chiuse su qualsiasi grafo,
-e la classifica di Shapley guida una procedura che restituisce sempre un minimal set. (3)~Un
-planner assegna i nodi di un minimal set ai vendor di servizi di sicurezza, massimizzando in modo
-esatto il social welfare con articoli infiniti e limitati. Tutto il codice funziona su qualsiasi
-grafo NetworkX; ogni affermazione è verificata da 254 test automatici, e gli esperimenti coprono
-grafi regolari, Erd\H{o}s--R\'enyi e Barab\'asi--Albert.
+Affrontiamo i tre punti della traccia. (1) Un gioco strategico ha payoff locali i cui pure Nash
+equilibria sono esattamente i minimal network security set. Il potenziale esatto garantisce
+la terminazione della Best Response Dynamics. Il confronto con Fictitious Play con inerzia
+e Regret Matching raggiunge un PNE assorbente in tutte le 240 esecuzioni sperimentali.
+(2) Tre funzioni caratteristiche valutano le coalizioni. L'additività dello Shapley dà due
+formule chiuse locali, e costruzione e potatura producono un insieme minimale da una classifica.
+(3) Un planner massimizza il welfare dell'assegnazione dei servizi con budget e capacità dei
+vendor illimitate o limitate. Sono ammessi nodi unmatched, quindi l'assegnazione può non preservare
+la copertura scelta nei primi due punti. Consideriamo grafi semplici non orientati senza cappi,
+un esemplare per famiglia con più seed degli algoritmi, e 254 test dell'implementazione,
+compresi confronti esaustivi su istanze piccole.
 \end{abstract}
 \clearpage  % l'abstract sta da solo sulla sua pagina
 
@@ -42,7 +43,7 @@ grafi regolari, Erd\H{o}s--R\'enyi e Barab\'asi--Albert.
 % ============================================================
 \section{Il problema}
 
-Sia $G=(V,E)$ un grafo non orientato e $\N(i)$ l'insieme dei vicini del nodo $i$, con grado
+Sia $G=(V,E)$ un grafo semplice non orientato senza cappi e $\N(i)$ l'insieme dei vicini del nodo $i$, con grado
 $d_i=|\N(i)|$. Come nella traccia, un insieme $S\subseteq V$ è un \textbf{network security set}
 (\NSS) se ogni nodo è in $S$ oppure ha tutti i vicini in $S$. È come chiedere che \emph{ogni arco
 abbia almeno un estremo in $S$}: se un arco $\{i,j\}$ avesse entrambi gli estremi fuori da $S$, né
@@ -68,17 +69,35 @@ in tempo polinomiale; negli esperimenti riportiamo comunque la dimensione $|S|$,
 minimal set quelli più piccoli costano meno.
 \end{remark}
 
-\textbf{Implementazione.} Una libreria Python in \code{progetto/src/} (NetworkX, NumPy, SciPy):
-\code{grafi.py} (generatori, il grafo 3-regolare di 20 nodi della traccia, i controlli
-\code{is\_security\_set} e \code{is\_minimal}), \code{strategico.py}, \code{coalizionale.py} e
-\code{matching.py}, un modulo per punto. Ogni funzione accetta un \code{nx.Graph} qualsiasi.
-\code{esperimenti.py} rigenera tutte le tabelle e le figure con seed fissati in circa un minuto.
-Gli esperimenti usano il grafo della traccia e un grafo per ogni classe richiesta, con $n=100$ e
-grado medio simile (3--4), così le differenze dipendono dalla struttura e non dalla densità: un
-grafo 3-regolare casuale, un Erd\H{o}s--R\'enyi con $p=0.04$ e un Barab\'asi--Albert con $m=2$.
+\subsection*{Che cosa chiede la traccia}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.18\textwidth}p{0.61\textwidth}p{0.12\textwidth}@{}}
+\toprule
+Punto & Risultato richiesto & Dove\\
+\midrule
+1. Strategico & Definire payoff con PNE uguali agli insiemi minimali, trovare un PNE e confrontare BRD, FP e RM. & Sezione~\ref{sec:strategic}\\
+2. Coalizionale & Esplorare funzioni caratteristiche, calcolare lo Shapley, costruire un insieme minimale e confrontare con il punto 1. & Sezione~\ref{sec:coalitional}\\
+3. Vendor & Definire una utility e massimizzare il welfare con budget e scorte illimitate o limitate. & Sezione~\ref{sec:vendors}\\
+\bottomrule
+\end{tabular}
+\end{center}
+I primi due punti scelgono un insieme minimale $S$. Il punto 3 considera $S$ fissato e assegna
+servizi ai suoi nodi. La traccia richiede anche esperimenti su diverse famiglie di grafi e una
+presentazione di 10 minuti che motivi scelte, risultati e possibili estensioni.
+
+\textbf{Implementazione.} La libreria in \code{progetto/src/} separa grafi, gioco strategico,
+gioco coalizionale e matching in quattro moduli. Il modello è un \code{nx.Graph} semplice,
+non orientato e senza cappi. \code{esperimenti.py} rigenera tabelle e figure con seed fissati.
+Gli esperimenti usano la rete della traccia di 20 nodi e un esemplare di 100 nodi per famiglia:
+3-regolare (seed 1), Erd\H{o}s--R\'enyi con $p=0.04$ (seed 2), Barab\'asi--Albert con $m=2$
+(seed 3). I gradi medi sono circa 3--4: questo riduce le differenze di densità senza isolare
+la topologia come unica causa dei risultati. I 20 seed degli algoritmi variano la traiettoria
+su ciascun grafo fissato. Non misurano la variabilità tra esemplari della stessa famiglia.
 
 % ============================================================
-\section{Punto 1: un gioco strategico}
+\section{Punto 1: un gioco strategico}\label{sec:strategic}
 
 \subsection{Il gioco e i payoff}
 
@@ -160,13 +179,16 @@ credenze è entrare se e solo se questo costo supera $c$. \emph{Scelta di design
 simultaneo classico tutti i nodi si muovono insieme e su molti grafi entrano tutti ed escono tutti
 nello stesso momento, all'infinito; nelle nostre prove solo 10 esecuzioni su 70 sono convergenti.
 Usiamo quindi il FP con inerzia (Marden, Arslan e Shamma, 2009): a ogni turno ogni nodo ripete
-l'azione precedente con probabilità $0.5$. La casualità rompe la simmetria, e la convergenza a un
-equilibrio puro è dimostrata per i potential game.
+l'azione precedente con probabilità $0.5$. Questo rompe gli aggiornamenti simultanei simmetrici.
+Certifichiamo il profilo restituito con il criterio assorbente descritto sotto e riportiamo
+separatamente la convergenza osservata.
 
 \item \textbf{Regret Matching (RM)} (Hart e Mas-Colell, 2000). $D_i[k]$ accumula, sui turni in cui
 $i$ ha giocato $k$, quanto avrebbe guadagnato giocando l'altra azione. Al turno $t$ un nodo che
 gioca $k$ cambia con probabilità $\max(D_i[k],0)/(\mu t)$, con $\mu=2(\alpha d_{\max}+c)$, più
-grande di qualsiasi differenza di payoff, così la probabilità non supera mai $1/2$.
+grande di qualsiasi differenza di payoff, così la probabilità non supera mai $1/2$. La garanzia
+generale del regret matching riguarda la distribuzione empirica e gli equilibri correlati;
+non stabilisce da sola un assorbimento in tempo finito in un PNE.
 \end{itemize}
 
 \textbf{Criteri d'arresto esatti.} Non ci fermiamo dopo ``$N$ turni senza cambiamenti''. Il FP si
@@ -177,6 +199,8 @@ il profilo è un \PNE{} e nessun nodo ha rimpianto positivo per la sua azione: i
 ogni turno aggiunge una quantità negativa a $D_i[s_i]$, quindi nessuno cambierà più. In entrambi i
 casi l'algoritmo si ferma in uno stato da cui non può più uscire, e quello stato è un \PNE, cioè un
 minimal \NSS{} per il Teorema~\ref{thm:pne}.
+Il raggiungimento del limite di iterazioni senza soddisfare il criterio viene segnalato come
+mancata convergenza.
 
 \subsection{Esperimenti}
 
@@ -212,8 +236,12 @@ Barab\'asi--Albert ($m=2$) & 2.0 & 50.5 & 23.9 & \textbf{44.8} & 719 & 45.5\\
 La Figura~\ref{fig:brd} riproduce l'esecuzione della figura della traccia, e la
 Tabella~\ref{tab:strategic} confronta i tre algoritmi (20 seed per ogni grafo e algoritmo, 240
 esecuzioni).
+Le iterazioni hanno significati diversi nei tre metodi. I tempi medi BA registrati sono
+0.6\,ms per BRD, 3.1\,ms per FP e 161.2\,ms per RM
+(\code{results/strategico\_confronto.csv}).
 \begin{itemize}
-\item \textbf{Tutte le 240 esecuzioni convergono}, sempre a un minimal \NSS, come prevede la teoria.
+\item \textbf{Tutte le 240 esecuzioni sperimentali raggiungono un PNE assorbente}, quindi un
+minimal \NSS. Per RM è un risultato empirico, distinto dalla garanzia sugli equilibri correlati.
 \item \textbf{La \BRD{} è di gran lunga la più veloce}: due giri su ogni grafo (molto sotto il
 limite visto sopra), contro decine di turni per il FP e centinaia per il RM, la cui probabilità di
 cambiare decresce come $1/t$.
@@ -235,7 +263,7 @@ in funzione dell'iterazione, asse logaritmico. FP e RM prima riempiono, poi sfol
 \end{figure}
 
 % ============================================================
-\section{Punto 2: un gioco coalizionale}
+\section{Punto 2: un gioco coalizionale}\label{sec:coalitional}
 
 \subsection{Il gioco e tre characteristic function}
 
@@ -256,7 +284,7 @@ security set; i test lo verificano su ogni coalizione di sei grafi piccoli. Le d
 graduate danno un merito parziale alle coalizioni vicine a una copertura, ed è questo che rende
 informativo lo Shapley value sui grafi grandi.
 
-\subsection{L'additività dà formule chiuse su qualsiasi grafo}
+\subsection{L'additività dà formule chiuse locali}
 
 Come suggerisce la traccia, sfruttiamo l'additività: $\varphi(v+w)=\varphi(v)+\varphi(w)$.
 \begin{itemize}
@@ -270,8 +298,11 @@ probabilità $d_j/(d_j+1)$. Un vicino $i$ di $j$ è pivotale quando completa $\N
 $j$: tra i $d_j+1$ nodi di $\{j\}\cup\N(j)$, $j$ deve essere ultimo e $i$ penultimo, il che ha
 probabilità $1/(d_j(d_j+1))$. Sommando sui giochi in cui compare $i$:
 \[\varphi_i(\vprot)=\frac{d_i}{d_i+1}+\sum_{j\in\N(i)}\frac{1}{d_j(d_j+1)}.\]
-\item $\vcov$ non ha una formula chiusa: se $i$ completa la copertura dipende da tutto il grafo.
+Un nodo isolato è già protetto nella coalizione vuota: il suo gioco componente è costante
+e non dà contributi allo Shapley.
+\item Per $\vcov$ usiamo il calcolo esatto o Monte Carlo, anziché una formula chiusa locale.
 \end{itemize}
+Per $\vedges$, ordinare per Shapley equivale esattamente a ordinare per grado.
 Le due formule sono \emph{locali} (servono solo i gradi di $i$ e dei suoi vicini) e costano
 $O(n+|E|)$. La funzione \code{somma} costruisce qualsiasi combinazione lineare di characteristic
 function, e i test controllano che il suo Shapley value sia la somma degli Shapley value.
@@ -291,7 +322,8 @@ costa $O(n+|E|)$, perché i contributi marginali delle tre funzioni si aggiornan
 incrementale man mano che i nodi arrivano.
 \end{itemize}
 I test confrontano il calcolo esatto con la definizione su tutte le permutazioni, le formule chiuse
-con i valori esatti, controllano l'efficienza ($\sum_i\varphi_i=v(V)$), e che le stime Monte Carlo
+con i valori esatti, controllano l'efficienza generale ($\sum_i\varphi_i=v(V)-v(\varnothing)$),
+e che le stime Monte Carlo
 cadano entro $4\sigma$ con un errore che scende al crescere di $N$. Come previsto, l'errore del
 Monte Carlo scende come $1/\sqrt N$ per tutte e tre le funzioni
 (\code{figure/coalizionale\_monte\_carlo.png}).
@@ -312,7 +344,9 @@ Basta una passata di potatura. Togliendo solo nodi superflui l'insieme resta un 
 Il risultato è quindi \textbf{sempre un minimal \NSS{} e, per il Teorema~\ref{thm:pne}, anche un
 \PNE{} del punto 1}: l'approccio coalizionale sceglie uno degli equilibri strategici, quello
 favorito dalla classifica. A parità di $\varphi$ vale l'ordine dei nodi, quindi il risultato è
-ripetibile.
+ripetibile per punteggi e ordine dei nodi fissati. La classifica influenza quale insieme minimale
+viene scelto; costruzione e potatura garantiscono la minimalità per qualsiasi classifica, senza
+garantire la cardinalità minima. Il calcolo in virgola mobile può spezzare pareggi teorici.
 
 \subsection{Esperimenti}
 
@@ -356,7 +390,7 @@ Barab\'asi--Albert & 45.0 & \textbf{44.5} & 50.5 & 50.5 & 44.8 & 45.5\\
 
 \textbf{Strategico e coalizionale a confronto} (Tabella~\ref{tab:coal}).
 \begin{itemize}
-\item Sui \textbf{grafi irregolari lo Shapley value aiuta davvero}: su Erd\H{o}s--R\'enyi e
+\item Sugli \textbf{esemplari irregolari provati la classifica Shapley aiuta}: su Erd\H{o}s--R\'enyi e
 Barab\'asi--Albert gli insiemi guidati dallo Shapley value (55 e 45 con le formule chiuse, 54.7 e
 44.5 con $\vcov$) sono piccoli come quelli del miglior algoritmo strategico (FP) e molto più piccoli
 del riferimento in ordine casuale (59.5 e 50.5). La classifica mette per primi i nodi di grado alto,
@@ -364,19 +398,21 @@ che coprono molti archi e lasciano fuori le foglie.
 \item La \BRD{} partendo da ``nessuno dentro'' si comporta proprio come il riferimento in ordine
 casuale (50.5 contro 50.5 su Barab\'asi--Albert): il suo primo giro è di fatto una costruzione in
 ordine casuale.
-\item Sui \textbf{grafi regolari lo Shapley value non porta informazione}: tutti i nodi sembrano
-uguali e il risultato non è migliore di un ordine casuale.
+\item Nei \textbf{grafi regolari le due formule chiuse sono costanti}, quindi l'ordine dipende
+dai pareggi. Questo non rende costante ogni Shapley value: i valori esatti di $\vcov$ sulla
+rete della traccia distinguono nodi dello stesso grado, come discusso sopra.
 \item \textbf{Costo}: le formule chiuse richiedono 0.3\,ms su 100 nodi e sono deterministiche;
 $\vcov$ con Monte Carlo richiede circa 130\,ms per una qualità quasi identica. $\vedges$ e $\vprot$
 scelgono lo stesso insieme su tre grafi su quattro (similarità di Jaccard 0.96 su
 Erd\H{o}s--R\'enyi).
 \item \textbf{Concettualmente}, l'approccio strategico è decentralizzato e ha tanti equilibri (19--20
 insiemi diversi su 20 seed), mentre quello coalizionale è una classifica centrale che sceglie un
-solo equilibrio, ripetibile.
+equilibrio. Le formule chiuse sono deterministiche a ordine dei nodi fissato; le classifiche
+Monte Carlo dipendono anche dal seed di campionamento.
 \end{itemize}
 
 % ============================================================
-\section{Punto 3: assegnare i nodi ai vendor di sicurezza}
+\section{Punto 3: assegnare i nodi ai vendor di sicurezza}\label{sec:vendors}
 
 \subsection{Modello e utility}
 
@@ -414,11 +450,11 @@ termini indipendenti e l'ottimo dà a ogni giocatore il suo vendor compatibile m
 
 \textbf{Caso 2, articoli limitati.} Il vendor $k$ ha $c_k$ articoli, e il problema è un
 $b$-matching bipartito di peso massimo. Lo riduciamo in modo esatto a un problema di assegnamento:
-il vendor $k$ diventa $c_k$ caselle identiche, ogni giocatore ha una sua casella ``unmatched'' con
-utility 0, e le coppie incompatibili ricevono un valore negativo proibitivo (non vengono mai
+il vendor $k$ diventa $\min(c_k,|S|)$ caselle identiche e aggiungiamo $|S|$ caselle
+``unmatched'' con utility 0. Le coppie incompatibili ricevono un valore negativo proibitivo (non vengono mai
 scelte, perché la casella unmatched è sempre disponibile).
-\code{scipy.optimize.linear\_sum\_assignment} (algoritmo ungherese) risolve in modo esatto il
-problema risultante, di dimensione $|S|\times(\sum_k c_k+|S|)$. Ora un giocatore può restare
+\code{scipy.optimize.linear\_sum\_assignment} risolve in modo esatto il problema risultante,
+con $|S|$ righe e $\sum_k\min(c_k,|S|)+|S|$ colonne. Ora un giocatore può restare
 unmatched per due motivi, \emph{budget} o \emph{capacità}, e il codice indica quale.
 
 \textbf{Riferimento.} Un greedy in cui i giocatori, in ordine casuale, prendono il vendor migliore
@@ -461,6 +497,12 @@ sono scarse il planner serve prima loro. È il classico compromesso tra efficien
 suggerisce le estensioni qui sotto. Il grafo entra nel punto~3 solo attraverso il numero di
 giocatori $|S|$.
 
+\textbf{Nodi selezionati e nodi serviti.} La traccia ammette esplicitamente giocatori unmatched.
+Se soltanto i nodi abbinati ricevono protezione, il loro insieme $T$ può essere un sottoinsieme
+proprio della copertura minimale $S$. In quel caso $T$ non è un security set, per minimalità di
+$S$. Il punto 3 risolve quindi l'assegnazione richiesta, ma non garantisce la copertura effettiva
+dopo gli acquisti. Questo motiva un'estensione che scelga insieme copertura e acquisti sostenibili.
+
 % ============================================================
 \section{Riproducibilità}
 
@@ -479,20 +521,20 @@ anche nella docstring della funzione corrispondente.
 % ============================================================
 \section{Conclusioni ed estensioni}
 
-\textbf{Gioco strategico}: un payoff locale con $0<c<\alpha$ rende i minimal security set
-\emph{esattamente} i pure Nash equilibria. Essendo un potential game, ha sempre un equilibrio e
-tutte e tre le dinamiche ne raggiungono uno. La \BRD{} è la più veloce, FP e RM trovano gli insiemi
-più piccoli. \textbf{Gioco coalizionale}: l'additività trasforma lo Shapley value di due
-characteristic function naturali in formule chiuse locali. La classifica di Shapley porta a un
-minimal set, quindi a un equilibrio, buono come quello della dinamica migliore sui grafi
-irregolari, ma non è informativa sui grafi regolari. \textbf{Matching}: l'assegnazione che
-massimizza il welfare si calcola in modo esatto in entrambi i casi, e la scarsità colpisce
-soprattutto i giocatori con poco budget.
+\textbf{Punto 1}: i payoff locali rendono i PNE esattamente gli insiemi minimali. Il potenziale
+garantisce esistenza e terminazione della BRD. Tutte le 240 esecuzioni delle tre dinamiche
+raggiungono un PNE assorbente negli esperimenti. \textbf{Punto 2}: lo Shapley guida una
+procedura di costruzione e potatura che garantisce minimalità. La classifica del gioco sugli
+archi equivale al grado e, sugli esemplari irregolari provati, dà dimensioni vicine al FP.
+Le due formule chiuse sono costanti nei grafi regolari. \textbf{Punto 3}: l'assegnamento con
+capacità massimizza il welfare per un insieme fissato, mentre budget e scorte possono lasciare
+nodi selezionati senza servizio.
 
-\textbf{Possibili estensioni.} Costi diversi per nodo $c_i$ (un security set pesato; l'argomento del
-potenziale vale ancora); obiettivi orientati all'equità, come l'utility minima o il Nash welfare al
-posto della somma; vendor con preferenze proprie, confrontando gli stable matching (Gale--Shapley)
-con l'ottimo del welfare; vendor strategici che fissano i prezzi (aste, VCG); reti reali più grandi.
+\textbf{Estensioni motivate dai risultati.} Primo, scegliere insieme $S$ e i vendor per ottenere
+una copertura finanziabile, oppure segnalare l'inammissibilità. Secondo, confrontare il welfare
+totale con un obiettivo di equità, come l'utility minima o il Nash welfare, trattando
+esplicitamente i giocatori unmatched. Per valutare la generalità dei risultati occorre ripetere
+gli esperimenti su più esemplari per famiglia e su dimensioni e densità diverse.
 
 \begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}
 \addcontentsline{toc}{section}{\refname}

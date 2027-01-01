@@ -3,7 +3,8 @@
 Progetto d'esame di Algorithmic Game Theory 2026/27, Alfredo Farò (Università della Calabria).
 
 Nella cartella di consegna, accanto al codice, ci sono il report (`Report.pdf` in inglese,
-`Report_IT.pdf` in italiano) e la presentazione (`Slides.pdf` e `Slides_IT.pdf`).
+`Report_IT.pdf` in italiano) e la presentazione in inglese (`Slides.pdf`).
+La versione italiana delle slide resta nel repository come supporto allo studio.
 
 Un **network security set** è un insieme di nodi tale che ogni arco ha almeno un estremo
 nell'insieme (un *vertex cover*); è **minimale** se togliendo un qualsiasi nodo smette di
@@ -15,7 +16,7 @@ esserlo. Il progetto lo cerca in tre modi:
 3. **matching**: assegnazione dei nodi del minimal set ai vendor di servizi di sicurezza,
    massimizzando il social welfare, con capacità infinita e limitata.
 
-Il codice funziona su qualsiasi grafo NetworkX non orientato.
+Il modello considera grafi NetworkX semplici, non orientati e senza cappi.
 
 ## Struttura
 
@@ -42,7 +43,10 @@ La best response è "entro se almeno un vicino è fuori, esco se sono tutti dent
 i Pure Nash Equilibria sono **esattamente** i minimal network security set
 (dimostrazione nella docstring di `src/strategico.py`, verifica per forza bruta in
 `tests/test_strategico.py`). È un *exact potential game*, quindi un PNE esiste sempre.
-I tre algoritmi si fermano solo in uno stato da cui non possono più uscire, che è un PNE.
+Il flag `convergenza=True` certifica uno stato assorbente che è un PNE. La BRD
+termina per la proprietà del potenziale; il successo degli altri metodi nei 240
+esperimenti non è una garanzia generale di convergenza di Regret Matching ai PNE.
+Al limite di iterazioni il calcolo può terminare con `convergenza=False`.
 Risultati del confronto in `results/strategico_confronto.md`.
 
 ## Punto 2 in breve
@@ -65,10 +69,27 @@ vendor ha un prezzo in [1, 100] e un security level in [1, 10]; prezzo > budget 
 Utility di una coppia compatibile: `0.5 * livello/10 + 0.5 * (1 - prezzo/budget)`; unmatched = 0.
 
 - Caso 1 (articoli infiniti): ognuno prende il vendor compatibile migliore (`assegna_capacita_infinita`).
-- Caso 2 (articoli limitati): assegnamento ottimo con capacità, risolto con l'algoritmo
-  ungherese di scipy (`assegna_capacita_limitata`); verificato con la forza bruta.
+- Caso 2 (articoli limitati): assegnamento ottimo con capacità, risolto con
+  `scipy.optimize.linear_sum_assignment` (`assegna_capacita_limitata`); verificato con la forza bruta.
 
 Risultati in `results/matching_confronto.md` e `results/matching_capacita.csv`.
+
+## Collegamento con traccia, slide e report
+
+Le tre parti restano distinte: il punto 1 definisce incentivi e cerca un PNE;
+il punto 2 usa contributi coalizionali per scegliere un insieme minimale;
+il punto 3 assegna servizi all’insieme già fissato. Le slide principali per la
+consegna sono in inglese. La versione per la discussione, con roadmap iniziale e
+fascia che evidenzia il punto corrente, è in
+[`documentazione/pdf/Slide_AGT_Discussione.pdf`](../documentazione/pdf/Slide_AGT_Discussione.pdf)
+nel repository. La [guida](../documentazione/slide/GUIDA_Discussione.md) propone
+una prova da 9:30 ancora da cronometrare.
+
+Gli esperimenti usano un grafo per famiglia e 20 seed delle dinamiche. Per
+`v_archi` lo Shapley equivale a metà del grado: la potatura garantisce la
+minimalità, mentre la classifica influenza quale insieme si ottiene. Nel punto 3
+sono ammessi nodi unmatched. Se soltanto i nodi serviti ricevono protezione,
+un sottoinsieme proprio del set minimale non copre più la rete.
 
 ## Installazione
 

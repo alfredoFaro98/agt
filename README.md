@@ -23,6 +23,22 @@ Per esercitarsi: doppio clic su **`Avvia quiz.bat`** nella cartella principale, 
 | 8 | Matching: serial dictatorship, TTC, Gale–Shapley, flussi | Matching stabile e min-cost flow con NetworkX |
 | 9 | Mechanism design: incentivi, aste, Groves e VCG | Aste combinatorie e acquisto di un cammino |
 
+## Presentazione e report del progetto
+
+La nuova presentazione per la discussione è in
+[inglese](documentazione/pdf/Slide_AGT_Discussione.pdf), lingua principale di
+consegna, con [supporto italiano](documentazione/pdf/Slide_AGT_Discussione_IT.pdf).
+Contiene 12 slide principali e 3 approfondimenti: la slide 2 presenta la traccia,
+poi una fascia distingue punto 1 (gioco strategico), punto 2 (gioco coalizionale)
+e punto 3 (assegnazione ai vendor). La [guida all’esposizione](documentazione/slide/GUIDA_Discussione.md)
+collega slide, passaggi orali e tempi indicativi.
+
+Il [report inglese](documentazione/pdf/[CONSEGNA]%20Report_AGT.pdf) e la
+[versione italiana](documentazione/pdf/[CONSEGNA]%20Report_AGT_IT.pdf) seguono gli
+stessi tre punti e ne precisano garanzie e limiti. Le slide originali restano
+disponibili per il confronto. La cartella `consegna/` va rigenerata separatamente
+prima di creare lo zip definitivo.
+
 ## Struttura
 
 ```
