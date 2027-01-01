@@ -170,3 +170,19 @@ def disegna(G: nx.Graph, S: Iterable[Nodo] = (), pos=None, ax=None, titolo=None)
     if titolo:
         ax.set_title(titolo)
     return ax
+
+
+# ---------------------------------------------------------------------------
+# Controllo del grafo in input
+# ---------------------------------------------------------------------------
+
+# Controlla che la rete sia del tipo previsto dal modello e la restituisce così com'è.
+# NON la corregge: se non va bene ferma il programma e dice come convertirla.
+def controlla_grafo(G: nx.Graph) -> nx.Graph:
+    """Il modello vale per grafi semplici, non orientati e senza cappi."""
+    if G.is_directed() or G.is_multigraph():
+        raise ValueError("serve un grafo semplice non orientato: convertirlo con nx.Graph(G)")
+    if nx.number_of_selfloops(G) > 0:
+        raise ValueError("il grafo contiene cappi: toglierli con "
+                         "G.remove_edges_from(list(nx.selfloop_edges(G)))")
+    return G

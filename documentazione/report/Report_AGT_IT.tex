@@ -87,9 +87,9 @@ I primi due punti scelgono un insieme minimale $S$. Il punto 3 considera $S$ fis
 servizi ai suoi nodi. La traccia richiede anche esperimenti su diverse famiglie di grafi e una
 presentazione di 10 minuti che motivi scelte, risultati e possibili estensioni.
 
-\textbf{Implementazione.} La libreria in \code{progetto/src/} separa grafi, gioco strategico,
+\textbf{Implementazione.} La libreria in \code{src/} separa grafi, gioco strategico,
 gioco coalizionale e matching in quattro moduli. Il modello è un \code{nx.Graph} semplice,
-non orientato e senza cappi. \code{esperimenti.py} rigenera tabelle e figure con seed fissati.
+non orientato e senza cappi; gli altri input sono rifiutati con un errore esplicito. \code{esperimenti.py} rigenera tabelle e figure con seed fissati.
 Gli esperimenti usano la rete della traccia di 20 nodi e un esemplare di 100 nodi per famiglia:
 3-regolare (seed 1), Erd\H{o}s--R\'enyi con $p=0.04$ (seed 2), Barab\'asi--Albert con $m=2$
 (seed 3). I gradi medi sono circa 3--4: questo riduce le differenze di densità senza isolare

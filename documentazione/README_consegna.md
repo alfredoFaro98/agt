@@ -42,6 +42,45 @@ For Python 3.14, replace `python3.13` with `python3.14`.
 No activation command is needed. After the first installation, run only the last
 command to repeat the experiments.
 
+## Run it on your own network
+
+The functions in `src/` accept any simple, undirected NetworkX graph without
+self-loops. Save this example as `my_network.py` next to `esperimenti.py`:
+
+```python
+import networkx as nx
+from src.coalizionale import V_ARCHI, minimal_set_da_shapley, shapley_formula
+from src.grafi import is_minimal
+from src.matching import assegna_capacita_limitata, genera_istanza, social_welfare
+from src.strategico import best_response_dynamics, fictitious_play, regret_matching
+
+G = nx.karate_club_graph()  # replace with your own graph
+
+# Part 1: strategic game
+for algorithm in (best_response_dynamics, fictitious_play, regret_matching):
+    result = algorithm(G, seed=0)
+    print(result.algoritmo, result.convergenza, sorted(result.insieme))
+
+# Part 2: minimal set from the Shapley values
+S = minimal_set_da_shapley(G, shapley_formula(G, V_ARCHI))
+print("Shapley", is_minimal(G, S), sorted(S))
+
+# Part 3: 5 vendors, each with 1 to 3 items
+instance = genera_istanza(sorted(S), n_vendor=5, seed=0, capacita_max=3)
+assignment = assegna_capacita_limitata(instance)
+print("Vendors", assignment, social_welfare(instance, assignment))
+```
+
+Run it with the same Python, for example
+`.\.venv\Scripts\python.exe my_network.py` on Windows or
+`.venv/bin/python my_network.py` on Linux and macOS.
+
+To load an edge list with integer node labels (SNAP format, uncompressed), use
+`leggi_edgelist("file.txt")` from `src.grafi`: it ignores edge directions and
+removes self-loops. Otherwise, directed graphs and multigraphs must be converted
+with `nx.Graph(G)` and self-loops removed; the program stops with an explanatory
+message if they are not.
+
 ## What the program does
 
 `esperimenti.py` is the command-line entry point. It runs the three parts of the

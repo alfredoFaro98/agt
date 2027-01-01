@@ -86,9 +86,9 @@ The first two parts select a minimal set $S$. Part 3 takes $S$ as fixed and allo
 to its nodes. The assignment also asks for experiments on different graph families and a
 10-minute presentation explaining the choices, results and possible extensions.
 
-\textbf{Implementation.} The library in \code{progetto/src/} separates graphs, the strategic
+\textbf{Implementation.} The library in \code{src/} separates graphs, the strategic
 game, the coalitional game and matching into four modules. Its graph model is a simple
-undirected \code{nx.Graph} without self-loops. \code{esperimenti.py} regenerates tables and
+undirected \code{nx.Graph} without self-loops; other inputs are rejected with an explicit error. \code{esperimenti.py} regenerates tables and
 figures with fixed seeds. The experiments use the 20-node assignment graph and one 100-node
 instance per requested family: 3-regular (seed 1), Erd\H{o}s--R\'enyi with $p=0.04$ (seed 2),
 and Barab\'asi--Albert with $m=2$ (seed 3). Mean degrees are approximately 3--4, reducing density

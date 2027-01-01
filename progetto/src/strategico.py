@@ -62,7 +62,7 @@ from dataclasses import dataclass, field
 from itertools import product
 
 import networkx as nx
-
+from src.grafi import controlla_grafo
 Nodo = Hashable
 Profilo = dict  # nodo -> 0/1
 
@@ -280,7 +280,7 @@ def best_response_dynamics(G: nx.Graph, s0=None, seed: int | None = None,
     """
     _controlla_parametri(c, alfa)
     rng = random.Random(seed)
-    s = _profilo_iniziale(G, s0)
+    s = _profilo_iniziale(controlla_grafo(G), s0)
     storia = [insieme_da_profilo(s)]
     nodi = list(G.nodes)
     mosse = 0  # numero totale di cambi di azione, utile nei confronti
@@ -347,7 +347,7 @@ def fictitious_play(G: nx.Graph, iterazioni: int = 10_000, seed: int | None = No
     if not 0 <= inerzia < 1:
         raise ValueError("l'inerzia è una probabilità in [0, 1)")
     rng = random.Random(seed)
-    s = _profilo_iniziale(G, s0)
+    s = _profilo_iniziale(controlla_grafo(G), s0)
     storia = [insieme_da_profilo(s)]
     # quante volte ogni nodo ha giocato 1, contando anche il profilo iniziale
     volte_uno = {i: s[i] for i in G.nodes}
@@ -430,7 +430,7 @@ def regret_matching(G: nx.Graph, iterazioni: int = 10_000, seed: int | None = No
     """
     _controlla_parametri(c, alfa)
     rng = random.Random(seed)
-    s = _profilo_iniziale(G, s0)
+    s = _profilo_iniziale(controlla_grafo(G), s0)
     storia = [insieme_da_profilo(s)]
     if mu is None:
         grado_max = max((d for _, d in G.degree), default=0)

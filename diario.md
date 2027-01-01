@@ -455,3 +455,12 @@ Per ogni step: cosa è stato chiesto, cosa è stato fatto, dove si trova il risu
 - **Collaudo:** ZIP estratto in una cartella temporanea, verificato che `src` sia importato come namespace dal pacchetto senza `__init__.py`, eseguito l'intero `esperimenti.py`: 240/240 convergenze e minimalità, tutti i punti e i grafici rigenerati. Verificata identità dei file fra ZIP e cartella. Moduli applicativi, app, test e CSV originali restano invariati nel repository.
 - **Report EN+IT:** copertina bianca nello stile di riferimento, università/anno, titolo tra due righe, immagine originale `documentazione/report/assets/nodes.png`, progetto, autore e data. Immagine copiata senza alterarla. 13 pagine per lingua, 0 overfull. La riproducibilità precisa che i test rimangono nel repository, fuori dalla consegna compatta.
 - **Slide:** aggiunta una tredicesima slide «Thanks for your attention» (italiano «Grazie per l’attenzione»). Nessuna appendice; 12 slide di contenuto più il saluto. Guida e note aggiornate a obiettivo 9:35, ancora da cronometrare. PDF EN+IT controllati, 0 overfull.
+
+
+### 49. Revisione finale: grafi in input, README e report (1 gennaio 2027)
+- **Richiesta:** controllare progetto e consegna, poi correggere quanto emerso.
+- **Codice:** nuova `controlla_grafo` in fondo a `grafi.py`, chiamata dai tre algoritmi del punto 1, dalle funzioni `shapley_*` e da `minimal_set_da_shapley`. Grafi orientati, multigrafi e cappi sono rifiutati con un messaggio che dice come convertirli. Prima gli algoritmi potevano fare 10.000 giri senza convergere. I numeri di riga di `strategico.py` e `coalizionale.py` non cambiano, quindi link e slide di studio restano allineati.
+- **README di consegna:** aggiunta la sezione «Run it on your own network», con un esempio dei tre punti.
+- **Report EN+IT (§1):** percorso corretto da `progetto/src/` a `src/` e frase sugli input rifiutati. 13 pagine per lingua, 0 overfull.
+- **Consegna:** cartella e ZIP rigenerati (35 file) con i risultati originali, quindi i tempi coincidono di nuovo con report e slide.
+- **Controlli:** 254 test passati; dallo ZIP estratto, `esperimenti.py` riproduce tutti i CSV, tempi esclusi, e l'esempio del README funziona. Resta la prova cronometrata.

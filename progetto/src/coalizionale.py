@@ -64,7 +64,7 @@ from dataclasses import dataclass
 
 import networkx as nx
 import numpy as np
-
+from src.grafi import controlla_grafo
 Nodo = Hashable
 
 # Oltre questa soglia il calcolo esatto su 2^n coalizioni diventa troppo pesante.
@@ -321,7 +321,7 @@ def shapley_formula(G: nx.Graph, v: FunzioneCaratteristica) -> dict:
     """Shapley value esatto in forma chiusa (solo se v ha una formula)."""
     if v.formula is None:
         raise ValueError(f"{v.nome} non ha una formula chiusa: usare shapley_esatto o Monte Carlo")
-    return v.formula(G)
+    return v.formula(controlla_grafo(G))
 
 
 # È una funzione che calcola lo Shapley value preciso: dà un voto a TUTTI i gruppi possibili,
@@ -337,7 +337,7 @@ def shapley_esatto(G: nx.Graph, v: FunzioneCaratteristica) -> dict:
     numpy, se v lo permette), poi ogni phi_i è una somma pesata. Con 20 nodi
     (il grafo della traccia) sono circa un milione di coalizioni: pochi secondi.
     """
-    nodi = list(G.nodes)
+    nodi = list(controlla_grafo(G).nodes)
     n = len(nodi)
     if n > MAX_NODI_ESATTO:
         raise ValueError(f"calcolo esatto su {n} nodi: 2^{n} coalizioni sono troppe "
@@ -382,7 +382,7 @@ def shapley_monte_carlo(G: nx.Graph, v: FunzioneCaratteristica, campioni: int = 
     if campioni < 1:
         raise ValueError("serve almeno un campione")
     rng = random.Random(seed)
-    nodi = list(G.nodes)
+    nodi = list(controlla_grafo(G).nodes)
     totale = {i: 0.0 for i in nodi}
 
     if v.marginali is not None:
@@ -428,7 +428,7 @@ def minimal_set_da_shapley(G: nx.Graph, phi: dict) -> frozenset:
     NSS (si tolgono solo nodi con tutti i vicini dentro).
     A parità di phi vale l'ordine di G.nodes, così il risultato è ripetibile.
     """
-    posizione = {i: k for k, i in enumerate(G.nodes)}
+    posizione = {i: k for k, i in enumerate(controlla_grafo(G).nodes)}
     decrescente = sorted(G.nodes, key=lambda i: (-phi[i], posizione[i]))
 
     S: set = set()
